@@ -22,6 +22,7 @@ como figura, sem ascii algum.
 import re, sys, shutil
 import hashlib
 import html as html_mod
+import json
 import math
 import os
 from pathlib import Path
@@ -1157,6 +1158,84 @@ def _escolher_nino34_para_card_agora(wk_lbl, wk_val, lbl_mensal, val_mensal):
     return dt_semanal.strftime('%m/%y'), wk_val
 
 
+def montar_roni_hist():
+    """
+    Fase ENSO-RONI-MIGRAÇÃO 3B: deriva a representação compacta do
+    histórico RONI para `const RONI_HIST` no dashboard, EXCLUSIVAMENTE
+    a partir do estado já persistido e comprovadamente íntegro em
+    `data/roni_historico.csv`/`data/roni_proveniencia.csv` — nunca faz
+    uma nova aquisição, nunca grava nada (a arquitetura de snapshot/
+    manifesto/promoção é da PR #77 e não é tocada por esta função).
+
+    Reaproveita `roni_hist.verificar_integridade_roni()` como barreira
+    — se a base não estiver comprovadamente íntegra, devolve
+    `(None, avisos)` e o chamador preserva o que já estiver publicado
+    (mesmo contrato de `roni is None` já usado para `const RONI`
+    abaixo). Isso distingue explicitamente falha de integridade (avisos
+    detalhados, nunca mascarados) de falha de rede normal — uma falha
+    de rede desta execução nem chega a afetar esta função, que só lê o
+    que já está persistido de execuções anteriores.
+
+    Usa `roni_hist._ler_serie_persistida()`/`roni_hist.
+    _ultima_promocao_valida()` — funções com underscore por convenção,
+    mas do mesmo pacote/módulo-irmão, já desenhadas (Fase 2.2A, Seção
+    5) para serem a fonte única de verdade sobre "qual é a série/
+    promoção ativa". Reutilizá-las aqui evita uma 4ª implementação
+    independente da mesma regra, em vez de reler o CSV/manifesto à mão.
+
+    Retorna (dict, []) em sucesso ou (None, avisos) se a base não puder
+    ser representada com confiança.
+    """
+    ok, avisos = roni_hist.verificar_integridade_roni()
+    if not ok:
+        return None, avisos
+    df = roni_hist._ler_serie_persistida()
+    if df is None or df.empty:
+        return None, ['série RONI ainda não inicializada — nada a representar no histórico']
+    df = df.sort_values('mes_central').reset_index(drop=True)
+    prov, avisos_prov = roni_hist.ler_proveniencia_seguro()
+    if avisos_prov:
+        return None, avisos_prov
+    ultima = roni_hist._ultima_promocao_valida(prov)
+    labels = [f"{r['temporada']}/{int(r['ano'])}" for _, r in df.iterrows()]
+    valores = [round(float(r['valor']), 2) for _, r in df.iterrows()]
+    return {
+        'fonte': roni_hist.RONI_URL,
+        'versao_metodologica': roni_hist.VERSAO_METODOLOGICA,
+        'snapshot_sha256': str(df['snapshot_sha256'].iloc[-1]),
+        'aquisicao_id': str(ultima['aquisicao_id']) if ultima is not None else None,
+        'coletado_em_utc': str(ultima['coletado_em_utc']) if ultima is not None else None,
+        'primeiro_trimestre': labels[0],
+        'ultimo_trimestre': labels[-1],
+        'n_observacoes': len(labels),
+        'labels': labels,
+        'valores': valores,
+    }, []
+
+
+def _escrever_roni_hist_no_html(html, dados_hist):
+    """
+    Insere/substitui `const RONI_HIST` em `html`. Extraída de
+    `update_html()` (Fase ENSO-RONI-MIGRAÇÃO 3B) só para ser testável
+    isoladamente, sem precisar simular todo o contrato de `update_html()`
+    — a lógica em si não muda. `dados_hist` já deve vir de
+    `montar_roni_hist()` e não deve ser `None` aqui: o chamador decide,
+    antes de chamar esta função, se há dados para escrever.
+
+    Retorna o HTML com o bloco inserido/substituído, ou `None` se o
+    marcador `const RONI` (âncora para primeira inserção) não existir.
+    """
+    novo_hist = 'const RONI_HIST = ' + json.dumps(dados_hist, ensure_ascii=False) + ';'
+    antigo_hist = re.search(r"const RONI_HIST = \{[^}]*\};", html)
+    if antigo_hist:
+        return html[:antigo_hist.start()] + novo_hist + html[antigo_hist.end():]
+    ancora = re.search(r"const RONI = \{[^}]*\};", html)
+    if ancora:
+        pos = ancora.end()
+        return html[:pos] + '\n' + novo_hist + html[pos:]
+    return None
+
+
 # ══════════════════════════════════════════════════════
 # ATUALIZAR HTML
 # ══════════════════════════════════════════════════════
@@ -1234,6 +1313,25 @@ def update_html(series, wk_lbl, wk_val, roni=None):
         else:
             print('  ⚠ const RONI não encontrado no HTML — card RONI '
                   'precisa ser adicionado manualmente uma vez (ver CLAUDE.md armadilha 9)')
+
+    # RONI_HIST — histórico oficial completo para o gráfico (Fase
+    # ENSO-RONI-MIGRAÇÃO 3B). Deriva do estado JÁ PERSISTIDO e
+    # comprovadamente íntegro (nunca de uma nova aquisição) — ver
+    # `montar_roni_hist()`. Se a base não estiver íntegra ou ainda não
+    # existir, os avisos são impressos e o bloco existente no HTML é
+    # preservado sem alteração (mesma disciplina de `const RONI`
+    # acima): uma falha aqui NUNCA é mascarada como simples
+    # indisponibilidade de rede desta execução.
+    dados_hist, avisos_hist = montar_roni_hist()
+    for a in avisos_hist:
+        print(f'  ⚠ RONI_HIST: {a}')
+    if dados_hist is not None:
+        html_novo = _escrever_roni_hist_no_html(html, dados_hist)
+        if html_novo is not None:
+            html = html_novo
+        else:
+            print('  ⚠ RONI_HIST: marcador const RONI não encontrado — '
+                  'bloco RONI_HIST não pôde ser inserido')
 
     # Data de atualização
     dt_str = TODAY.strftime('%d/%m/%Y')

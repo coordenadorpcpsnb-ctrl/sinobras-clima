@@ -18,6 +18,7 @@ Roda com:
     python -m unittest tests.test_verificar_dashboard -v
 """
 
+import re
 import shutil
 import subprocess
 import sys
@@ -158,7 +159,16 @@ def _montar_arvore_isolada_verificador(raiz, serie_subst_csv_texto):
     (raiz / 'data').mkdir()
     for nome in ('verificar_dashboard.py', 'proveniencia_indices.py', 'roni_historico.py'):
         shutil.copy(ROOT / 'scripts' / nome, raiz / 'scripts' / nome)
-    shutil.copy(ROOT / 'docs' / 'index.html', raiz / 'docs' / 'index.html')
+    html_real = (ROOT / 'docs' / 'index.html').read_text(encoding='utf-8')
+    # Fase ENSO-RONI-MIGRAÇÃO 3B: `const RONI_HIST` é derivado
+    # exclusivamente de data/roni_historico.csv — como esta árvore
+    # isolada é DELIBERADAMENTE sem esse CSV (mesmo motivo de sempre:
+    # a verificação RONI não é o que está sob teste aqui), remover
+    # também o bloco para manter a árvore internamente consistente;
+    # sem isso, o item 15 do verificador reportaria (corretamente,
+    # fora deste teste) um histórico "órfão" sem CSV correspondente.
+    html_real = re.sub(r'const RONI_HIST\s*=\s*\{.*?\};\n?', '', html_real, count=1, flags=re.S)
+    (raiz / 'docs' / 'index.html').write_text(html_real, encoding='utf-8')
     (raiz / 'data' / 'serie_subst.csv').write_text(serie_subst_csv_texto, encoding='utf-8')
     return raiz
 

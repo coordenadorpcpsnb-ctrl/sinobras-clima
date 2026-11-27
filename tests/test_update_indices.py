@@ -19,9 +19,11 @@ Roda com:
 
 import re
 import sys
+import tempfile
 import unittest
 from datetime import date
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT / 'scripts'))
@@ -729,6 +731,236 @@ class RoniTrimestralMetaRegeneradoNaoAlteraOutrosCamposTestCase(unittest.TestCas
         # não é, por si, a camada que decide isso.)
         self.assertIn("roni_trimestral: '+1,69°C (JAS/2026, oficial NOAA/CPC, ERSSTv6)'",
                       self.bloco_original)
+
+
+# ══════════════════════════════════════════════════════
+# Fase ENSO-RONI-MIGRAÇÃO 3B — teste obrigatório M (identificação
+# metodológica CPC/IRI). Fase 3A/3B já confirmaram, por verificação ao
+# vivo, que não havia rótulo incorreto a corrigir: CPC_PROBABILIDADES_URL
+# já aponta para o produto RONI-verificado oficial ('.../roni/
+# probabilities/') e nenhum texto no projeto associa IRI a 'CCSR' (URL
+# citada pelo usuário na Fase 3B, Seção 4, mas que não corresponde à
+# constante real do código — forecast.ccsr.columbia.edu ficou
+# inacessível/DNS neste ambiente e não é usada em lugar nenhum). Este
+# teste é um guarda de regressão: não reintroduzir essa confusão, não
+# trocar o produto consultado por um que não seja RONI-verificado.
+# ══════════════════════════════════════════════════════
+class IdentificacaoMetodologicaCpcIriTestCase(unittest.TestCase):
+
+    def test_m1_url_de_probabilidades_cpc_e_o_produto_roni_verificado(self):
+        self.assertIn('/roni/probabilities/', ui.CPC_PROBABILIDADES_URL)
+
+    def test_m2_iri_url_e_o_dominio_real_usado_pelo_codigo_nunca_ccsr(self):
+        self.assertIn('iri.columbia.edu', ui.IRI_URL)
+        self.assertNotIn('ccsr', ui.IRI_URL.lower())
+
+    def test_m3_dashboard_nunca_cita_ccsr_afirmacao_nao_confirmada(self):
+        html = (ROOT / 'docs' / 'index.html').read_text(encoding='utf-8')
+        self.assertNotIn('CCSR', html)
+        self.assertNotIn('ccsr', html.lower())
+
+
+# ══════════════════════════════════════════════════════
+# Fase ENSO-RONI-MIGRAÇÃO 3B — testes obrigatórios D/E/F/G/H/O
+# (montar_roni_hist() / _escrever_roni_hist_no_html(), const RONI_HIST)
+# ══════════════════════════════════════════════════════
+class IsolamentoRoniHistMixin:
+    """Redireciona os caminhos de scripts/roni_historico.py (reexportado
+    aqui como ui.roni_hist) para um diretório temporário — mesmo padrão
+    de IsolamentoMixin em tests/test_roni_historico.py. Nunca toca
+    data/roni_historico.csv nem data/roni_proveniencia.csv reais."""
+
+    def setUp(self):
+        self._tmpdir = tempfile.TemporaryDirectory()
+        tmp = Path(self._tmpdir.name)
+        self._patches = [
+            patch.object(ui.roni_hist, 'HISTORICO_PATH', tmp / 'roni_historico.csv'),
+            patch.object(ui.roni_hist, 'PROVENIENCIA_PATH', tmp / 'roni_proveniencia.csv'),
+            patch.object(ui.roni_hist, 'SNAPSHOTS_DIR', tmp / 'roni_snapshots'),
+            patch.object(ui.roni_hist, 'ROOT', tmp),
+        ]
+        for p in self._patches:
+            p.start()
+            self.addCleanup(p.stop)
+        self.addCleanup(self._tmpdir.cleanup)
+
+
+def _roni_serie_sintetica(pares):
+    """pares: lista de (temporada, ano, valor) em ordem cronológica
+    válida — gera o texto bruto 'SEAS YR ANOM' correspondente (mesmo
+    helper de tests/test_roni_historico.py, replicado aqui para não
+    criar uma dependência entre arquivos de teste)."""
+    linhas = ['SEAS   YR  ANOM']
+    for seas, ano, val in pares:
+        linhas.append(f'{seas}  {ano} {val:>6.2f}')
+    return '\n'.join(linhas) + '\n'
+
+
+_SERIE_SINTETICA_RONI_HIST = [
+    ('DJF', 2025, 0.10), ('JFM', 2025, 0.20), ('FMA', 2025, 0.30),
+    ('MAM', 2025, 0.40), ('AMJ', 2025, 0.50), ('MJJ', 2025, 0.60),
+    ('JJA', 2025, 0.70), ('JAS', 2025, 0.80), ('ASO', 2025, 0.90),
+    ('SON', 2025, 1.00), ('OND', 2025, 1.10), ('NDJ', 2025, 1.20),
+    ('DJF', 2026, 1.30),
+]
+
+
+def _html_minimo_com_roni(bloco_roni_hist=None):
+    """HTML mínimo contendo só `const RONI = {...};` — a âncora exigida
+    por `_escrever_roni_hist_no_html` — opcionalmente seguido de um
+    `const RONI_HIST` pré-existente. Evita simular o contrato completo
+    de `update_html()` (que exige `series`/`wk_lbl`/`wk_val`/CPC_IRI/
+    D.indices muito além do que estes testes de inserção precisam —
+    mesmo padrão já usado por HTML_CPC_IRI_META_AMOSTRA acima)."""
+    html = "<html><script>\nconst RONI = { seas: 'ASO', ano: 2026 };\n"
+    if bloco_roni_hist is not None:
+        html += bloco_roni_hist + '\n'
+    html += "</script></html>"
+    return html
+
+
+class MontarRoniHistTestCase(IsolamentoRoniHistMixin, unittest.TestCase):
+    """Categoria D: correspondência completa entre o que
+    `montar_roni_hist()` devolve e a série realmente persistida."""
+
+    def test_d1_corresponde_exatamente_a_serie_persistida(self):
+        conteudo = _roni_serie_sintetica(_SERIE_SINTETICA_RONI_HIST).encode('utf-8')
+        ui.roni_hist.processar_aquisicao(conteudo_bytes=conteudo, hoje=date(2026, 1, 15))
+        dados, avisos = ui.montar_roni_hist()
+        self.assertEqual(avisos, [])
+        self.assertIsNotNone(dados)
+        self.assertEqual(dados['n_observacoes'], len(_SERIE_SINTETICA_RONI_HIST))
+        self.assertEqual(len(dados['labels']), len(dados['valores']))
+        self.assertEqual(dados['labels'][0], 'DJF/2025')
+        self.assertEqual(dados['labels'][-1], 'DJF/2026')
+        self.assertEqual(dados['valores'][-1], 1.30)
+        self.assertEqual(dados['fonte'], ui.roni_hist.RONI_URL)
+        self.assertEqual(dados['versao_metodologica'], ui.roni_hist.VERSAO_METODOLOGICA)
+
+    def test_d2_sem_serie_persistida_devolve_none_com_aviso(self):
+        dados, avisos = ui.montar_roni_hist()
+        self.assertIsNone(dados)
+        self.assertTrue(avisos)
+
+
+class EscreverRoniHistNoHtmlTestCase(unittest.TestCase):
+    """Categorias E/F: atualização com novo trimestre e com revisão de
+    um valor recente, exercitadas direto sobre o helper de inserção
+    (`_escrever_roni_hist_no_html`), já extraído de `update_html()`."""
+
+    def test_e_insercao_inicial_ancorada_apos_const_roni(self):
+        html = _html_minimo_com_roni()
+        dados = {'labels': ['DJF/2025', 'JFM/2025'], 'valores': [0.1, 0.2],
+                 'n_observacoes': 2}
+        resultado = ui._escrever_roni_hist_no_html(html, dados)
+        self.assertIsNotNone(resultado)
+        self.assertEqual(resultado.count('const RONI_HIST'), 1)
+        self.assertIn('"DJF/2025"', resultado)
+        self.assertLess(resultado.index('const RONI ='),
+                         resultado.index('const RONI_HIST'))
+
+    def test_f_substituicao_de_bloco_existente_reflete_revisao(self):
+        bloco_antigo = ('const RONI_HIST = {"labels": ["DJF/2025"], '
+                         '"valores": [0.05]};')
+        html = _html_minimo_com_roni(bloco_antigo)
+        dados_revisados = {'labels': ['DJF/2025'], 'valores': [0.10],
+                            'n_observacoes': 1}
+        resultado = ui._escrever_roni_hist_no_html(html, dados_revisados)
+        self.assertIsNotNone(resultado)
+        self.assertEqual(resultado.count('const RONI_HIST'), 1)
+        self.assertIn('0.1', resultado)
+        self.assertNotIn('0.05', resultado)
+
+    def test_sem_ancora_const_roni_devolve_none(self):
+        html = "<html><script>\n</script></html>"
+        resultado = ui._escrever_roni_hist_no_html(html, {'labels': [], 'valores': []})
+        self.assertIsNone(resultado)
+
+
+class RoniHistFalhaDeRedeOuIntegridadeTestCase(IsolamentoRoniHistMixin, unittest.TestCase):
+    """Categorias G/H: falha de rede desta execução preserva o último
+    bloco válido já publicado; base persistida inconsistente bloqueia a
+    nova representação sem nunca ser confundida com falha de rede —
+    mesma disciplina de `const RONI` já usada acima no arquivo."""
+
+    def test_g_sem_nenhuma_aquisicao_previa_simula_falha_de_rede_desta_execucao(self):
+        # montar_roni_hist() nunca busca a fonte — só lê o que já está
+        # persistido de execuções anteriores. "Falha de rede desta
+        # execução" é simulada não chamando processar_aquisicao() antes:
+        # não há nada persistido, (None, avisos) é devolvido, e cabe ao
+        # CHAMADOR (update_html(), replicado aqui) preservar o bloco já
+        # publicado no HTML — nunca apagá-lo.
+        dados, avisos = ui.montar_roni_hist()
+        self.assertIsNone(dados)
+        self.assertTrue(avisos)
+        bloco_antigo = ('const RONI_HIST = {"labels": ["DJF/2025"], '
+                         '"valores": [0.10]};')
+        html_com_bloco_antigo = _html_minimo_com_roni(bloco_antigo)
+        html_resultado = (html_com_bloco_antigo if dados is None
+                           else ui._escrever_roni_hist_no_html(html_com_bloco_antigo, dados))
+        self.assertIn('"DJF/2025"', html_resultado)
+        self.assertIn('0.1', html_resultado)
+
+    def test_h_proveniencia_corrompida_bloqueia_sem_mascarar_como_rede(self):
+        conteudo = _roni_serie_sintetica(_SERIE_SINTETICA_RONI_HIST).encode('utf-8')
+        ui.roni_hist.processar_aquisicao(conteudo_bytes=conteudo, hoje=date(2026, 1, 15))
+        # corrompe a proveniência já persistida — um cenário distinto de
+        # "sem dado nenhum" (G): aqui HÁ dado, mas a base deixou de ser
+        # comprovadamente íntegra.
+        ui.roni_hist.PROVENIENCIA_PATH.write_text('isto não é um csv válido\n',
+                                                    encoding='utf-8')
+        dados, avisos = ui.montar_roni_hist()
+        self.assertIsNone(dados)
+        self.assertTrue(avisos)
+
+
+class UpdateHtmlCompatibilidadeRoniHistTestCase(IsolamentoRoniHistMixin, unittest.TestCase):
+    """Categoria O: compatibilidade com o fluxo real de atualização
+    mensal/semanal, com dados simulados — encadeia exatamente os dois
+    passos que `update_html()` executa de verdade para RONI_HIST
+    (`montar_roni_hist()` seguido de `_escrever_roni_hist_no_html()`),
+    sobre um HTML isolado em diretório temporário (nunca docs/index.html
+    real). Não chama `update_html()` inteira: essa função também exige
+    `series`/CPC_IRI/D.indices sem relação com RONI_HIST, o que tornaria
+    o teste frágil por motivos alheios ao que esta categoria cobre."""
+
+    def setUp(self):
+        super().setUp()
+        self._tmpdir_html = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmpdir_html.cleanup)
+        self._dashboard_path = Path(self._tmpdir_html.name) / 'index.html'
+        self._dashboard_path.write_text(_html_minimo_com_roni(), encoding='utf-8')
+
+    def test_o_fluxo_real_grava_roni_hist_no_html_isolado(self):
+        conteudo = _roni_serie_sintetica(_SERIE_SINTETICA_RONI_HIST).encode('utf-8')
+        ui.roni_hist.processar_aquisicao(conteudo_bytes=conteudo, hoje=date(2026, 1, 15))
+        html = self._dashboard_path.read_text(encoding='utf-8')
+        dados, avisos = ui.montar_roni_hist()
+        self.assertEqual(avisos, [])
+        html_novo = ui._escrever_roni_hist_no_html(html, dados)
+        self.assertIsNotNone(html_novo)
+        self._dashboard_path.write_text(html_novo, encoding='utf-8')
+        texto_final = self._dashboard_path.read_text(encoding='utf-8')
+        self.assertIn('const RONI_HIST', texto_final)
+        self.assertIn('"DJF/2026"', texto_final)
+
+    def test_o_segunda_execucao_mensal_substitui_sem_duplicar(self):
+        conteudo = _roni_serie_sintetica(_SERIE_SINTETICA_RONI_HIST).encode('utf-8')
+        ui.roni_hist.processar_aquisicao(conteudo_bytes=conteudo, hoje=date(2026, 1, 15))
+        dados1, _ = ui.montar_roni_hist()
+        html1 = ui._escrever_roni_hist_no_html(
+            self._dashboard_path.read_text(encoding='utf-8'), dados1)
+        self._dashboard_path.write_text(html1, encoding='utf-8')
+
+        estendida = _SERIE_SINTETICA_RONI_HIST + [('JFM', 2026, 1.40)]
+        conteudo2 = _roni_serie_sintetica(estendida).encode('utf-8')
+        ui.roni_hist.processar_aquisicao(conteudo_bytes=conteudo2, hoje=date(2026, 2, 16))
+        dados2, avisos2 = ui.montar_roni_hist()
+        self.assertEqual(avisos2, [])
+        html2 = ui._escrever_roni_hist_no_html(
+            self._dashboard_path.read_text(encoding='utf-8'), dados2)
+        self.assertEqual(html2.count('const RONI_HIST'), 1)
+        self.assertIn('"JFM/2026"', html2)
 
 
 if __name__ == '__main__':

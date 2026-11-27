@@ -342,13 +342,24 @@ class GatilhoLegadoPreservadoTestCase(unittest.TestCase):
         self.assertNotIn('classificarRoni', trecho.group(0))
 
     def test_c_painel_legado_rotulado_explicitamente(self):
+        # Fase ENSO-RONI-MIGRAÇÃO 3B: texto exato mudou (agora nomeia
+        # explicitamente "indicador operacional legado"), mas a
+        # identificação como gatilho legado — nunca oficial — continua.
         self.assertIn('gatilho legado', self.html)
-        self.assertIn('ONI aproximado local', self.html)
+        self.assertIn('indicador operacional legado', self.html)
+        self.assertIn('ONI aproximado', self.html)
 
     def test_d_limiares_legados_inalterados(self):
-        # Os mesmos limiares documentados desde a Fase 4A continuam no texto.
-        self.assertIn('ONI-aprox ≥ +1,0 °C em SON', self.html)
+        # Os mesmos limiares documentados desde a Fase 4A continuam no
+        # texto. Fase 3B, Seção 8: a nota antiga afirmava incorretamente
+        # uma restrição a SON que não existe em `secoAtivo`/`excAtivo`
+        # (ver test_a acima: só `oni>=1`/`oni<=-1`, sem checagem de
+        # mês) — corrigida para não sugerir essa restrição inexistente,
+        # sem introduzir nenhuma restrição sazonal nova.
+        self.assertIn('ONI-aprox ≥ +1,0 °C', self.html)
+        self.assertNotIn('ONI-aprox ≥ +1,0 °C em SON', self.html)
         self.assertIn('ONI-aprox ≤ −1,0 °C', self.html)
+        self.assertIn('sem restrição sazonal', self.html)
 
 
 class RoniTrimestralDinamicoTestCase(unittest.TestCase):
