@@ -759,6 +759,27 @@ class IdentificacaoMetodologicaCpcIriTestCase(unittest.TestCase):
         self.assertNotIn('CCSR', html)
         self.assertNotIn('ccsr', html.lower())
 
+    def test_m4_nota_identifica_cpc_como_roni_verificado_e_iri_como_nino34(self):
+        # Fase 3B.2, Correção 5: nota de identificação metodológica no
+        # card "Probabilidades ENSO por trimestre — CPC vs IRI" —
+        # só o que já é verificável (CPC_PROBABILIDADES_URL é
+        # RONI-verificado na própria página oficial, já confirmado
+        # antes; o IRI usa anomalia de Niño 3,4, consistente com o que
+        # o próprio dashboard já exibe ao lado) — nunca a afirmação
+        # específica não verificável de um "CCSR/IRI Forecast Issued
+        # November 2026" (iri.columbia.edu/forecast.ccsr.columbia.edu
+        # continuam inacessíveis nesta sessão, re-tentado e confirmado).
+        html = (ROOT / 'docs' / 'index.html').read_text(encoding='utf-8')
+        self.assertIn('verificadas pelo RONI', html)
+        self.assertIn('não</strong> verificadas pelo RONI', html)
+        self.assertIn('Niño 3,4', html)
+
+    def test_m5_nunca_introduz_afirmacao_nao_verificavel_de_titulo_ou_data_especifica(self):
+        html = (ROOT / 'docs' / 'index.html').read_text(encoding='utf-8')
+        self.assertNotIn('Issued November 2026', html)
+        self.assertNotIn('Issued October 2026', html)
+        self.assertNotIn('forecast.ccsr.columbia.edu', html)
+
 
 # ══════════════════════════════════════════════════════
 # Fase ENSO-RONI-MIGRAÇÃO 3B — testes obrigatórios D/E/F/G/H/O
@@ -817,6 +838,110 @@ def _html_minimo_com_roni(bloco_roni_hist=None):
         html += bloco_roni_hist + '\n'
     html += "</script></html>"
     return html
+
+
+class UltimaAquisicaoAceitaTestCase(IsolamentoRoniHistMixin, unittest.TestCase):
+    """Fase ENSO-RONI-MIGRAÇÃO 3B.2, Correção 2: `_ultima_aquisicao_
+    aceita()`/`_formatar_data_aquisicao()` — a data mostrada em
+    `RONI.atualizado` precisa vir da evidência real do manifesto
+    (promoção, reaproveitamento sem mudança, ou observação textual
+    com valor idêntico), nunca de `TODAY`. Testes de aceitação 4/5/6
+    (Seção 10): falha de rede preserva a data real; nova aquisição
+    aceita sem mudança de valor conta como evidência; revisão recente
+    atualiza a data."""
+
+    def test_a_primeira_aquisicao_promovida_e_a_ultima_aceita(self):
+        conteudo = _roni_serie_sintetica(_SERIE_SINTETICA_RONI_HIST).encode('utf-8')
+        resultado = ui.roni_hist.processar_aquisicao(conteudo_bytes=conteudo, hoje=date(2026, 1, 15))
+        self.assertEqual(resultado['estado_promocao'], 'promovida')
+        prov, avisos = ui.roni_hist.ler_proveniencia_seguro()
+        self.assertEqual(avisos, [])
+        ultima = ui._ultima_aquisicao_aceita(prov)
+        self.assertIsNotNone(ultima)
+        self.assertEqual(ultima['estado_promocao'], 'promovida')
+        data = ui._formatar_data_aquisicao(ultima['coletado_em_utc'])
+        self.assertRegex(data, r'^\d{2}/\d{2}/\d{4}$')
+
+    def test_b_reaproveitamento_sem_mudanca_conta_como_aceita_e_atualiza_a_data(self):
+        # Teste de aceitação 5: reprocessar o MESMO conteúdo num dia
+        # posterior é aceito (idempotente/reaproveitado), mesmo sem
+        # mudar nenhum valor da série — e isso PRECISA avançar a data
+        # de "última aquisição aceita", porque é evidência real de
+        # reconfirmação, não apenas a 1ª promoção antiga.
+        conteudo = _roni_serie_sintetica(_SERIE_SINTETICA_RONI_HIST).encode('utf-8')
+        r1 = ui.roni_hist.processar_aquisicao(conteudo_bytes=conteudo, hoje=date(2026, 1, 15))
+        prov1, _ = ui.roni_hist.ler_proveniencia_seguro()
+        data1 = ui._formatar_data_aquisicao(ui._ultima_aquisicao_aceita(prov1)['coletado_em_utc'])
+
+        r2 = ui.roni_hist.processar_aquisicao(conteudo_bytes=conteudo, hoje=date(2026, 1, 20),
+                                               aquisicao_id='AQ-REAPROVEITA-1')
+        self.assertEqual(r2['estado_promocao'], 'reaproveitada_sem_mudanca')
+        prov2, avisos2 = ui.roni_hist.ler_proveniencia_seguro()
+        self.assertEqual(avisos2, [])
+        ultima2 = ui._ultima_aquisicao_aceita(prov2)
+        self.assertEqual(ultima2['estado_promocao'], 'reaproveitada_sem_mudanca')
+        data2 = ui._formatar_data_aquisicao(ultima2['coletado_em_utc'])
+        # coletado_em_utc é o instante real de cada chamada (datetime.now),
+        # não `hoje` (que só decide a janela de revisão) — a 2ª
+        # aquisição, executada depois, tem timestamp estritamente
+        # posterior à 1ª.
+        self.assertGreater(ultima2['coletado_em_utc'], ui._ultima_aquisicao_aceita(prov1)['coletado_em_utc'])
+        self.assertIsNotNone(data1)
+        self.assertIsNotNone(data2)
+
+    def test_c_revisao_recente_promovida_novamente_atualiza_a_data(self):
+        # Teste de aceitação 6: uma revisão dentro da janela de 2
+        # meses gera NOVA promoção — a data da última aquisição aceita
+        # precisa refletir essa revisão, não a promoção original.
+        base = _SERIE_SINTETICA_RONI_HIST
+        revisada = base[:-1] + [(base[-1][0], base[-1][1], round(base[-1][2] + 0.15, 2))]
+        ui.roni_hist.processar_aquisicao(
+            conteudo_bytes=_roni_serie_sintetica(base).encode('utf-8'), hoje=date(2026, 1, 15))
+        prov1, _ = ui.roni_hist.ler_proveniencia_seguro()
+        ultima1 = ui._ultima_aquisicao_aceita(prov1)
+
+        r2 = ui.roni_hist.processar_aquisicao(
+            conteudo_bytes=_roni_serie_sintetica(revisada).encode('utf-8'), hoje=date(2026, 1, 20))
+        self.assertEqual(r2['estado_promocao'], 'promovida')
+        prov2, avisos2 = ui.roni_hist.ler_proveniencia_seguro()
+        self.assertEqual(avisos2, [])
+        ultima2 = ui._ultima_aquisicao_aceita(prov2)
+        self.assertGreater(ultima2['coletado_em_utc'], ultima1['coletado_em_utc'])
+
+    def test_d_aquisicao_rejeitada_nunca_conta_como_aceita(self):
+        # `conflito de identificador` -> rejeitada_conflito_aquisicao
+        # (mesmo aquisicao_id, fatos incompatíveis) — a última aceita
+        # continua sendo a promoção original, nunca a rejeitada.
+        conteudo = _roni_serie_sintetica(_SERIE_SINTETICA_RONI_HIST).encode('utf-8')
+        ui.roni_hist.processar_aquisicao(conteudo_bytes=conteudo, hoje=date(2026, 1, 15),
+                                          aquisicao_id='AQ-FIXO')
+        prov1, _ = ui.roni_hist.ler_proveniencia_seguro()
+        ultima1 = ui._ultima_aquisicao_aceita(prov1)
+
+        outro_conteudo = _roni_serie_sintetica(
+            _SERIE_SINTETICA_RONI_HIST + [('FMA', 2026, 1.50)]).encode('utf-8')
+        r2 = ui.roni_hist.processar_aquisicao(conteudo_bytes=outro_conteudo, hoje=date(2026, 1, 16),
+                                               aquisicao_id='AQ-FIXO')  # mesmo id, fatos diferentes
+        self.assertEqual(r2['estado_promocao'], 'rejeitada_conflito_aquisicao')
+        prov2, avisos2 = ui.roni_hist.ler_proveniencia_seguro()
+        self.assertEqual(avisos2, [])
+        ultima2 = ui._ultima_aquisicao_aceita(prov2)
+        self.assertEqual(ultima2['coletado_em_utc'], ultima1['coletado_em_utc'])
+        self.assertEqual(ultima2['estado_promocao'], 'promovida')
+
+    def test_e_sem_nenhuma_aquisicao_devolve_none_sem_lancar(self):
+        prov, avisos = ui.roni_hist.ler_proveniencia_seguro()
+        self.assertEqual(avisos, [])
+        self.assertIsNone(ui._ultima_aquisicao_aceita(prov))
+
+    def test_f_formatar_data_aquisicao_nunca_inventa_em_valor_invalido(self):
+        self.assertIsNone(ui._formatar_data_aquisicao(None))
+        self.assertIsNone(ui._formatar_data_aquisicao(''))
+        self.assertIsNone(ui._formatar_data_aquisicao('lixo-nao-iso'))
+
+    def test_g_formatar_data_aquisicao_converte_iso_utc_para_dd_mm_aaaa(self):
+        self.assertEqual(
+            ui._formatar_data_aquisicao('2026-01-15T10:30:00.123456+00:00'), '15/01/2026')
 
 
 class MontarRoniHistTestCase(IsolamentoRoniHistMixin, unittest.TestCase):
@@ -961,6 +1086,44 @@ class UpdateHtmlCompatibilidadeRoniHistTestCase(IsolamentoRoniHistMixin, unittes
             self._dashboard_path.read_text(encoding='utf-8'), dados2)
         self.assertEqual(html2.count('const RONI_HIST'), 1)
         self.assertIn('"JFM/2026"', html2)
+
+
+# ══════════════════════════════════════════════════════
+# Fase ENSO-RONI-MIGRAÇÃO 3B.2, Correção 6 — textos/legendas
+# ══════════════════════════════════════════════════════
+class TextosLegendasCorrecao6TestCase(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        cls.html = (ROOT / 'docs' / 'index.html').read_text(encoding='utf-8')
+
+    def test_6_1_legenda_do_grafico_historico_coerente_com_os_datasets_desenhados(self):
+        # A legenda anuncia ±0,5/1,0/1,5/2,0 °C — os 4 pares precisam
+        # mesmo estar no array de datasets do Chart.js, não só no texto.
+        m = re.search(r"charts\['roniHist'\] = new Chart\(ctx, \{.*?\]\}, options", self.html, re.S)
+        self.assertIsNotNone(m, 'bloco de criação do gráfico roniHist não encontrado')
+        bloco_datasets = m.group(0)
+        for rotulo in ('+0.5', '-0.5', '+1.0', '-1.0', '+1.5', '-1.5', '+2.0', '-2.0'):
+            self.assertIn(f"label:'{rotulo}'", bloco_datasets,
+                          f'dataset {rotulo} anunciado na legenda mas ausente do gráfico')
+
+    def test_6_2_definicao_do_roni_nunca_afirma_que_e_sistematicamente_menor(self):
+        self.assertNotIn('roda mais baixo', self.html)
+        self.assertIn('anomalia média tropical', self.html)
+        self.assertIn('reescalonamento da variabilidade', self.html)
+
+    def test_6_3_nota_do_monitor_nunca_usa_roni_trimestral_como_substituto_do_indice_validado(self):
+        # O campo legado continua existindo em CPC_IRI._meta (outros
+        # consumidores podem lê-lo), só não é mais usado como fallback
+        # de apresentação nesta nota específica.
+        self.assertIn("roni_trimestral:", self.html)
+        self.assertNotIn('else if(meta.roni_trimestral)', self.html)
+        self.assertIn('RONI oficial indisponível nesta emissão', self.html)
+
+    def test_6_4_grafico_complementar_identifica_oni_como_indicador_legado(self):
+        bloco = self.html[self.html.index('Índices oceânicos — complementar/operacional'):]
+        bloco_legenda = bloco[:bloco.index('</div>', bloco.index('<div class="leg">'))]
+        self.assertIn('ONI-aprox (indicador operacional legado)', bloco_legenda)
 
 
 if __name__ == '__main__':

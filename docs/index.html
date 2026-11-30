@@ -540,7 +540,7 @@
         <div class="card-title">RONI — Monitoramento Oficial ENSO (CPC/NOAA) <span id="d-roni" style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10px"></span></div>
         <div class="kpi" id="k-roni">—</div>
         <div class="kpi-note" id="k-roni-classe-nota"></div>
-        <div class="kpi-note">Índice trimestral oficial do CPC (Relative Oceanic Niño Index — ERSSTv6, base 1991–2020): subtrai a tendência de aquecimento tropical global do Niño 3,4 antes de padronizar, por isso roda mais baixo que o indicador operacional legado no mesmo trimestre. É a referência oficial de monitoramento, mas <strong>não decide, por si só, nenhum plano operacional</strong> (ver "Indicador operacional legado" abaixo).</div>
+        <div class="kpi-note">Índice trimestral oficial do CPC (Relative Oceanic Niño Index — ERSSTv6, base 1991–2020): considera a anomalia de temperatura da superfície do mar da região Niño 3,4 em relação à anomalia média tropical, com reescalonamento da variabilidade. Por isso, seus valores podem diferir do indicador operacional legado no mesmo trimestre. É a referência oficial de monitoramento, mas <strong>não decide, por si só, nenhum plano operacional</strong> (ver "Indicador operacional legado" abaixo).</div>
       </div>
 
       <!-- KPIs operacionais/complementares -->
@@ -595,7 +595,7 @@
         <div class="card-title">Índices oceânicos — complementar/operacional — 2023 a 2026</div>
         <div class="leg">
           <span class="leg-item"><span class="leg-line" style="background:#4a9fd4"></span>Niño 3.4</span>
-          <span class="leg-item"><span class="leg-dashed" style="border-color:#d4994a"></span>ONI</span>
+          <span class="leg-item"><span class="leg-dashed" style="border-color:#d4994a"></span>ONI-aprox (indicador operacional legado)</span>
           <span class="leg-item"><span class="leg-line" style="background:#52a870"></span>TSA</span>
           <span class="leg-item"><span class="leg-line" style="background:rgba(255,255,255,.25);height:1px"></span>Limiar ±0,5 °C</span>
         </div>
@@ -706,6 +706,27 @@
             <span class="leg-item"><span class="leg-dashed" style="border-color:#90a8b0"></span>Neutro IRI</span>
           </div>
           <div class="ch-wrap h240"><canvas id="c-cmp-prob"></canvas></div>
+          <!-- Fase ENSO-RONI-MIGRAÇÃO 3B.2, Correção 5: identificação
+               metodológica dos dois produtos — nunca alterando
+               probabilidades/parsers/URLs efetivamente usados (ver
+               CPC_PROBABILIDADES_URL/IRI_URL em update_indices.py).
+               CPC confirmado RONI-verificado na própria página oficial
+               (".../enso/roni/probabilities/": "Probabilities are
+               verified using the Relative Oceanic Niño Index").
+               Metodologia exata do produto IRI não pôde ser
+               reconfirmada nesta sessão (iri.columbia.edu
+               inacessível neste ambiente) — o texto abaixo descreve
+               só o que o próprio dashboard já exibe (trajetória de
+               Niño 3,4, card ao lado), sem presumir detalhe não
+               verificado. -->
+          <div class="note mt8">
+            <strong style="color:var(--txt)">CPC:</strong> probabilidades oficiais de fase ENSO,
+            verificadas pelo RONI (índice oficial — ver card "RONI" na aba Monitor ENSO).
+            <strong style="color:var(--txt)">IRI:</strong> probabilidades objetivas derivadas de
+            modelos de anomalia de TSM do Niño 3,4 (ver trajetória multimodelo ao lado) —
+            <strong>não</strong> verificadas pelo RONI. Os dois nunca devem ser lidos como a
+            mesma metodologia.
+          </div>
         </div>
 
         <!-- 2. Niño 3.4 projetado: IRI vs cenário SARIMAX selecionado -->
@@ -1233,6 +1254,20 @@ function classificarRoni(v){
   return             {classe:'ln_muito_forte', fase:'La Niña', intensidade:'muito forte'};
 }
 
+/* Fase ENSO-RONI-MIGRAÇÃO 3B.2, Correção 3: paleta do badge da barra
+   superior, por classe de `classificarRoni()` — mesma família de cores
+   hexadecimais já usada no semáforo legado (vColor), reagrupada nas 9
+   faixas do RONI (as duas faixas "muito forte" usam a cor da vizinha
+   "forte" — a classificação textual exata já vem de `cls.intensidade`,
+   só a cor é mais grossa). Hex literal, nunca `var(--x)`, porque o
+   badge concatena sufixo de alpha (`${cor}22`) — isso não funciona com
+   uma referência `var(...)`. */
+const _CORES_CLASSE_RONI = {
+  en_muito_forte: '#b03636', en_forte: '#b03636', en_moderado: '#c07030', en_fraco: '#c8a028',
+  neutro: '#2e7048',
+  ln_fraco: '#3888c0', ln_moderado: '#2060a0', ln_forte: '#143a6e', ln_muito_forte: '#143a6e',
+};
+
 /* Dias desde uma data em formato DD/MM/AAAA numérico (formato de
    RONI.atualizado) — _diasDesde() (mais abaixo, em buildMonitor) espera
    mês como abreviação de 3 letras ("nov"), formato diferente; esta é
@@ -1612,11 +1647,23 @@ function buildMonitor(){
        é a mesma guarda do card abaixo, para esta nota nunca quebrar em
        `.toFixed()` antes do card ser renderizado (achado real: uma
        exceção aqui interrompia todo buildMonitor(), e o card nem
-       chegava a rodar). */
+       chegava a rodar).
+
+       Fase ENSO-RONI-MIGRAÇÃO 3B.2, Correção 6.3: removido o fallback
+       para o texto estático de `meta.roni_trimestral` — usá-lo como
+       substituto do índice oficial validado era exatamente o drift que
+       a correção 4B.1 (acima) já tinha corrigido para o CARD, mas essa
+       nota ainda caía nele quando RONI estivesse ausente/inválido.
+       `meta.roni_trimestral` continua existindo em `CPC_IRI._meta`
+       (outros consumidores, como o relatório executivo, podem lê-lo —
+       nada aqui altera esse campo nem scripts/gerar_relatorio.py),
+       só não é mais usado AQUI como se fosse o índice oficial. RONI
+       indisponível agora aparece explicitamente, nunca omitido em
+       silêncio. */
     if (typeof RONI !== 'undefined' && _roniValido(RONI)) {
       partes.push(`RONI oficial ${RONI.valor>=0?'+':''}${RONI.valor.toFixed(2)}°C (${RONI.seas}/${RONI.ano})`);
-    } else if(meta.roni_trimestral) {
-      partes.push(`RONI oficial ${meta.roni_trimestral}`);
+    } else {
+      partes.push('RONI oficial indisponível nesta emissão');
     }
     ruleNote.textContent = '| ' + partes.join(' · ') + (meta.cpc_status ? ' — ' + meta.cpc_status : '');
     if((diasCpc!=null && diasCpc>LIMIAR_DEFASADO) || (diasIri!=null && diasIri>LIMIAR_DEFASADO) || (diasIriTraj!=null && diasIriTraj>LIMIAR_DEFASADO)){
@@ -1626,10 +1673,6 @@ function buildMonitor(){
   } else if(ruleNote) {
     ruleNote.textContent = '';
   }
-
-  /* badge topbar */
-  const tb=document.getElementById('topbar-badge');
-  tb.innerHTML=`<span class="badge" style="background:${vColor}22;color:${vColor};border:1px solid ${vColor}44">${fase}</span>`;
 
   /* planos */
   const secoAtivo=oni>=1, excAtivo=oni<=-1;
@@ -1717,10 +1760,29 @@ function buildMonitor(){
     } else {
       kRoniClasseNotaEl.textContent = '';
     }
+
+    /* badge topbar — Fase ENSO-RONI-MIGRAÇÃO 3B.2, Correção 3: passa a
+       representar EXCLUSIVAMENTE o RONI oficial (_roniValido/
+       classificarRoni/defasagemRoni, já calculados acima para o card)
+       — nunca mais `fase`/`vColor` (que continuam existindo só para
+       verdict/rail-pin/fase-txt do semáforo legado, abaixo, intocado).
+       Sem fallback para ONI-aprox em nenhuma circunstância: RONI
+       indisponível mostra "RONI indisponível" no badge (ramo else),
+       nunca a fase do indicador legado. */
+    const corBadgeRoni = _CORES_CLASSE_RONI[cls ? cls.classe : 'neutro'];
+    let txtBadge = `RONI ${RONI.valor>=0?'+':''}${RONI.valor.toFixed(2)}°C (${RONI.seas}/${RONI.ano})`;
+    if (cls) txtBadge += ` — ${cls.fase}${cls.intensidade ? ' ' + cls.intensidade : ''}`;
+    if (metadadosInvalidos) txtBadge += ' ⚠ defasagem não calculável';
+    else if (defasado) txtBadge += ` ⚠ defasado (${diasAtraso}d)`;
+    document.getElementById('topbar-badge').innerHTML =
+      `<span class="badge" style="background:${corBadgeRoni}22;color:${corBadgeRoni};border:1px solid ${corBadgeRoni}44">${txtBadge}</span>`;
   } else {
     dRoniEl.textContent = '';
     kRoniEl.innerHTML = `<span style="color:var(--txt3);font-size:13px">⚠ RONI indisponível ou inválido nesta emissão</span>`;
     kRoniClasseNotaEl.textContent = '';
+    const corIndisponivel = '#6b7280';
+    document.getElementById('topbar-badge').innerHTML =
+      `<span class="badge" style="background:${corIndisponivel}22;color:${corIndisponivel};border:1px solid ${corIndisponivel}44">RONI indisponível</span>`;
   }
 
   /* gráfico índices */
@@ -1750,10 +1812,18 @@ function buildMonitor(){
    mesma disciplina de "nunca mascarar ausência como neutro/zero" já
    aplicada ao card RONI pontual. */
 let roniHistPeriodo = '30a';
+/* ENSO-RONI-MIGRAÇÃO 3B.2, Correção 1: RONI usa trimestres MÓVEIS
+   sobrepostos (DJF, JFM, FMA, ...) — 12 observações por ano, não 4.
+   "2 anos" = 24 observações, "10 anos" = 120, "30 anos" = 360 (achado
+   real da revisão independente: a versão anterior usava 8/40/120,
+   coerente com trimestres NÃO sobrepostos, subestimando a janela em
+   3x). O recorte (`slice(-n)` em buildRoniHistChart()) é sempre
+   relativo ao ÚLTIMO TRIMESTRE DA SÉRIE, nunca à data do sistema —
+   `slice` conta a partir do fim do array persistido, não de "hoje". */
 const RONI_HIST_PERIODOS = [
-  {id:'2a',       lbl:'2 anos',             n:8},
-  {id:'10a',      lbl:'10 anos',            n:40},
-  {id:'30a',      lbl:'30 anos',            n:120},
+  {id:'2a',       lbl:'2 anos',             n:24},
+  {id:'10a',      lbl:'10 anos',            n:120},
+  {id:'30a',      lbl:'30 anos',            n:360},
   {id:'completo', lbl:'Histórico completo', n:null},
 ];
 
@@ -1836,6 +1906,16 @@ function buildRoniHistChart(){
     {label:'-0.5',    data:lim(-0.5),  borderColor:'rgba(88,136,208,.25)',  borderWidth:1, borderDash:[2,4], pointRadius:0, spanGaps:true},
     {label:'+1.0',    data:lim(1.0),   borderColor:'rgba(224,96,96,.16)',   borderWidth:1, borderDash:[1,5], pointRadius:0, spanGaps:true},
     {label:'-1.0',    data:lim(-1.0),  borderColor:'rgba(88,136,208,.16)',  borderWidth:1, borderDash:[1,5], pointRadius:0, spanGaps:true},
+    /* Fase ENSO-RONI-MIGRAÇÃO 3B.2, Correção 6.1: a legenda ("Limiares
+       ±0,5/1,0/1,5/2,0 °C") anunciava 4 pares de limiares, mas só 2
+       eram de fato desenhados — adicionados os 2 que faltavam, com
+       opacidade ainda mais baixa que ±1,0 (mesmo afunilamento já usado
+       entre ±0,5 e ±1,0), para a legenda corresponder ao gráfico sem
+       poluir visualmente as faixas mais extremas, raramente atingidas. */
+    {label:'+1.5',    data:lim(1.5),   borderColor:'rgba(224,96,96,.09)',   borderWidth:1, borderDash:[1,6], pointRadius:0, spanGaps:true},
+    {label:'-1.5',    data:lim(-1.5),  borderColor:'rgba(88,136,208,.09)',  borderWidth:1, borderDash:[1,6], pointRadius:0, spanGaps:true},
+    {label:'+2.0',    data:lim(2.0),   borderColor:'rgba(224,96,96,.05)',   borderWidth:1, borderDash:[1,7], pointRadius:0, spanGaps:true},
+    {label:'-2.0',    data:lim(-2.0),  borderColor:'rgba(88,136,208,.05)',  borderWidth:1, borderDash:[1,7], pointRadius:0, spanGaps:true},
   ]}, options: opts });
 }
 

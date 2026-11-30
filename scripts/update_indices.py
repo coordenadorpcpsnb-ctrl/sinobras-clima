@@ -1158,6 +1158,49 @@ def _escolher_nino34_para_card_agora(wk_lbl, wk_val, lbl_mensal, val_mensal):
     return dt_semanal.strftime('%m/%y'), wk_val
 
 
+def _ultima_aquisicao_aceita(prov):
+    """
+    Fase ENSO-RONI-MIGRAÇÃO 3B.2, Correção 2: mais recente aquisição
+    ACEITA no manifesto — `estado_promocao` em `roni_hist._ESTADOS_
+    ACEITOS` ('promovida', 'reaproveitada_sem_mudanca',
+    'observada_texto_diferente_valor_identico'). Deliberadamente mais
+    ampla que `roni_hist._ultima_promocao_valida()` (que considera só
+    'promovida'): uma aquisição reaproveitada sem mudança, ou uma
+    observação textual diferente mas com valor idêntico, É evidência
+    real de que o valor ainda é válido, mesmo sem reescrever
+    `roni_historico.csv` — por isso conta aqui, mas nunca uma
+    aquisição rejeitada.
+
+    Só para APRESENTAÇÃO (a data mostrada no card, `RONI.atualizado`)
+    — não decide promoção nem grava nada; essa decisão continua
+    inteiramente em `roni_historico.processar_aquisicao()`. Por isso
+    vive aqui, em vez de em `roni_historico.py`: evita uma 2ª noção de
+    "aceita" nesse módulo só para uso de apresentação.
+
+    Retorna a linha (Series do pandas) ou `None` se não houver nenhuma
+    aquisição aceita registrada.
+    """
+    if prov is None or prov.empty:
+        return None
+    aceitas = prov[prov['estado_promocao'].isin(roni_hist._ESTADOS_ACEITOS)]
+    if aceitas.empty:
+        return None
+    return aceitas.sort_values('coletado_em_utc').iloc[-1]
+
+
+def _formatar_data_aquisicao(coletado_em_utc):
+    """Converte o timestamp ISO UTC do manifesto (`coletado_em_utc`)
+    para o formato DD/MM/AAAA usado no card. Nunca inventa uma data —
+    se o valor estiver ausente ou em formato não reconhecido, devolve
+    `None` (o chamador decide o que fazer, nunca substitui por TODAY)."""
+    if not coletado_em_utc:
+        return None
+    try:
+        return datetime.fromisoformat(str(coletado_em_utc)).strftime('%d/%m/%Y')
+    except (ValueError, TypeError):
+        return None
+
+
 def montar_roni_hist():
     """
     Fase ENSO-RONI-MIGRAÇÃO 3B: deriva a representação compacta do
@@ -1303,11 +1346,35 @@ def update_html(series, wk_lbl, wk_val, roni=None):
     # persistência de TSA/PDO/CHC-Preliminar (nunca grava null/zero
     # por cima de um dado bom só porque a fonte ficou fora do ar).
     if roni is not None:
+        # Fase ENSO-RONI-MIGRAÇÃO 3B.2, Correção 2: `atualizado` NUNCA
+        # é mais TODAY — isso confundia "data de execução do
+        # pipeline" (sempre hoje) com "data em que este valor foi de
+        # fato reconfirmado por uma aquisição aceita" (que, numa falha
+        # de rede prolongada, pode ser semanas ou meses atrás). A data
+        # vem da evidência registrada no manifesto
+        # (`_ultima_aquisicao_aceita`) — nunca inventada. Se o
+        # manifesto não puder ser lido com confiança ou não tiver
+        # nenhuma aquisição aceita (ex.: primeira inicialização, sem
+        # nenhum histórico ainda), preserva o valor já publicado no
+        # HTML em vez de carimbar TODAY; só na ausência TOTAL de
+        # qualquer evidência (nem manifesto, nem HTML anterior) é que
+        # TODAY é usado, como bootstrap explícito, nunca como regra.
+        old_roni = re.search(r"const RONI = \{[^}]*\};", html)
+        prov_roni, avisos_prov_roni = roni_hist.ler_proveniencia_seguro()
+        for a in avisos_prov_roni:
+            print(f'  ⚠ RONI.atualizado: proveniência não pôde ser lida com confiança '
+                  f'({a}) — preservando data já publicada')
+        ultima_aceita = None if avisos_prov_roni else _ultima_aquisicao_aceita(prov_roni)
+        data_atualizado = (_formatar_data_aquisicao(ultima_aceita['coletado_em_utc'])
+                            if ultima_aceita is not None else None)
+        if data_atualizado is None:
+            _m_antigo = re.search(r"atualizado:\s*'([\d/]+)'", old_roni.group()) if old_roni else None
+            data_atualizado = _m_antigo.group(1) if _m_antigo else TODAY.strftime('%d/%m/%Y')
+
         new_roni = (
             f"const RONI = {{ seas: '{roni['seas']}', ano: {roni['ano']}, "
-            f"valor: {roni['valor']}, atualizado: '{TODAY.strftime('%d/%m/%Y')}' }};"
+            f"valor: {roni['valor']}, atualizado: '{data_atualizado}' }};"
         )
-        old_roni = re.search(r"const RONI = \{[^}]*\};", html)
         if old_roni:
             html = html[:old_roni.start()] + new_roni + html[old_roni.end():]
         else:

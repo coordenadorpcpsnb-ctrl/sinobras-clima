@@ -60,9 +60,17 @@ async function main() {
   if (fixture.viewport) contextOpts.viewport = fixture.viewport;
   const context = await browser.newContext(contextOpts);
   const page = await context.newPage();
+  /* ENSO-RONI-MIGRAÇÃO 3B.2, Correção 1: o stub antigo (construtor
+     vazio) não permitia confirmar QUAIS dados o código efetivamente
+     enviou ao Chart.js — só a classe CSS do botão, que prova a
+     intenção de seleção, nunca o recorte real. Este stub grava cada
+     `new Chart(ctx, config)` em `window.__chartCalls`, para o runner
+     inspecionar depois (labels, valores do dataset 'RONI', 1º/último
+     trimestre do recorte) — nunca confiar só no botão "on". */
   await page.addInitScript(() => {
+    window.__chartCalls = [];
     window.Chart = class {
-      constructor() {}
+      constructor(ctx, config) { window.__chartCalls.push(config); }
       destroy() {}
     };
   });
@@ -85,8 +93,40 @@ async function main() {
     const chipOnAntes = await page.$$eval('#roni-hist-chips button',
       bs => bs.map(b => b.classList.contains('on')));
 
+    const extrairConfigRoniChart = () => page.evaluate(() => {
+      /* Outros gráficos da página (previsão, clima, índices
+         complementares) também chamam `new Chart(...)` — alguns via
+         setTimeout(0) na inicialização, que pode rodar ANTES desta
+         leitura. Pegar cegamente a ÚLTIMA entrada de __chartCalls
+         pegaria o gráfico errado (achado real ao escrever este
+         teste). Busca de trás para frente pela ÚLTIMA config que tem
+         um dataset rotulado 'RONI' — é sempre a do próprio
+         buildRoniHistChart(), mesmo com outros gráficos construídos
+         depois. */
+      const chamadas = window.__chartCalls || [];
+      let cfg = null;
+      for (let i = chamadas.length - 1; i >= 0; i--) {
+        if ((chamadas[i].data.datasets || []).some(d => d.label === 'RONI')) {
+          cfg = chamadas[i];
+          break;
+        }
+      }
+      if (!cfg) return null;
+      const dsRoni = (cfg.data.datasets || []).find(d => d.label === 'RONI');
+      return {
+        nLabels: cfg.data.labels.length,
+        nValoresRoni: dsRoni ? dsRoni.data.length : null,
+        primeiroLabel: cfg.data.labels[0],
+        ultimoLabel: cfg.data.labels[cfg.data.labels.length - 1],
+        primeiroValorRoni: dsRoni ? dsRoni.data[0] : null,
+        ultimoValorRoni: dsRoni ? dsRoni.data[dsRoni.data.length - 1] : null,
+      };
+    });
+    const chartConfigAntes = await extrairConfigRoniChart();
+
     let chipOnDepois = null;
     let canvasVisibleDepois = null;
+    let chartConfigDepois = null;
     if (Number.isInteger(fixture.clicarChipIndice)) {
       const chips = await page.$$('#roni-hist-chips button');
       if (chips[fixture.clicarChipIndice]) {
@@ -97,11 +137,13 @@ async function main() {
         bs => bs.map(b => b.classList.contains('on')));
       canvasVisibleDepois = await page.$eval('#c-roni-hist',
         el => getComputedStyle(el).display !== 'none').catch(() => null);
+      chartConfigDepois = await extrairConfigRoniChart();
     }
 
     console.log(JSON.stringify({
       consoleErrors, pageErrors, cardVisible, kRoniText, kRoniClasseNota,
       coberturaText, metaText, chipLabelsAntes, chipOnAntes, chipOnDepois,
+      chartConfigAntes, chartConfigDepois,
       canvasVisibleDepois,
     }));
   } finally {

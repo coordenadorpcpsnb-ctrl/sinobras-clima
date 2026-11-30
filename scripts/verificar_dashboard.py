@@ -849,10 +849,16 @@ def main(pular_continuidade_serie_subst=False):
     #        Roda INCONDICIONALMENTE, inclusive com
     #        --pular-continuidade-serie-subst (essa flag é exclusiva da
     #        checagem de continuidade mensal de serie_subst.csv — ver
-    #        item 7; nunca desativa esta checagem). Nunca compara o
-    #        valor persistido aqui contra docs/index.html — const RONI
-    #        pode legitimamente estar atrás da série mais recente por
-    #        defasagem normal de publicação, isso não é um erro.
+    #        item 7; nunca desativa esta checagem). Este item nunca
+    #        compara o valor persistido aqui contra docs/index.html —
+    #        essa comparação é do item 15, logo abaixo. Fase
+    #        ENSO-RONI-MIGRAÇÃO 3B.2, Correção 4: antes da migração do
+    #        card para o mesmo pipeline do histórico, uma defasagem
+    #        entre os dois era normal (cadências/fontes distintas); com
+    #        os dois derivados da MESMA execução de `processar_
+    #        aquisicao()` (Fase 3B), uma divergência deixou de ser
+    #        defasagem esperada e passou a ser sinal de adulteração ou
+    #        escrita parcial — por isso o item 15 agora BLOQUEIA.
     ok_roni, msgs_roni = roni_hist.verificar_integridade_roni()
     for m in msgs_roni:
         (ok if ok_roni else erro)(f'RONI histórico: {m}')
@@ -860,33 +866,65 @@ def main(pular_continuidade_serie_subst=False):
         ok('artefatos históricos do RONI íntegros')
 
     # ── 15. const RONI_HIST — histórico embutido no HTML (Fase
-    #        ENSO-RONI-MIGRAÇÃO 3B) precisa corresponder EXATAMENTE a
-    #        data/roni_historico.csv (a mesma base já validada pelo
-    #        item 14) — nunca confia na representação do HTML por si
-    #        só. Distingue explicitamente "ainda não incorporado"
-    #        (ausente no HTML, mas o CSV existe — aviso, não bloqueia:
-    #        pode ser um ciclo normal antes da publicação do gráfico)
-    #        de "adulterado/incorretamente identificado" (presente mas
-    #        divergente do CSV, ou com hash que não corresponde ao
-    #        hash ativo — erro, bloqueia). SOMENTE LEITURA.
-    m_hist = re.search(r'const RONI_HIST\s*=\s*(\{.*?\});', h, re.S)
+    #        ENSO-RONI-MIGRAÇÃO 3B/3B.2) precisa corresponder EXATAMENTE
+    #        a data/roni_historico.csv + data/roni_proveniencia.csv (a
+    #        mesma base já validada pelo item 14) — nunca confia na
+    #        representação do HTML por si só. SOMENTE LEITURA.
+    #
+    #        Distingue 3 situações, nunca confundidas entre si:
+    #        (a) HTML genuinamente ANTERIOR à Fase 3B — nem o marcador
+    #            `id="card-roni-hist"` existe → nada a verificar aqui,
+    #            arquitetura diferente, não é pendência.
+    #        (b) HTML já migrado (marcador presente) mas sem bloco (ou
+    #            com bloco duplicado) → NUNCA aceito silenciosamente:
+    #            erro explícito (truncamento/adulteração), nunca tratado
+    #            como "ainda não incorporado" — essa leitura só vale
+    #            quando o marcador do componente nem existe.
+    #        (c) HTML migrado com bloco presente, único e parseável →
+    #            valida estrutura e TODOS os metadados contra o CSV e o
+    #            manifesto (nunca confia só no que está incorporado ao
+    #            HTML), e exige correspondência exata entre o card
+    #            (`const RONI`) e a última observação do histórico —
+    #            trimestre E valor numérico (Correção 4: com os dois
+    #            vindos da MESMA execução desde a Fase 3B, divergência
+    #            aqui é adulteração/escrita parcial, não defasagem
+    #            normal — BLOQUEIA).
+    tem_componente_historico = 'id="card-roni-hist"' in h
+    # Conta só a ATRIBUIÇÃO (`const RONI_HIST = {`), nunca uma busca de
+    # substring ingênua — "RONI_HIST" também aparece em comentários e em
+    # `typeof RONI_HIST === 'undefined'`/`_roniHistValido(RONI_HIST)` no
+    # JS de renderização, que não são declarações do bloco de dados.
+    n_blocos_hist = len(re.findall(r'const RONI_HIST\s*=\s*\{', h))
+
     try:
         df_hist_csv = roni_hist._ler_serie_persistida()
     except roni_hist.BaseCorrompida:
         df_hist_csv = None  # já reportado como erro pelo item 14 acima
+    prov_hist, avisos_prov_hist = roni_hist.ler_proveniencia_seguro()
+    ultima_promocao_hist = None if avisos_prov_hist else roni_hist._ultima_promocao_valida(prov_hist)
 
-    if m_hist is None:
-        if df_hist_csv is not None and not df_hist_csv.empty:
-            print('  ⚠ const RONI_HIST ainda não incorporado ao HTML — a série oficial já '
-                  'existe em data/roni_historico.csv, mas o gráfico histórico ainda não foi '
-                  'publicado nesta emissão (não bloqueia; roda no próximo ciclo)')
+    if n_blocos_hist > 1:
+        erro(f'const RONI_HIST aparece {n_blocos_hist} vezes no HTML — bloco duplicado, '
+             'nunca deve haver mais de uma ocorrência')
+    elif n_blocos_hist == 0:
+        if tem_componente_historico:
+            erro('o dashboard tem o componente do histórico RONI (#card-roni-hist) mas '
+                 'const RONI_HIST está ausente — nunca aceitar isso silenciosamente como '
+                 '"ainda não incorporado" numa versão que já tem o componente')
+        elif df_hist_csv is not None and not df_hist_csv.empty:
+            print('  ℹ HTML sem o componente de histórico RONI (#card-roni-hist) — '
+                  'arquitetura anterior à Fase ENSO-RONI-MIGRAÇÃO 3B, nada a verificar aqui')
     else:
+        m_hist = re.search(r'const RONI_HIST\s*=\s*(\{.*?\});', h, re.S)
         try:
-            dados_hist = json.loads(m_hist.group(1))
+            dados_hist = json.loads(m_hist.group(1)) if m_hist else None
         except json.JSONDecodeError as e:
             erro(f'const RONI_HIST presente mas não é JSON válido: {e}')
             dados_hist = None
-        if dados_hist is not None:
+        if m_hist is None:
+            erro('const RONI_HIST citado no HTML mas não corresponde ao padrão esperado '
+                 '(bloco truncado ou corrompido)')
+        elif dados_hist is not None:
             labels = dados_hist.get('labels')
             valores = dados_hist.get('valores')
             if (not isinstance(labels, list) or not isinstance(valores, list)
@@ -900,6 +938,11 @@ def main(pular_continuidade_serie_subst=False):
             elif dados_hist.get('n_observacoes') != len(labels):
                 erro(f"const RONI_HIST.n_observacoes ({dados_hist.get('n_observacoes')!r}) "
                      f'não corresponde ao número real de observações ({len(labels)})')
+            elif dados_hist.get('primeiro_trimestre') != labels[0] \
+                    or dados_hist.get('ultimo_trimestre') != labels[-1]:
+                erro(f"const RONI_HIST.primeiro_trimestre/ultimo_trimestre "
+                     f"({dados_hist.get('primeiro_trimestre')!r}/{dados_hist.get('ultimo_trimestre')!r}) "
+                     f'não corresponde às extremidades reais de labels ({labels[0]!r}/{labels[-1]!r})')
             elif df_hist_csv is None or df_hist_csv.empty:
                 erro('const RONI_HIST presente no HTML mas data/roni_historico.csv está '
                      'ausente/vazio — representação sem correspondência na fonte oficial')
@@ -913,18 +956,42 @@ def main(pular_continuidade_serie_subst=False):
                 elif dados_hist.get('snapshot_sha256') != str(df_ord['snapshot_sha256'].iloc[-1]):
                     erro('const RONI_HIST.snapshot_sha256 não corresponde ao hash ativo em '
                          'data/roni_historico.csv')
+                elif dados_hist.get('fonte') != roni_hist.RONI_URL:
+                    erro(f"const RONI_HIST.fonte ({dados_hist.get('fonte')!r}) não corresponde "
+                         f'à URL oficial configurada ({roni_hist.RONI_URL!r})')
+                elif dados_hist.get('versao_metodologica') != roni_hist.VERSAO_METODOLOGICA:
+                    erro(f"const RONI_HIST.versao_metodologica ({dados_hist.get('versao_metodologica')!r}) "
+                         f'não corresponde à versão configurada ({roni_hist.VERSAO_METODOLOGICA!r})')
+                elif avisos_prov_hist:
+                    erro('const RONI_HIST presente, mas a proveniência (manifesto) não pôde ser '
+                         f'lida com confiança para validar aquisicao_id/coletado_em_utc: {avisos_prov_hist}')
+                elif dados_hist.get('aquisicao_id') != (
+                        str(ultima_promocao_hist['aquisicao_id']) if ultima_promocao_hist is not None else None):
+                    erro('const RONI_HIST.aquisicao_id não corresponde à última promoção válida '
+                         'registrada no manifesto (data/roni_proveniencia.csv)')
+                elif dados_hist.get('coletado_em_utc') != (
+                        str(ultima_promocao_hist['coletado_em_utc']) if ultima_promocao_hist is not None else None):
+                    erro('const RONI_HIST.coletado_em_utc não corresponde à data da última '
+                         'promoção válida registrada no manifesto')
                 else:
-                    ok(f'RONI_HIST consistente com data/roni_historico.csv ({len(labels)} '
-                       f'observações, {labels[0]} a {labels[-1]})')
-                    m_card = re.search(r"const RONI = \{ seas: '([A-Z]+)', ano: (\d+)", h)
-                    if m_card:
+                    ok(f'RONI_HIST consistente com data/roni_historico.csv e o manifesto '
+                       f'({len(labels)} observações, {labels[0]} a {labels[-1]})')
+                    m_card = re.search(
+                        r"const RONI = \{ seas: '([A-Z]+)', ano: (\d+), valor: ([\d.\-]+)", h)
+                    if m_card is None:
+                        print('  ⚠ const RONI não encontrado — correspondência card×histórico '
+                              'não pôde ser verificada')
+                    else:
                         card_label = f'{m_card.group(1)}/{m_card.group(2)}'
-                        if card_label != labels[-1]:
-                            print(f'  ⚠ card RONI ({card_label}) está atrás do último '
-                                  f'trimestre do histórico ({labels[-1]}) — defasagem normal '
-                                  f'de publicação, não bloqueia')
+                        card_valor = round(float(m_card.group(3)), 2)
+                        if card_label != labels[-1] or card_valor != valores[-1]:
+                            erro(f'card RONI ({card_label}, {card_valor}) diverge da última '
+                                 f'observação do histórico ({labels[-1]}, {valores[-1]}) — card e '
+                                 'histórico vêm da MESMA execução desde a Fase 3B, divergência '
+                                 'aqui é adulteração ou escrita parcial, nunca defasagem normal')
                         else:
-                            ok('card RONI e último trimestre do histórico correspondem')
+                            ok('card RONI e última observação do histórico correspondem '
+                               '(trimestre e valor numérico)')
 
     # ── resultado ───────────────────────────────────────────────────────
     print(f"\n{'='*58}")
