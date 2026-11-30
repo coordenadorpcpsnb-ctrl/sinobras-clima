@@ -38,6 +38,13 @@ import pandas as pd
 
 import proveniencia_indices as prov
 import roni_historico as roni_hist
+# Fase ENSO-RONI-MIGRAÇÃO 3B.3, Ajuste residual 3: reaproveita a MESMA
+# função que decide `RONI.atualizado` em produção (`update_indices.py`)
+# para validar o card aqui — nunca uma 2ª implementação independente da
+# mesma regra, que poderia divergir silenciosamente da real. Import
+# leve (stdlib + pandas/urllib), sem efeito colateral no nível do
+# módulo (guardado por `if __name__ == '__main__':`).
+import update_indices as ui
 
 ROOT      = Path(__file__).parent.parent
 DASHBOARD = ROOT / 'docs' / 'index.html'
@@ -974,16 +981,35 @@ def main(pular_continuidade_serie_subst=False):
                     erro('const RONI_HIST.coletado_em_utc não corresponde à data da última '
                          'promoção válida registrada no manifesto')
                 else:
+                    # `aquisicao_id`/`coletado_em_utc` acima (RONI_HIST)
+                    # representam a ÚLTIMA PROMOÇÃO da série ativa — o
+                    # momento em que o histórico foi de fato reescrito.
+                    # A data do card (`RONI.atualizado`, checada abaixo)
+                    # é conceito DIFERENTE: a última aquisição aceita e
+                    # COMPATÍVEL com a série ativa (que pode ser um
+                    # reaproveitamento sem mudança, posterior à última
+                    # promoção) — nunca confundir os dois ao investigar
+                    # uma reprovação aqui.
                     ok(f'RONI_HIST consistente com data/roni_historico.csv e o manifesto '
                        f'({len(labels)} observações, {labels[0]} a {labels[-1]})')
                     m_card = re.search(
-                        r"const RONI = \{ seas: '([A-Z]+)', ano: (\d+), valor: ([\d.\-]+)", h)
+                        r"const RONI = \{ seas: '([A-Z]+)', ano: (\d+), valor: ([\d.\-]+), "
+                        r"atualizado: (null|'[\d/]+')", h)
                     if m_card is None:
-                        print('  ⚠ const RONI não encontrado — correspondência card×histórico '
-                              'não pôde ser verificada')
+                        # Fase 3B.3, Ajuste residual 3: dashboard já
+                        # migrado (RONI_HIST válido confirmado acima) mas
+                        # sem card RONI reconhecível (ausente ou com
+                        # valor/data em formato inválido) — NUNCA um
+                        # aviso não impeditivo nessa situação; bloqueia.
+                        erro('const RONI ausente ou com estrutura/valor inválido num dashboard '
+                             'já migrado com histórico RONI válido — nunca aceito como aviso '
+                             'não impeditivo nessa situação')
                     else:
                         card_label = f'{m_card.group(1)}/{m_card.group(2)}'
                         card_valor = round(float(m_card.group(3)), 2)
+                        card_atualizado_raw = m_card.group(4)
+                        card_atualizado = (None if card_atualizado_raw == 'null'
+                                            else card_atualizado_raw.strip("'"))
                         if card_label != labels[-1] or card_valor != valores[-1]:
                             erro(f'card RONI ({card_label}, {card_valor}) diverge da última '
                                  f'observação do histórico ({labels[-1]}, {valores[-1]}) — card e '
@@ -992,6 +1018,24 @@ def main(pular_continuidade_serie_subst=False):
                         else:
                             ok('card RONI e última observação do histórico correspondem '
                                '(trimestre e valor numérico)')
+                            # Correspondência da data do card com a última
+                            # aquisição aceita e COMPATÍVEL (mesmo hash da
+                            # série ativa) — mesma função usada em
+                            # produção, nunca uma 2ª implementação da regra.
+                            hash_ativo_card = str(df_ord['snapshot_sha256'].iloc[-1])
+                            ultima_aceita_card = ui._ultima_aquisicao_aceita(
+                                prov_hist, hash_ativo=hash_ativo_card)
+                            data_esperada_card = (
+                                ui._formatar_data_aquisicao(ultima_aceita_card['coletado_em_utc'])
+                                if ultima_aceita_card is not None else None)
+                            if card_atualizado != data_esperada_card:
+                                erro(f'RONI.atualizado do card ({card_atualizado!r}) não '
+                                     f'corresponde à última aquisição aceita e compatível '
+                                     f'registrada no manifesto ({data_esperada_card!r}) — data '
+                                     'adulterada ou desatualizada em relação à evidência real')
+                            else:
+                                ok('data do card RONI corresponde à última aquisição aceita e '
+                                   'compatível registrada no manifesto')
 
     # ── resultado ───────────────────────────────────────────────────────
     print(f"\n{'='*58}")

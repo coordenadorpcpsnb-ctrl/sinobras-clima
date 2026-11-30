@@ -929,6 +929,33 @@ class UltimaAquisicaoAceitaTestCase(IsolamentoRoniHistMixin, unittest.TestCase):
         self.assertEqual(ultima2['coletado_em_utc'], ultima1['coletado_em_utc'])
         self.assertEqual(ultima2['estado_promocao'], 'promovida')
 
+    def test_d2_hash_ativo_exclui_aquisicao_aceita_mas_incompativel_com_a_serie_hoje(self):
+        # Fase 3B.3, Ajuste residual 2: uma linha "aceita" cujo hash NÃO
+        # corresponde à série hoje ativa (ex.: promovida numa revisão
+        # anterior, já superada por uma promoção posterior com
+        # conteúdo diferente) nunca deve ser usada para datar o valor
+        # ATUAL — mesmo sendo cronologicamente a mais recente "aceita".
+        base = _SERIE_SINTETICA_RONI_HIST
+        revisada = base[:-1] + [(base[-1][0], base[-1][1], round(base[-1][2] + 0.20, 2))]
+        ui.roni_hist.processar_aquisicao(
+            conteudo_bytes=_roni_serie_sintetica(base).encode('utf-8'), hoje=date(2026, 1, 15))
+        r2 = ui.roni_hist.processar_aquisicao(
+            conteudo_bytes=_roni_serie_sintetica(revisada).encode('utf-8'), hoje=date(2026, 1, 20))
+        self.assertEqual(r2['estado_promocao'], 'promovida')
+        prov, avisos = ui.roni_hist.ler_proveniencia_seguro()
+        self.assertEqual(avisos, [])
+
+        df_ativa = ui.roni_hist._ler_serie_persistida().sort_values('mes_central')
+        hash_ativo = str(df_ativa['snapshot_sha256'].iloc[-1])
+
+        # Sem filtro de hash: pega a aquisição mais recente (a revisão).
+        sem_filtro = ui._ultima_aquisicao_aceita(prov)
+        self.assertEqual(sem_filtro['hash_sha256'], hash_ativo)
+
+        # Com um hash_ativo FORJADO (simula série ativa divergente de
+        # toda a proveniência conhecida): nenhuma linha é compatível.
+        self.assertIsNone(ui._ultima_aquisicao_aceita(prov, hash_ativo='0' * 64))
+
     def test_e_sem_nenhuma_aquisicao_devolve_none_sem_lancar(self):
         prov, avisos = ui.roni_hist.ler_proveniencia_seguro()
         self.assertEqual(avisos, [])
@@ -942,6 +969,40 @@ class UltimaAquisicaoAceitaTestCase(IsolamentoRoniHistMixin, unittest.TestCase):
     def test_g_formatar_data_aquisicao_converte_iso_utc_para_dd_mm_aaaa(self):
         self.assertEqual(
             ui._formatar_data_aquisicao('2026-01-15T10:30:00.123456+00:00'), '15/01/2026')
+
+    def test_h_resolver_data_usa_evidencia_do_manifesto_quando_disponivel(self):
+        conteudo = _roni_serie_sintetica(_SERIE_SINTETICA_RONI_HIST).encode('utf-8')
+        ui.roni_hist.processar_aquisicao(conteudo_bytes=conteudo, hoje=date(2026, 1, 15))
+        prov, avisos = ui.roni_hist.ler_proveniencia_seguro()
+        data = ui._resolver_data_atualizado_roni(prov, avisos, "const RONI = { atualizado: '01/01/2020' };")
+        self.assertRegex(data, r'^\d{2}/\d{2}/\d{4}$')
+        self.assertNotEqual(data, '01/01/2020')  # nunca o valor antigo quando há evidência melhor
+
+    def test_i_resolver_data_preserva_valor_antigo_quando_proveniencia_ilegivel(self):
+        # Fase 3B.3, Ajuste residual 1: proveniência não pôde ser lida
+        # com confiança -> preserva o que já estava publicado, nunca
+        # TODAY.
+        data = ui._resolver_data_atualizado_roni(
+            None, ['proveniência corrompida — motivo qualquer'],
+            "const RONI = { seas: 'ASO', ano: 2026, valor: 1.97, atualizado: '26/11/2026' };")
+        self.assertEqual(data, '26/11/2026')
+
+    def test_j_resolver_data_ausencia_total_de_evidencia_devolve_none_nunca_today(self):
+        # Sem proveniência nenhuma aceita E sem bloco antigo (ou bloco
+        # antigo já indisponível) -> None ("indisponível"), nunca
+        # date.today().
+        hoje_br = date.today().strftime('%d/%m/%Y')
+        import pandas as pd
+        prov_vazia = pd.DataFrame(columns=['estado_promocao', 'coletado_em_utc'])
+        data = ui._resolver_data_atualizado_roni(prov_vazia, [], None)
+        self.assertIsNone(data)
+        self.assertNotEqual(data, hoje_br)
+
+    def test_k_resolver_data_bloco_antigo_ja_indisponivel_continua_none(self):
+        data = ui._resolver_data_atualizado_roni(
+            None, ['sem proveniência'],
+            "const RONI = { seas: 'ASO', ano: 2026, valor: 1.97, atualizado: null };")
+        self.assertIsNone(data)
 
 
 class MontarRoniHistTestCase(IsolamentoRoniHistMixin, unittest.TestCase):

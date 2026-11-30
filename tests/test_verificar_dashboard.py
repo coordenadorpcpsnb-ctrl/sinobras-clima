@@ -34,6 +34,7 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 
 import verificar_dashboard as vd  # noqa: E402
 import roni_historico as rh  # noqa: E402
+import update_indices as ui  # noqa: E402
 
 
 class DiasDesdeDataPtTestCase(unittest.TestCase):
@@ -160,7 +161,7 @@ def _montar_arvore_isolada_verificador(raiz, serie_subst_csv_texto):
     (raiz / 'scripts').mkdir(parents=True)
     (raiz / 'docs').mkdir()
     (raiz / 'data').mkdir()
-    for nome in ('verificar_dashboard.py', 'proveniencia_indices.py', 'roni_historico.py'):
+    for nome in ('verificar_dashboard.py', 'proveniencia_indices.py', 'roni_historico.py', 'update_indices.py'):
         shutil.copy(ROOT / 'scripts' / nome, raiz / 'scripts' / nome)
     html_real = (ROOT / 'docs' / 'index.html').read_text(encoding='utf-8')
     # Fase ENSO-RONI-MIGRAÇÃO 3B: `const RONI_HIST` é derivado
@@ -315,7 +316,7 @@ def _montar_arvore_com_roni_real(raiz):
     (raiz / 'scripts').mkdir(parents=True)
     (raiz / 'docs').mkdir()
     (raiz / 'data').mkdir()
-    for nome in ('verificar_dashboard.py', 'proveniencia_indices.py', 'roni_historico.py'):
+    for nome in ('verificar_dashboard.py', 'proveniencia_indices.py', 'roni_historico.py', 'update_indices.py'):
         shutil.copy(ROOT / 'scripts' / nome, raiz / 'scripts' / nome)
     (raiz / 'data' / 'serie_subst.csv').write_text(
         _serie_subst_fixture_csv(com_lacuna=False), encoding='utf-8')
@@ -333,6 +334,16 @@ def _montar_arvore_com_roni_real(raiz):
         prov, avisos = rh.ler_proveniencia_seguro()
         assert avisos == [], avisos
         ultima = rh._ultima_promocao_valida(prov)
+        hash_ativo = str(df['snapshot_sha256'].iloc[-1])
+        # Data REAL da última aquisição aceita e compatível (mesma
+        # lógica do item 15, Ajuste residual 3) — computada AQUI,
+        # ainda dentro do `with patch.object(...)` acima, porque
+        # `rh.ler_proveniencia_seguro()`/`rh._ler_serie_persistida()`
+        # só apontam para esta árvore isolada enquanto o patch está
+        # ativo; fora deste bloco, voltam a apontar para o repositório
+        # real (Fase 3B.3 — achado ao escrever este teste).
+        ultima_aceita_card = ui._ultima_aquisicao_aceita(prov, hash_ativo=hash_ativo)
+        card_atualizado_correto = ui._formatar_data_aquisicao(ultima_aceita_card['coletado_em_utc'])
 
     labels = [f"{r['temporada']}/{int(r['ano'])}" for _, r in df.iterrows()]
     valores = [round(float(r['valor']), 2) for _, r in df.iterrows()]
@@ -348,25 +359,41 @@ def _montar_arvore_com_roni_real(raiz):
         'labels': labels,
         'valores': valores,
     }
-    return raiz, dados_hist_corretos
+    return raiz, dados_hist_corretos, card_atualizado_correto
 
 
-def _escrever_html_teste(raiz, dados_hist, card_seas, card_ano, card_valor, n_blocos=1):
+def _escrever_html_teste(raiz, dados_hist, card_seas, card_ano, card_valor,
+                          n_blocos=1, card_atualizado=None, card_ausente=False):
     """Grava docs/index.html para esta árvore, partindo do HTML REAL do
     repositório (preserva D/BH/CPC_IRI etc. válidos, para as outras ~14
     checagens não reprovarem por motivo alheio a este teste) e
     substituindo só `const RONI`/`const RONI_HIST` pelos valores do
     teste. `dados_hist=None` remove o bloco inteiro (histórico
-    ausente); `n_blocos=2` duplica a declaração (bloco duplicado)."""
+    ausente); `n_blocos=2` duplica a declaração (bloco duplicado).
+    `card_atualizado`: string DD/MM/AAAA a gravar em `atualizado`, ou
+    `None` para gravar `null` (Fase 3B.3, Ajuste residual 1/3).
+    `card_ausente=True`: remove `const RONI` inteiro (card ausente num
+    dashboard já migrado — Ajuste residual 3)."""
     html = (ROOT / 'docs' / 'index.html').read_text(encoding='utf-8')
     html = re.sub(r'const RONI_HIST\s*=\s*\{.*?\};\n?', '', html, count=1, flags=re.S)
-    html = re.sub(r"const RONI = \{[^}]*\};",
-                  f"const RONI = {{ seas: '{card_seas}', ano: {card_ano}, "
-                  f"valor: {card_valor}, atualizado: '15/01/2026' }};", html, count=1)
+    if card_ausente:
+        html = re.sub(r"const RONI = \{[^}]*\};\n?", '', html, count=1)
+    else:
+        valor_atualizado_js = f"'{card_atualizado}'" if card_atualizado is not None else 'null'
+        html = re.sub(r"const RONI = \{[^}]*\};",
+                      f"const RONI = {{ seas: '{card_seas}', ano: {card_ano}, "
+                      f"valor: {card_valor}, atualizado: {valor_atualizado_js} }};", html, count=1)
     if dados_hist is not None:
         bloco = 'const RONI_HIST = ' + json.dumps(dados_hist, ensure_ascii=False) + ';\n'
-        ancora = re.search(r"const RONI = \{[^}]*\};", html)
-        html = html[:ancora.end()] + '\n' + bloco * n_blocos + html[ancora.end():]
+        if card_ausente:
+            # sem `const RONI` como âncora, insere logo após o <script> de
+            # abertura (posição irrelevante para estes testes — só precisa
+            # existir, já que o alvo é a AUSÊNCIA do card, não do histórico).
+            pos = html.index('<script>') + len('<script>')
+            html = html[:pos] + '\n' + bloco * n_blocos + html[pos:]
+        else:
+            ancora = re.search(r"const RONI = \{[^}]*\};", html)
+            html = html[:ancora.end()] + '\n' + bloco * n_blocos + html[ancora.end():]
     (raiz / 'docs' / 'index.html').write_text(html, encoding='utf-8')
 
 
@@ -385,7 +412,8 @@ class ItemQuinzeCardHistoricoTestCase(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls._tmpdir = tempfile.TemporaryDirectory()
-        cls.raiz, cls.dados_hist_ok = _montar_arvore_com_roni_real(Path(cls._tmpdir.name))
+        cls.raiz, cls.dados_hist_ok, cls.card_atualizado_correto = \
+            _montar_arvore_com_roni_real(Path(cls._tmpdir.name))
         cls.ultimo_label = cls.dados_hist_ok['labels'][-1]  # 'DJF/2026'
         cls.ultimo_valor = cls.dados_hist_ok['valores'][-1]  # 1.3
         cls.seas, cls.ano = cls.ultimo_label.split('/')
@@ -395,10 +423,12 @@ class ItemQuinzeCardHistoricoTestCase(unittest.TestCase):
         cls._tmpdir.cleanup()
 
     def test_sanity_card_e_historico_consistentes_aprova(self):
-        _escrever_html_teste(self.raiz, self.dados_hist_ok, self.seas, self.ano, self.ultimo_valor)
+        _escrever_html_teste(self.raiz, self.dados_hist_ok, self.seas, self.ano, self.ultimo_valor,
+                              card_atualizado=self.card_atualizado_correto)
         r = _rodar_verificador(self.raiz)
         self.assertEqual(r.returncode, 0, r.stdout)
         self.assertIn('card RONI e última observação do histórico correspondem', r.stdout)
+        self.assertIn('data do card RONI corresponde à última aquisição aceita', r.stdout)
 
     def test_a_mesmo_trimestre_valor_diferente_reprova(self):
         _escrever_html_teste(self.raiz, self.dados_hist_ok, self.seas, self.ano,
@@ -473,6 +503,47 @@ class ItemQuinzeCardHistoricoTestCase(unittest.TestCase):
         r = _rodar_verificador(self.raiz)
         self.assertEqual(r.returncode, 1, r.stdout)
         self.assertIn('aparece 2 vezes', r.stdout)
+
+    # ── Fase 3B.3, Ajuste residual 3: card ausente/inválido/data
+    #    adulterada num dashboard já migrado com histórico válido ──
+    def test_k_card_ausente_em_html_migrado_reprova(self):
+        _escrever_html_teste(self.raiz, self.dados_hist_ok, self.seas, self.ano,
+                              self.ultimo_valor, card_ausente=True)
+        r = _rodar_verificador(self.raiz)
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn('❌ const RONI ausente ou com estrutura/valor inválido', r.stdout,
+                      'precisa ser um erro bloqueante (❌), nunca um aviso (⚠)')
+
+    def test_l_card_com_valor_invalido_reprova(self):
+        # valor: NaN não casa no padrão numérico esperado -> mesmo
+        # tratamento de "ausente" (estrutura/valor inválido).
+        html = (ROOT / 'docs' / 'index.html').read_text(encoding='utf-8')
+        html = re.sub(r'const RONI_HIST\s*=\s*\{.*?\};\n?', '', html, count=1, flags=re.S)
+        html = re.sub(r"const RONI = \{[^}]*\};",
+                      "const RONI = { seas: 'DJF', ano: 2026, valor: NaN, atualizado: null };",
+                      html, count=1)
+        bloco = 'const RONI_HIST = ' + json.dumps(self.dados_hist_ok, ensure_ascii=False) + ';\n'
+        ancora = re.search(r"const RONI = \{[^}]*\};", html)
+        html = html[:ancora.end()] + '\n' + bloco + html[ancora.end():]
+        (self.raiz / 'docs' / 'index.html').write_text(html, encoding='utf-8')
+        r = _rodar_verificador(self.raiz)
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn('const RONI ausente ou com estrutura/valor inválido', r.stdout)
+
+    def test_m_data_do_card_adulterada_reprova(self):
+        _escrever_html_teste(self.raiz, self.dados_hist_ok, self.seas, self.ano,
+                              self.ultimo_valor, card_atualizado='01/01/2020')
+        r = _rodar_verificador(self.raiz)
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn('RONI.atualizado do card', r.stdout)
+        self.assertIn('não corresponde à última aquisição aceita e compatível', r.stdout)
+
+    def test_n_data_do_card_correta_aprova(self):
+        _escrever_html_teste(self.raiz, self.dados_hist_ok, self.seas, self.ano,
+                              self.ultimo_valor, card_atualizado=self.card_atualizado_correto)
+        r = _rodar_verificador(self.raiz)
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn('data do card RONI corresponde à última aquisição aceita', r.stdout)
 
 
 if __name__ == '__main__':

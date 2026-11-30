@@ -1158,7 +1158,7 @@ def _escolher_nino34_para_card_agora(wk_lbl, wk_val, lbl_mensal, val_mensal):
     return dt_semanal.strftime('%m/%y'), wk_val
 
 
-def _ultima_aquisicao_aceita(prov):
+def _ultima_aquisicao_aceita(prov, hash_ativo=None):
     """
     Fase ENSO-RONI-MIGRAÇÃO 3B.2, Correção 2: mais recente aquisição
     ACEITA no manifesto — `estado_promocao` em `roni_hist._ESTADOS_
@@ -1177,12 +1177,27 @@ def _ultima_aquisicao_aceita(prov):
     vive aqui, em vez de em `roni_historico.py`: evita uma 2ª noção de
     "aceita" nesse módulo só para uso de apresentação.
 
+    `hash_ativo` (Fase 3B.3, Ajuste residual 2): quando informado,
+    filtra adicionalmente por `hash_sha256 == hash_ativo` — garante que
+    a linha escolhida é efetivamente COMPATÍVEL com o conteúdo
+    atualmente ativo, não apenas "aceita" em algum momento do passado.
+    Isso nunca exclui `reaproveitada_sem_mudanca` (que, por construção
+    em `processar_aquisicao()`, só recebe esse estado quando o hash já
+    bate com o ativo da época) nem `observada_texto_diferente_valor_
+    identico` legítima para a série ativa atual — só descarta uma
+    aquisição aceita cujo hash não corresponde à série hoje ativa,
+    cenário que indicaria uma versão anterior, já superada por uma
+    promoção posterior.
+
     Retorna a linha (Series do pandas) ou `None` se não houver nenhuma
-    aquisição aceita registrada.
+    aquisição aceita (e compatível, quando `hash_ativo` é informado)
+    registrada.
     """
     if prov is None or prov.empty:
         return None
     aceitas = prov[prov['estado_promocao'].isin(roni_hist._ESTADOS_ACEITOS)]
+    if hash_ativo is not None:
+        aceitas = aceitas[aceitas['hash_sha256'] == hash_ativo]
     if aceitas.empty:
         return None
     return aceitas.sort_values('coletado_em_utc').iloc[-1]
@@ -1199,6 +1214,43 @@ def _formatar_data_aquisicao(coletado_em_utc):
         return datetime.fromisoformat(str(coletado_em_utc)).strftime('%d/%m/%Y')
     except (ValueError, TypeError):
         return None
+
+
+def _resolver_data_atualizado_roni(prov, avisos_prov, bloco_roni_antigo, hash_ativo=None):
+    """
+    Fase ENSO-RONI-MIGRAÇÃO 3B.3, Ajustes residuais 1 e 2: decide o
+    valor de `RONI.atualizado` — extraída de `update_html()` para ser
+    testável isoladamente, sem precisar simular todo o contrato dessa
+    função.
+
+    Ordem de preferência, NUNCA `TODAY`:
+      1. Evidência do manifesto (`_ultima_aquisicao_aceita`) — a data
+         real da última aquisição aceita E COMPATÍVEL com a série
+         ativa (`hash_ativo`, Ajuste residual 2: nunca uma aquisição
+         aceita no passado cujo conteúdo já foi superado por uma
+         promoção posterior).
+      2. Se a proveniência não puder ser lida com confiança, ou não
+         houver nenhuma aquisição aceita/compatível, preserva o valor
+         JÁ PUBLICADO em `bloco_roni_antigo` (evidência de uma
+         execução anterior, não inventada agora).
+      3. Na ausência TOTAL de qualquer evidência, devolve `None`
+         ("indisponível") — nunca um bootstrap com a data de hoje.
+
+    `prov`/`avisos_prov`: retorno de `roni_hist.ler_proveniencia_seguro()`.
+    `bloco_roni_antigo`: texto do `const RONI = {...};` já publicado no
+    HTML (`re.Match.group()` ou `None` se o bloco não existir).
+    `hash_ativo`: hash do snapshot atualmente ativo (ver
+    `_ultima_aquisicao_aceita`) — `None` desativa o filtro de
+    compatibilidade (compatibilidade retroativa com chamadores que
+    ainda não o determinaram).
+    """
+    ultima_aceita = None if avisos_prov else _ultima_aquisicao_aceita(prov, hash_ativo=hash_ativo)
+    data = (_formatar_data_aquisicao(ultima_aceita['coletado_em_utc'])
+            if ultima_aceita is not None else None)
+    if data is None and bloco_roni_antigo:
+        m_antigo = re.search(r"atualizado:\s*'([\d/]+)'", bloco_roni_antigo)
+        data = m_antigo.group(1) if m_antigo else None
+    return data
 
 
 def montar_roni_hist():
@@ -1346,34 +1398,42 @@ def update_html(series, wk_lbl, wk_val, roni=None):
     # persistência de TSA/PDO/CHC-Preliminar (nunca grava null/zero
     # por cima de um dado bom só porque a fonte ficou fora do ar).
     if roni is not None:
-        # Fase ENSO-RONI-MIGRAÇÃO 3B.2, Correção 2: `atualizado` NUNCA
-        # é mais TODAY — isso confundia "data de execução do
-        # pipeline" (sempre hoje) com "data em que este valor foi de
-        # fato reconfirmado por uma aquisição aceita" (que, numa falha
-        # de rede prolongada, pode ser semanas ou meses atrás). A data
-        # vem da evidência registrada no manifesto
+        # Fase ENSO-RONI-MIGRAÇÃO 3B.2, Correção 2 + Fase 3B.3, Ajuste
+        # residual 1: `atualizado` NUNCA é TODAY — isso confundia "data
+        # de execução do pipeline" (sempre hoje) com "data em que este
+        # valor foi de fato reconfirmado por uma aquisição aceita" (que,
+        # numa falha de rede prolongada, pode ser semanas ou meses
+        # atrás). A data vem da evidência registrada no manifesto
         # (`_ultima_aquisicao_aceita`) — nunca inventada. Se o
         # manifesto não puder ser lido com confiança ou não tiver
         # nenhuma aquisição aceita (ex.: primeira inicialização, sem
         # nenhum histórico ainda), preserva o valor já publicado no
-        # HTML em vez de carimbar TODAY; só na ausência TOTAL de
-        # qualquer evidência (nem manifesto, nem HTML anterior) é que
-        # TODAY é usado, como bootstrap explícito, nunca como regra.
+        # HTML (evidência de uma execução anterior, não inventada
+        # agora). Removido o bootstrap que usava TODAY como último
+        # recurso (Fase 3B.3): na ausência TOTAL de qualquer evidência
+        # (nem manifesto, nem HTML anterior com data válida),
+        # `atualizado` vira `null` — "indisponível" é sempre preferível
+        # a uma data fabricada, mesmo numa primeira inicialização.
         old_roni = re.search(r"const RONI = \{[^}]*\};", html)
         prov_roni, avisos_prov_roni = roni_hist.ler_proveniencia_seguro()
         for a in avisos_prov_roni:
             print(f'  ⚠ RONI.atualizado: proveniência não pôde ser lida com confiança '
                   f'({a}) — preservando data já publicada')
-        ultima_aceita = None if avisos_prov_roni else _ultima_aquisicao_aceita(prov_roni)
-        data_atualizado = (_formatar_data_aquisicao(ultima_aceita['coletado_em_utc'])
-                            if ultima_aceita is not None else None)
-        if data_atualizado is None:
-            _m_antigo = re.search(r"atualizado:\s*'([\d/]+)'", old_roni.group()) if old_roni else None
-            data_atualizado = _m_antigo.group(1) if _m_antigo else TODAY.strftime('%d/%m/%Y')
+        # Ajuste residual 2 (Fase 3B.3): hash da série ATIVA agora —
+        # `roni is not None` já garante que `_ultimo_se_integro()`
+        # confirmou a base íntegra, então reler aqui é seguro (mesma
+        # base já validada, nunca uma nova aquisição).
+        df_serie_ativa = roni_hist._ler_serie_persistida()
+        hash_ativo = (str(df_serie_ativa.sort_values('mes_central')['snapshot_sha256'].iloc[-1])
+                      if df_serie_ativa is not None and not df_serie_ativa.empty else None)
+        data_atualizado = _resolver_data_atualizado_roni(
+            prov_roni, avisos_prov_roni, old_roni.group() if old_roni else None,
+            hash_ativo=hash_ativo)
 
+        valor_atualizado_js = f"'{data_atualizado}'" if data_atualizado is not None else 'null'
         new_roni = (
             f"const RONI = {{ seas: '{roni['seas']}', ano: {roni['ano']}, "
-            f"valor: {roni['valor']}, atualizado: '{data_atualizado}' }};"
+            f"valor: {roni['valor']}, atualizado: {valor_atualizado_js} }};"
         )
         if old_roni:
             html = html[:old_roni.start()] + new_roni + html[old_roni.end():]
