@@ -111,10 +111,14 @@ jobs:
       # para confirmar que a aba Comparativo não lança erro JS com
       # trimestre parcial/indisponível. ENSO-CI-UI: tests.test_ui_listener_orfao
       # usa o mesmo Chromium para o smoke test geral de inicialização
-      # (initPersistence(), rótulos [data-periodo], as 6 abas). Sem
-      # Node+Playwright+Chromium aqui, qualquer um dos dois (CI=true)
-      # falha explicitamente em vez de ser pulado em silêncio (ver
-      # tests/test_cpc_sarimax_render.py e tests/test_ui_listener_orfao.py).
+      # (initPersistence(), rótulos [data-periodo], as 6 abas).
+      # ENSO-RONI-MIGRAÇÃO 3B: tests.test_roni_hist_render cobre as
+      # categorias obrigatórias K/L (seleção de período do gráfico
+      # histórico RONI, renderização desktop/mobile) — mesmo Chromium,
+      # mesma técnica de stub de Chart.js. Sem Node+Playwright+Chromium
+      # aqui, qualquer um dos três (CI=true) falha explicitamente em vez
+      # de ser pulado em silêncio (ver tests/test_cpc_sarimax_render.py,
+      # tests/test_ui_listener_orfao.py e tests/test_roni_hist_render.py).
       # Versão do Playwright pinada para reprodutibilidade; `--with-deps`
       # instala as bibliotecas de sistema que o Chromium headless
       # precisa num runner limpo (sem isso, chromium.launch() falha por
@@ -140,7 +144,8 @@ jobs:
             tests.test_cpc_sarimax_disponibilidade \
             tests.test_cpc_sarimax_render \
             tests.test_ui_listener_orfao \
-            tests.test_enso_roni_fase4b1
+            tests.test_enso_roni_fase4b1 \
+            tests.test_roni_hist_render
 
       # ── Continuidade de serie_subst.csv: NUNCA pular a flag
       # indiscriminadamente (pedido explícito da Fase ENSO-CI).

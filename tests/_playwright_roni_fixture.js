@@ -22,6 +22,13 @@
  *   atualizado: '23/11/2026' }"}  — já como literal JS (string), para
  * poder expressar `valor: null` sem ambiguidade de JSON puro, e para
  * testar o objeto totalmente ausente com {"roni": null}.
+ *
+ * `fixture.oni` (opcional, number): Fase ENSO-RONI-MIGRAÇÃO 3B.2,
+ * Correção 3 — substitui `D.now.oni[1]` (preserva o rótulo do mês),
+ * para os testes de DIVERGÊNCIA badge RONI × planos ONI-aprox (o
+ * badge precisa refletir só RONI; os planos SECA/EXCESSO só ONI —
+ * sem este override, os dois viriam sempre do mesmo dado real
+ * publicado, incapaz de provar a separação).
  */
 const fs = require('fs');
 const os = require('os');
@@ -47,6 +54,13 @@ async function main() {
     html = html.replace(/const RONI = \{[^}]*\};\n?/, '');
   } else {
     html = html.replace(/const RONI = \{[^}]*\};/, `const RONI = ${fixture.roni};`);
+  }
+
+  if (typeof fixture.oni === 'number') {
+    html = html.replace(/oni:\s*\["[^"]*",\s*[-\d.]+\]/, m => {
+      const rotulo = /"([^"]*)"/.exec(m)[1];
+      return `oni:    ["${rotulo}", ${fixture.oni}]`;
+    });
   }
 
   const tmpFile = path.join(os.tmpdir(), `roni-fixture-${process.pid}-${Date.now()}.html`);
@@ -78,8 +92,9 @@ async function main() {
     const semaforoHeadText = await page.$eval('.semaforo-head h2', el => el.textContent).catch(() => null);
     const plansHTML = await page.$eval('#plans', el => el.innerHTML).catch(() => null);
     const verdictText = await page.$eval('#verdict', el => el.textContent).catch(() => null);
+    const topbarBadgeText = await page.$eval('#topbar-badge', el => el.textContent).catch(() => null);
 
-    console.log(JSON.stringify({ consoleErrors, pageErrors, kRoniHTML, dRoniText, semaforoHeadText, plansHTML, verdictText }));
+    console.log(JSON.stringify({ consoleErrors, pageErrors, kRoniHTML, dRoniText, semaforoHeadText, plansHTML, verdictText, topbarBadgeText }));
   } finally {
     await browser.close();
     fs.unlinkSync(tmpFile);

@@ -342,13 +342,24 @@ class GatilhoLegadoPreservadoTestCase(unittest.TestCase):
         self.assertNotIn('classificarRoni', trecho.group(0))
 
     def test_c_painel_legado_rotulado_explicitamente(self):
+        # Fase ENSO-RONI-MIGRAÇÃO 3B: texto exato mudou (agora nomeia
+        # explicitamente "indicador operacional legado"), mas a
+        # identificação como gatilho legado — nunca oficial — continua.
         self.assertIn('gatilho legado', self.html)
-        self.assertIn('ONI aproximado local', self.html)
+        self.assertIn('indicador operacional legado', self.html)
+        self.assertIn('ONI aproximado', self.html)
 
     def test_d_limiares_legados_inalterados(self):
-        # Os mesmos limiares documentados desde a Fase 4A continuam no texto.
-        self.assertIn('ONI-aprox ≥ +1,0 °C em SON', self.html)
+        # Os mesmos limiares documentados desde a Fase 4A continuam no
+        # texto. Fase 3B, Seção 8: a nota antiga afirmava incorretamente
+        # uma restrição a SON que não existe em `secoAtivo`/`excAtivo`
+        # (ver test_a acima: só `oni>=1`/`oni<=-1`, sem checagem de
+        # mês) — corrigida para não sugerir essa restrição inexistente,
+        # sem introduzir nenhuma restrição sazonal nova.
+        self.assertIn('ONI-aprox ≥ +1,0 °C', self.html)
+        self.assertNotIn('ONI-aprox ≥ +1,0 °C em SON', self.html)
         self.assertIn('ONI-aprox ≤ −1,0 °C', self.html)
+        self.assertIn('sem restrição sazonal', self.html)
 
 
 class RoniTrimestralDinamicoTestCase(unittest.TestCase):
@@ -371,9 +382,12 @@ def _playwright_disponivel():
 _EM_CI = os.environ.get('CI', '').strip().lower() in ('1', 'true', 'yes')
 
 
-def _run_fixture(roni_literal):
+def _run_fixture(roni_literal, oni=None):
     with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:
-        json.dump({'roni': roni_literal}, f)
+        fixture = {'roni': roni_literal}
+        if oni is not None:
+            fixture['oni'] = oni
+        json.dump(fixture, f)
         fixture_path = f.name
     try:
         r = subprocess.run(['node', str(RUNNER), fixture_path],
@@ -475,6 +489,49 @@ class RenderizacaoRoniTestCase(unittest.TestCase):
                 self.assertNotIn('Neutro', r['kRoniHTML'], f'{nome}: dado inválido nunca é Neutro')
                 self.assertNotIn('El Niño', r['kRoniHTML'], f'{nome}: dado inválido nunca é classificado')
                 self.assertNotIn('La Niña', r['kRoniHTML'], f'{nome}: dado inválido nunca é classificado')
+
+
+@unittest.skipUnless(_EM_CI or _playwright_disponivel(),
+                      'node com módulo playwright não disponível neste ambiente')
+class BadgeTopbarRoniExclusivoTestCase(unittest.TestCase):
+    """Fase ENSO-RONI-MIGRAÇÃO 3B.2, Correção 3: o badge
+    `#topbar-badge` passa a representar EXCLUSIVAMENTE o RONI oficial
+    — nunca o ONI-aprox como fallback, mesmo quando os dois
+    divergem de fase. Os 4 cenários de divergência pedidos (Seção 10,
+    item 7): RONI neutro × ONI > +1; RONI positivo × ONI < -1; RONI
+    indisponível × ONI válido; RONI defasado × ONI válido."""
+
+    def setUp(self):
+        if _EM_CI and not _playwright_disponivel():
+            self.fail('CI=true mas node/playwright indisponíveis — Job B deveria tê-los instalado')
+
+    def test_a_roni_neutro_oni_acima_de_mais1_badge_mostra_roni_neutro(self):
+        r = _run_fixture("{ seas: 'ASO', ano: 2026, valor: 0.1, atualizado: '23/11/2026' }", oni=1.8)
+        self.assertEqual(r['pageErrors'], [])
+        self.assertIn('Neutro', r['topbarBadgeText'])
+        self.assertNotIn('El Niño', r['topbarBadgeText'])
+        # os planos continuam exclusivamente sob ONI (1.8 >= 1 -> SECA ativo)
+        self.assertIn('ATIVO', r['plansHTML'])
+
+    def test_b_roni_positivo_oni_abaixo_de_menos1_badge_mostra_roni_positivo(self):
+        r = _run_fixture("{ seas: 'ASO', ano: 2026, valor: 1.2, atualizado: '23/11/2026' }", oni=-1.5)
+        self.assertEqual(r['pageErrors'], [])
+        self.assertIn('El Niño', r['topbarBadgeText'])
+        self.assertNotIn('La Niña', r['topbarBadgeText'])
+        self.assertIn('+1.20', r['topbarBadgeText'].replace(',', '.'))
+
+    def test_c_roni_indisponivel_oni_valido_badge_nunca_cai_para_oni(self):
+        r = _run_fixture(None, oni=1.97)
+        self.assertEqual(r['pageErrors'], [])
+        self.assertIn('indisponível', r['topbarBadgeText'])
+        self.assertNotIn('El Niño', r['topbarBadgeText'])
+        self.assertNotIn('1.97', r['topbarBadgeText'].replace(',', '.'))
+
+    def test_d_roni_defasado_oni_valido_badge_mostra_aviso_de_defasagem(self):
+        r = _run_fixture("{ seas: 'DJF', ano: 2024, valor: 1.1, atualizado: '01/01/2024' }", oni=0.2)
+        self.assertEqual(r['pageErrors'], [])
+        self.assertIn('defasado', r['topbarBadgeText'])
+        self.assertIn('El Niño', r['topbarBadgeText'])  # valor continua visível, não escondido
 
 
 if __name__ == '__main__':

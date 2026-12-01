@@ -17,6 +17,7 @@ import sys
 import unittest
 from datetime import date
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT / 'scripts'))
@@ -60,10 +61,57 @@ class MesesAtrasRotuloMmmAaaaTestCase(unittest.TestCase):
         hoje = date.today()
         meses_pt = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez']
         mes_prox = hoje.month % 12  # mês seguinte (0-based -> ajusta)
-        rotulo = f'{meses_pt[mes_prox]}/{hoje.year}'
+        ano_prox = hoje.year + int(hoje.month == 12)  # virada dez->jan
+        rotulo = f'{meses_pt[mes_prox]}/{ano_prox}'
         resultado = vd._meses_atras_rotulo_mmm_aaaa(rotulo)
         self.assertIsNotNone(resultado)
-        self.assertLessEqual(resultado, 0)
+        self.assertEqual(resultado, -1)
+
+
+class TransicaoAnualDeterministicaTestCase(unittest.TestCase):
+    """Fase ENSO-RONI-MIGRAÇÃO 3B — correção final da CI: test_g acima
+    usava `hoje.year` sem ajuste para o mês seguinte, o que produzia
+    'jan/<mesmo ano>' em vez de 'jan/<ano+1>' quando executado em
+    dezembro — e por depender de date.today() só expunha o bug nos dias
+    em que a CI de fato rodasse em dezembro. Aqui a data de referência é
+    fixada via mock, tornando a cobertura da virada de ano independente
+    do dia real de execução."""
+
+    MESES_PT = ['jan','fev','mar','abr','mai','jun',
+                'jul','ago','set','out','nov','dez']
+
+    def _assert_mes_seguinte_e_sempre_menos_um(self, ano_ref, mes_ref):
+        mes_prox = mes_ref % 12 + 1
+        ano_prox = ano_ref + (1 if mes_ref == 12 else 0)
+        rotulo = f'{self.MESES_PT[mes_prox - 1]}/{ano_prox}'
+
+        class _DataFixada(date):
+            @classmethod
+            def today(cls):
+                return date(ano_ref, mes_ref, 15)
+
+        with patch.object(vd, 'date', _DataFixada):
+            resultado = vd._meses_atras_rotulo_mmm_aaaa(rotulo)
+
+        self.assertEqual(
+            resultado, -1,
+            f"referência {mes_ref:02d}/{ano_ref} -> rótulo '{rotulo}' "
+            f"deveria resultar em -1 (mês seguinte), obteve {resultado!r}",
+        )
+
+    def test_a_novembro_2026_para_dezembro_2026(self):
+        self._assert_mes_seguinte_e_sempre_menos_um(2026, 11)
+
+    def test_b_dezembro_2026_para_janeiro_2027(self):
+        self._assert_mes_seguinte_e_sempre_menos_um(2026, 12)
+
+    def test_c_janeiro_2027_para_fevereiro_2027(self):
+        self._assert_mes_seguinte_e_sempre_menos_um(2027, 1)
+
+    def test_d_todos_os_12_meses_do_ano_via_subtest(self):
+        for mes_ref in range(1, 13):
+            with self.subTest(mes_ref=mes_ref):
+                self._assert_mes_seguinte_e_sempre_menos_um(2026, mes_ref)
 
 
 class DefasagemCincoCategoriasTestCase(unittest.TestCase):

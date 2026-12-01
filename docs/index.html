@@ -523,7 +523,7 @@
           <h2>Semáforo ENSO — gatilho legado <span style="font-size:10px;font-weight:600;color:var(--dry);text-transform:none;letter-spacing:0">(provisório, sob revisão — Fase ENSO-RONI 4B.2)</span></h2>
           <span class="verdict" id="verdict"></span>
         </div>
-        <p class="note" style="margin-bottom:0">Este gatilho usa o <strong>ONI aproximado local</strong> (não é o RONI oficial — ver card "RONI (oficial NOAA)" abaixo). ONI-aprox atual: fase <strong id="fase-txt"></strong>. Regra legada: ONI-aprox ≥ +1,0 °C em SON → ativar Plano SECA · ONI-aprox ≤ −1,0 °C → ativar Plano EXCESSO. Limiares e ativação preservados sem mudança nesta fase. <span id="cpc-iri-rule-note" style="color:var(--dry)"></span></p>
+        <p class="note" style="margin-bottom:0">Este gatilho usa o <strong>indicador operacional legado (ONI aproximado — média móvel de três meses do Niño 3,4)</strong>, nunca o RONI oficial (ver card "RONI (oficial NOAA)" abaixo) — nenhuma decisão operacional é tomada pela classificação RONI. ONI-aprox atual: fase <strong id="fase-txt"></strong>. Regra legada, válida em qualquer trimestre do ano (sem restrição sazonal no código efetivo): ONI-aprox ≥ +1,0 °C → ativar Plano SECA · ONI-aprox ≤ −1,0 °C → ativar Plano EXCESSO. Limiares e ativação preservados sem mudança nesta fase. <span id="cpc-iri-rule-note" style="color:var(--dry)"></span></p>
         <div class="rail-wrap">
           <div class="rail" id="rail"></div>
         </div>
@@ -533,22 +533,27 @@
         <div class="plans" id="plans"></div>
       </div>
 
-      <!-- KPIs oceânicos -->
-      <div class="grid g4 mt14">
+      <!-- RONI — monitoramento oficial ENSO, protagonismo visual
+           (Fase ENSO-RONI-MIGRAÇÃO 3B). Card isolado, antes da grade
+           de KPIs operacionais — nunca um índice "a mais" entre eles. -->
+      <div class="card mt14" style="border-color:rgba(200,160,70,.35)">
+        <div class="card-title">RONI — Monitoramento Oficial ENSO (CPC/NOAA) <span id="d-roni" style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10px"></span></div>
+        <div class="kpi" id="k-roni">—</div>
+        <div class="kpi-note" id="k-roni-classe-nota"></div>
+        <div class="kpi-note">Índice trimestral oficial do CPC (Relative Oceanic Niño Index — ERSSTv6, base 1991–2020): considera a anomalia de temperatura da superfície do mar da região Niño 3,4 em relação à anomalia média tropical, com reescalonamento da variabilidade. Por isso, seus valores podem diferir do indicador operacional legado no mesmo trimestre. É a referência oficial de monitoramento, mas <strong>não decide, por si só, nenhum plano operacional</strong> (ver "Indicador operacional legado" abaixo).</div>
+      </div>
+
+      <!-- KPIs operacionais/complementares -->
+      <div class="grid g3 mt14">
+        <div class="card">
+          <div class="card-title">Indicador operacional legado <span id="d-oni" style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10px"></span></div>
+          <div class="kpi" id="k-oni"></div>
+          <div class="kpi-note">ONI aproximado — média móvel de três meses do Niño 3,4. <strong>Não é um segundo índice oficial</strong>: é o indicador que hoje decide os Planos SECA/EXCESSO (ver semáforo acima), diferente do RONI oficial (card acima) — mesma ideia, cálculo diferente, números diferentes para o mesmo trimestre.</div>
+        </div>
         <div class="card">
           <div class="card-title">Niño 3.4 <span id="d-n34" style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10px"></span></div>
           <div class="kpi" id="k-n34"></div>
           <div class="kpi-note">Anomalia de TSM no Pacífico equatorial (ERSSTv5/CPC). Preditor principal: −15 mm/mês por +1 °C (lag 2–3 meses).</div>
-        </div>
-        <div class="card">
-          <div class="card-title">ONI aprox. (Niño 3,4, 3m) <span id="d-oni" style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10px"></span></div>
-          <div class="kpi" id="k-oni"></div>
-          <div class="kpi-note">Índice do gatilho operacional — nossa média móvel de 3 meses do Niño 3.4 bruto. <strong>Não é o RONI oficial</strong> (card ao lado) — mesma ideia, cálculo diferente, números diferentes para o mesmo trimestre.</div>
-        </div>
-        <div class="card">
-          <div class="card-title">RONI (oficial NOAA) <span id="d-roni" style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10px"></span></div>
-          <div class="kpi" id="k-roni">—</div>
-          <div class="kpi-note">Índice trimestral oficial do CPC — subtrai a tendência de aquecimento tropical global do Niño 3.4 antes de padronizar, por isso roda mais baixo que o ONI-aprox no mesmo trimestre. Referência, não usado no gatilho operacional.</div>
         </div>
         <div class="card">
           <div class="card-title">TSA — Atlântico Sul <span id="d-tsa" style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10px"></span></div>
@@ -565,12 +570,32 @@
         <div class="stat-item"><div class="stat-val" id="cm-mean">—</div><div class="stat-lbl">Média anual (mm)</div></div>
       </div>
 
-      <!-- Gráfico de índices -->
+      <!-- Histórico oficial RONI (Fase ENSO-RONI-MIGRAÇÃO 3B) — gráfico
+           protagonista do monitoramento oficial, antes do gráfico
+           secundário/complementar de Niño 3,4 e ONI-aprox abaixo.
+           Dados de `const RONI_HIST` (docs/index.html), derivados
+           exclusivamente do estado já persistido e validado em
+           data/roni_historico.csv — nunca uma nova aquisição. -->
+      <div class="card mt14" id="card-roni-hist" style="display:none">
+        <div class="card-title">Histórico oficial RONI — 1950 até hoje <span id="roni-hist-cobertura" style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10px"></span></div>
+        <div class="chips" id="roni-hist-chips" style="margin-bottom:10px"></div>
+        <div class="leg">
+          <span class="leg-item"><span class="leg-line" style="background:#c8a046"></span>RONI</span>
+          <span class="leg-item"><span class="leg-line" style="background:rgba(255,255,255,.3);height:1px"></span>Neutro (0,0 °C)</span>
+          <span class="leg-item"><span class="leg-line" style="background:rgba(224,96,96,.35);height:1px"></span>Limiares ±0,5/1,0/1,5/2,0 °C</span>
+        </div>
+        <div class="ch-wrap h260"><canvas id="c-roni-hist"></canvas></div>
+        <div class="kpi-note" style="margin-top:8px">Trimestres móveis sobrepostos (mês central da convenção CPC). Valores recentes podem sofrer revisão retrospectiva (até ~2 meses após a publicação inicial) — ver <code>coletado_em_utc</code>/<code>snapshot_sha256</code> nos metadados do histórico. Classificação de cada ponto segundo as faixas de intensidade do produto oficial "ENSO Strength Probabilities" do CPC (ver nota abaixo do card RONI) — <strong>nunca uma declaração de episódio histórico pelo CPC</strong>. Identificação de sequências/episódios (critério oficial: mínimo de 5 estações consecutivas) é uma <strong>pendência explícita desta fase</strong> — ver limitações no relatório de entrega.</div>
+        <div class="kpi-note" id="roni-hist-meta" style="margin-top:4px;font-size:10px;color:var(--txt3)"></div>
+      </div>
+
+      <!-- Gráfico de índices — secundário/complementar (indicador
+           operacional legado + Niño 3,4), nunca o monitoramento oficial -->
       <div class="card mt14">
-        <div class="card-title">Índices oceânicos — 2023 a 2026</div>
+        <div class="card-title">Índices oceânicos — complementar/operacional — 2023 a 2026</div>
         <div class="leg">
           <span class="leg-item"><span class="leg-line" style="background:#4a9fd4"></span>Niño 3.4</span>
-          <span class="leg-item"><span class="leg-dashed" style="border-color:#d4994a"></span>ONI</span>
+          <span class="leg-item"><span class="leg-dashed" style="border-color:#d4994a"></span>ONI-aprox (indicador operacional legado)</span>
           <span class="leg-item"><span class="leg-line" style="background:#52a870"></span>TSA</span>
           <span class="leg-item"><span class="leg-line" style="background:rgba(255,255,255,.25);height:1px"></span>Limiar ±0,5 °C</span>
         </div>
@@ -681,6 +706,27 @@
             <span class="leg-item"><span class="leg-dashed" style="border-color:#90a8b0"></span>Neutro IRI</span>
           </div>
           <div class="ch-wrap h240"><canvas id="c-cmp-prob"></canvas></div>
+          <!-- Fase ENSO-RONI-MIGRAÇÃO 3B.2, Correção 5: identificação
+               metodológica dos dois produtos — nunca alterando
+               probabilidades/parsers/URLs efetivamente usados (ver
+               CPC_PROBABILIDADES_URL/IRI_URL em update_indices.py).
+               CPC confirmado RONI-verificado na própria página oficial
+               (".../enso/roni/probabilities/": "Probabilities are
+               verified using the Relative Oceanic Niño Index").
+               Metodologia exata do produto IRI não pôde ser
+               reconfirmada nesta sessão (iri.columbia.edu
+               inacessível neste ambiente) — o texto abaixo descreve
+               só o que o próprio dashboard já exibe (trajetória de
+               Niño 3,4, card ao lado), sem presumir detalhe não
+               verificado. -->
+          <div class="note mt8">
+            <strong style="color:var(--txt)">CPC:</strong> probabilidades oficiais de fase ENSO,
+            verificadas pelo RONI (índice oficial — ver card "RONI" na aba Monitor ENSO).
+            <strong style="color:var(--txt)">IRI:</strong> probabilidades objetivas derivadas de
+            modelos de anomalia de TSM do Niño 3,4 (ver trajetória multimodelo ao lado) —
+            <strong>não</strong> verificadas pelo RONI. Os dois nunca devem ser lidos como a
+            mesma metodologia.
+          </div>
         </div>
 
         <!-- 2. Niño 3.4 projetado: IRI vs cenário SARIMAX selecionado -->
@@ -1180,6 +1226,7 @@
    "RONI (oficial NOAA)" e "ONI aprox. (Niño 3,4, 3m)") existem
    justamente para não deixar ler um pelo outro. */
 const RONI = { seas: 'ASO', ano: 2026, valor: 1.97, atualizado: '01/12/2026' };
+const RONI_HIST = {"fonte": "https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt", "versao_metodologica": "ERSSTv6", "snapshot_sha256": "1297887f581b6190e459cbbf8bdec9a703ff65c1a229e2de4dd94285254f35c8", "aquisicao_id": "20261126T194759Z", "coletado_em_utc": "2026-11-26T19:58:06.973170+00:00", "primeiro_trimestre": "DJF/1950", "ultimo_trimestre": "ASO/2026", "n_observacoes": 921, "labels": ["DJF/1950", "JFM/1950", "FMA/1950", "MAM/1950", "AMJ/1950", "MJJ/1950", "JJA/1950", "JAS/1950", "ASO/1950", "SON/1950", "OND/1950", "NDJ/1950", "DJF/1951", "JFM/1951", "FMA/1951", "MAM/1951", "AMJ/1951", "MJJ/1951", "JJA/1951", "JAS/1951", "ASO/1951", "SON/1951", "OND/1951", "NDJ/1951", "DJF/1952", "JFM/1952", "FMA/1952", "MAM/1952", "AMJ/1952", "MJJ/1952", "JJA/1952", "JAS/1952", "ASO/1952", "SON/1952", "OND/1952", "NDJ/1952", "DJF/1953", "JFM/1953", "FMA/1953", "MAM/1953", "AMJ/1953", "MJJ/1953", "JJA/1953", "JAS/1953", "ASO/1953", "SON/1953", "OND/1953", "NDJ/1953", "DJF/1954", "JFM/1954", "FMA/1954", "MAM/1954", "AMJ/1954", "MJJ/1954", "JJA/1954", "JAS/1954", "ASO/1954", "SON/1954", "OND/1954", "NDJ/1954", "DJF/1955", "JFM/1955", "FMA/1955", "MAM/1955", "AMJ/1955", "MJJ/1955", "JJA/1955", "JAS/1955", "ASO/1955", "SON/1955", "OND/1955", "NDJ/1955", "DJF/1956", "JFM/1956", "FMA/1956", "MAM/1956", "AMJ/1956", "MJJ/1956", "JJA/1956", "JAS/1956", "ASO/1956", "SON/1956", "OND/1956", "NDJ/1956", "DJF/1957", "JFM/1957", "FMA/1957", "MAM/1957", "AMJ/1957", "MJJ/1957", "JJA/1957", "JAS/1957", "ASO/1957", "SON/1957", "OND/1957", "NDJ/1957", "DJF/1958", "JFM/1958", "FMA/1958", "MAM/1958", "AMJ/1958", "MJJ/1958", "JJA/1958", "JAS/1958", "ASO/1958", "SON/1958", "OND/1958", "NDJ/1958", "DJF/1959", "JFM/1959", "FMA/1959", "MAM/1959", "AMJ/1959", "MJJ/1959", "JJA/1959", "JAS/1959", "ASO/1959", "SON/1959", "OND/1959", "NDJ/1959", "DJF/1960", "JFM/1960", "FMA/1960", "MAM/1960", "AMJ/1960", "MJJ/1960", "JJA/1960", "JAS/1960", "ASO/1960", "SON/1960", "OND/1960", "NDJ/1960", "DJF/1961", "JFM/1961", "FMA/1961", "MAM/1961", "AMJ/1961", "MJJ/1961", "JJA/1961", "JAS/1961", "ASO/1961", "SON/1961", "OND/1961", "NDJ/1961", "DJF/1962", "JFM/1962", "FMA/1962", "MAM/1962", "AMJ/1962", "MJJ/1962", "JJA/1962", "JAS/1962", "ASO/1962", "SON/1962", "OND/1962", "NDJ/1962", "DJF/1963", "JFM/1963", "FMA/1963", "MAM/1963", "AMJ/1963", "MJJ/1963", "JJA/1963", "JAS/1963", "ASO/1963", "SON/1963", "OND/1963", "NDJ/1963", "DJF/1964", "JFM/1964", "FMA/1964", "MAM/1964", "AMJ/1964", "MJJ/1964", "JJA/1964", "JAS/1964", "ASO/1964", "SON/1964", "OND/1964", "NDJ/1964", "DJF/1965", "JFM/1965", "FMA/1965", "MAM/1965", "AMJ/1965", "MJJ/1965", "JJA/1965", "JAS/1965", "ASO/1965", "SON/1965", "OND/1965", "NDJ/1965", "DJF/1966", "JFM/1966", "FMA/1966", "MAM/1966", "AMJ/1966", "MJJ/1966", "JJA/1966", "JAS/1966", "ASO/1966", "SON/1966", "OND/1966", "NDJ/1966", "DJF/1967", "JFM/1967", "FMA/1967", "MAM/1967", "AMJ/1967", "MJJ/1967", "JJA/1967", "JAS/1967", "ASO/1967", "SON/1967", "OND/1967", "NDJ/1967", "DJF/1968", "JFM/1968", "FMA/1968", "MAM/1968", "AMJ/1968", "MJJ/1968", "JJA/1968", "JAS/1968", "ASO/1968", "SON/1968", "OND/1968", "NDJ/1968", "DJF/1969", "JFM/1969", "FMA/1969", "MAM/1969", "AMJ/1969", "MJJ/1969", "JJA/1969", "JAS/1969", "ASO/1969", "SON/1969", "OND/1969", "NDJ/1969", "DJF/1970", "JFM/1970", "FMA/1970", "MAM/1970", "AMJ/1970", "MJJ/1970", "JJA/1970", "JAS/1970", "ASO/1970", "SON/1970", "OND/1970", "NDJ/1970", "DJF/1971", "JFM/1971", "FMA/1971", "MAM/1971", "AMJ/1971", "MJJ/1971", "JJA/1971", "JAS/1971", "ASO/1971", "SON/1971", "OND/1971", "NDJ/1971", "DJF/1972", "JFM/1972", "FMA/1972", "MAM/1972", "AMJ/1972", "MJJ/1972", "JJA/1972", "JAS/1972", "ASO/1972", "SON/1972", "OND/1972", "NDJ/1972", "DJF/1973", "JFM/1973", "FMA/1973", "MAM/1973", "AMJ/1973", "MJJ/1973", "JJA/1973", "JAS/1973", "ASO/1973", "SON/1973", "OND/1973", "NDJ/1973", "DJF/1974", "JFM/1974", "FMA/1974", "MAM/1974", "AMJ/1974", "MJJ/1974", "JJA/1974", "JAS/1974", "ASO/1974", "SON/1974", "OND/1974", "NDJ/1974", "DJF/1975", "JFM/1975", "FMA/1975", "MAM/1975", "AMJ/1975", "MJJ/1975", "JJA/1975", "JAS/1975", "ASO/1975", "SON/1975", "OND/1975", "NDJ/1975", "DJF/1976", "JFM/1976", "FMA/1976", "MAM/1976", "AMJ/1976", "MJJ/1976", "JJA/1976", "JAS/1976", "ASO/1976", "SON/1976", "OND/1976", "NDJ/1976", "DJF/1977", "JFM/1977", "FMA/1977", "MAM/1977", "AMJ/1977", "MJJ/1977", "JJA/1977", "JAS/1977", "ASO/1977", "SON/1977", "OND/1977", "NDJ/1977", "DJF/1978", "JFM/1978", "FMA/1978", "MAM/1978", "AMJ/1978", "MJJ/1978", "JJA/1978", "JAS/1978", "ASO/1978", "SON/1978", "OND/1978", "NDJ/1978", "DJF/1979", "JFM/1979", "FMA/1979", "MAM/1979", "AMJ/1979", "MJJ/1979", "JJA/1979", "JAS/1979", "ASO/1979", "SON/1979", "OND/1979", "NDJ/1979", "DJF/1980", "JFM/1980", "FMA/1980", "MAM/1980", "AMJ/1980", "MJJ/1980", "JJA/1980", "JAS/1980", "ASO/1980", "SON/1980", "OND/1980", "NDJ/1980", "DJF/1981", "JFM/1981", "FMA/1981", "MAM/1981", "AMJ/1981", "MJJ/1981", "JJA/1981", "JAS/1981", "ASO/1981", "SON/1981", "OND/1981", "NDJ/1981", "DJF/1982", "JFM/1982", "FMA/1982", "MAM/1982", "AMJ/1982", "MJJ/1982", "JJA/1982", "JAS/1982", "ASO/1982", "SON/1982", "OND/1982", "NDJ/1982", "DJF/1983", "JFM/1983", "FMA/1983", "MAM/1983", "AMJ/1983", "MJJ/1983", "JJA/1983", "JAS/1983", "ASO/1983", "SON/1983", "OND/1983", "NDJ/1983", "DJF/1984", "JFM/1984", "FMA/1984", "MAM/1984", "AMJ/1984", "MJJ/1984", "JJA/1984", "JAS/1984", "ASO/1984", "SON/1984", "OND/1984", "NDJ/1984", "DJF/1985", "JFM/1985", "FMA/1985", "MAM/1985", "AMJ/1985", "MJJ/1985", "JJA/1985", "JAS/1985", "ASO/1985", "SON/1985", "OND/1985", "NDJ/1985", "DJF/1986", "JFM/1986", "FMA/1986", "MAM/1986", "AMJ/1986", "MJJ/1986", "JJA/1986", "JAS/1986", "ASO/1986", "SON/1986", "OND/1986", "NDJ/1986", "DJF/1987", "JFM/1987", "FMA/1987", "MAM/1987", "AMJ/1987", "MJJ/1987", "JJA/1987", "JAS/1987", "ASO/1987", "SON/1987", "OND/1987", "NDJ/1987", "DJF/1988", "JFM/1988", "FMA/1988", "MAM/1988", "AMJ/1988", "MJJ/1988", "JJA/1988", "JAS/1988", "ASO/1988", "SON/1988", "OND/1988", "NDJ/1988", "DJF/1989", "JFM/1989", "FMA/1989", "MAM/1989", "AMJ/1989", "MJJ/1989", "JJA/1989", "JAS/1989", "ASO/1989", "SON/1989", "OND/1989", "NDJ/1989", "DJF/1990", "JFM/1990", "FMA/1990", "MAM/1990", "AMJ/1990", "MJJ/1990", "JJA/1990", "JAS/1990", "ASO/1990", "SON/1990", "OND/1990", "NDJ/1990", "DJF/1991", "JFM/1991", "FMA/1991", "MAM/1991", "AMJ/1991", "MJJ/1991", "JJA/1991", "JAS/1991", "ASO/1991", "SON/1991", "OND/1991", "NDJ/1991", "DJF/1992", "JFM/1992", "FMA/1992", "MAM/1992", "AMJ/1992", "MJJ/1992", "JJA/1992", "JAS/1992", "ASO/1992", "SON/1992", "OND/1992", "NDJ/1992", "DJF/1993", "JFM/1993", "FMA/1993", "MAM/1993", "AMJ/1993", "MJJ/1993", "JJA/1993", "JAS/1993", "ASO/1993", "SON/1993", "OND/1993", "NDJ/1993", "DJF/1994", "JFM/1994", "FMA/1994", "MAM/1994", "AMJ/1994", "MJJ/1994", "JJA/1994", "JAS/1994", "ASO/1994", "SON/1994", "OND/1994", "NDJ/1994", "DJF/1995", "JFM/1995", "FMA/1995", "MAM/1995", "AMJ/1995", "MJJ/1995", "JJA/1995", "JAS/1995", "ASO/1995", "SON/1995", "OND/1995", "NDJ/1995", "DJF/1996", "JFM/1996", "FMA/1996", "MAM/1996", "AMJ/1996", "MJJ/1996", "JJA/1996", "JAS/1996", "ASO/1996", "SON/1996", "OND/1996", "NDJ/1996", "DJF/1997", "JFM/1997", "FMA/1997", "MAM/1997", "AMJ/1997", "MJJ/1997", "JJA/1997", "JAS/1997", "ASO/1997", "SON/1997", "OND/1997", "NDJ/1997", "DJF/1998", "JFM/1998", "FMA/1998", "MAM/1998", "AMJ/1998", "MJJ/1998", "JJA/1998", "JAS/1998", "ASO/1998", "SON/1998", "OND/1998", "NDJ/1998", "DJF/1999", "JFM/1999", "FMA/1999", "MAM/1999", "AMJ/1999", "MJJ/1999", "JJA/1999", "JAS/1999", "ASO/1999", "SON/1999", "OND/1999", "NDJ/1999", "DJF/2000", "JFM/2000", "FMA/2000", "MAM/2000", "AMJ/2000", "MJJ/2000", "JJA/2000", "JAS/2000", "ASO/2000", "SON/2000", "OND/2000", "NDJ/2000", "DJF/2001", "JFM/2001", "FMA/2001", "MAM/2001", "AMJ/2001", "MJJ/2001", "JJA/2001", "JAS/2001", "ASO/2001", "SON/2001", "OND/2001", "NDJ/2001", "DJF/2002", "JFM/2002", "FMA/2002", "MAM/2002", "AMJ/2002", "MJJ/2002", "JJA/2002", "JAS/2002", "ASO/2002", "SON/2002", "OND/2002", "NDJ/2002", "DJF/2003", "JFM/2003", "FMA/2003", "MAM/2003", "AMJ/2003", "MJJ/2003", "JJA/2003", "JAS/2003", "ASO/2003", "SON/2003", "OND/2003", "NDJ/2003", "DJF/2004", "JFM/2004", "FMA/2004", "MAM/2004", "AMJ/2004", "MJJ/2004", "JJA/2004", "JAS/2004", "ASO/2004", "SON/2004", "OND/2004", "NDJ/2004", "DJF/2005", "JFM/2005", "FMA/2005", "MAM/2005", "AMJ/2005", "MJJ/2005", "JJA/2005", "JAS/2005", "ASO/2005", "SON/2005", "OND/2005", "NDJ/2005", "DJF/2006", "JFM/2006", "FMA/2006", "MAM/2006", "AMJ/2006", "MJJ/2006", "JJA/2006", "JAS/2006", "ASO/2006", "SON/2006", "OND/2006", "NDJ/2006", "DJF/2007", "JFM/2007", "FMA/2007", "MAM/2007", "AMJ/2007", "MJJ/2007", "JJA/2007", "JAS/2007", "ASO/2007", "SON/2007", "OND/2007", "NDJ/2007", "DJF/2008", "JFM/2008", "FMA/2008", "MAM/2008", "AMJ/2008", "MJJ/2008", "JJA/2008", "JAS/2008", "ASO/2008", "SON/2008", "OND/2008", "NDJ/2008", "DJF/2009", "JFM/2009", "FMA/2009", "MAM/2009", "AMJ/2009", "MJJ/2009", "JJA/2009", "JAS/2009", "ASO/2009", "SON/2009", "OND/2009", "NDJ/2009", "DJF/2010", "JFM/2010", "FMA/2010", "MAM/2010", "AMJ/2010", "MJJ/2010", "JJA/2010", "JAS/2010", "ASO/2010", "SON/2010", "OND/2010", "NDJ/2010", "DJF/2011", "JFM/2011", "FMA/2011", "MAM/2011", "AMJ/2011", "MJJ/2011", "JJA/2011", "JAS/2011", "ASO/2011", "SON/2011", "OND/2011", "NDJ/2011", "DJF/2012", "JFM/2012", "FMA/2012", "MAM/2012", "AMJ/2012", "MJJ/2012", "JJA/2012", "JAS/2012", "ASO/2012", "SON/2012", "OND/2012", "NDJ/2012", "DJF/2013", "JFM/2013", "FMA/2013", "MAM/2013", "AMJ/2013", "MJJ/2013", "JJA/2013", "JAS/2013", "ASO/2013", "SON/2013", "OND/2013", "NDJ/2013", "DJF/2014", "JFM/2014", "FMA/2014", "MAM/2014", "AMJ/2014", "MJJ/2014", "JJA/2014", "JAS/2014", "ASO/2014", "SON/2014", "OND/2014", "NDJ/2014", "DJF/2015", "JFM/2015", "FMA/2015", "MAM/2015", "AMJ/2015", "MJJ/2015", "JJA/2015", "JAS/2015", "ASO/2015", "SON/2015", "OND/2015", "NDJ/2015", "DJF/2016", "JFM/2016", "FMA/2016", "MAM/2016", "AMJ/2016", "MJJ/2016", "JJA/2016", "JAS/2016", "ASO/2016", "SON/2016", "OND/2016", "NDJ/2016", "DJF/2017", "JFM/2017", "FMA/2017", "MAM/2017", "AMJ/2017", "MJJ/2017", "JJA/2017", "JAS/2017", "ASO/2017", "SON/2017", "OND/2017", "NDJ/2017", "DJF/2018", "JFM/2018", "FMA/2018", "MAM/2018", "AMJ/2018", "MJJ/2018", "JJA/2018", "JAS/2018", "ASO/2018", "SON/2018", "OND/2018", "NDJ/2018", "DJF/2019", "JFM/2019", "FMA/2019", "MAM/2019", "AMJ/2019", "MJJ/2019", "JJA/2019", "JAS/2019", "ASO/2019", "SON/2019", "OND/2019", "NDJ/2019", "DJF/2020", "JFM/2020", "FMA/2020", "MAM/2020", "AMJ/2020", "MJJ/2020", "JJA/2020", "JAS/2020", "ASO/2020", "SON/2020", "OND/2020", "NDJ/2020", "DJF/2021", "JFM/2021", "FMA/2021", "MAM/2021", "AMJ/2021", "MJJ/2021", "JJA/2021", "JAS/2021", "ASO/2021", "SON/2021", "OND/2021", "NDJ/2021", "DJF/2022", "JFM/2022", "FMA/2022", "MAM/2022", "AMJ/2022", "MJJ/2022", "JJA/2022", "JAS/2022", "ASO/2022", "SON/2022", "OND/2022", "NDJ/2022", "DJF/2023", "JFM/2023", "FMA/2023", "MAM/2023", "AMJ/2023", "MJJ/2023", "JJA/2023", "JAS/2023", "ASO/2023", "SON/2023", "OND/2023", "NDJ/2023", "DJF/2024", "JFM/2024", "FMA/2024", "MAM/2024", "AMJ/2024", "MJJ/2024", "JJA/2024", "JAS/2024", "ASO/2024", "SON/2024", "OND/2024", "NDJ/2024", "DJF/2025", "JFM/2025", "FMA/2025", "MAM/2025", "AMJ/2025", "MJJ/2025", "JJA/2025", "JAS/2025", "ASO/2025", "SON/2025", "OND/2025", "NDJ/2025", "DJF/2026", "JFM/2026", "FMA/2026", "MAM/2026", "AMJ/2026", "MJJ/2026", "JJA/2026", "JAS/2026", "ASO/2026"], "valores": [-1.19, -1.08, -0.96, -1.0, -0.99, -0.75, -0.38, -0.32, -0.29, -0.38, -0.36, -0.5, -0.28, 0.09, 0.48, 0.63, 0.59, 0.69, 0.79, 0.97, 1.04, 0.98, 0.94, 0.71, 0.65, 0.33, 0.46, 0.24, -0.03, -0.45, -0.41, -0.14, 0.08, 0.04, -0.1, 0.1, 0.4, 0.67, 0.68, 0.72, 0.94, 0.84, 0.68, 0.73, 0.65, 0.84, 0.57, 0.66, 0.63, 0.63, 0.31, -0.02, -0.24, -0.21, -0.45, -0.62, -0.54, -0.31, -0.09, -0.18, -0.12, -0.14, -0.13, -0.38, -0.36, -0.52, -0.4, -0.7, -0.9, -1.31, -1.4, -1.31, -0.81, -0.4, -0.12, -0.09, -0.03, -0.01, -0.15, -0.18, -0.12, -0.14, -0.14, -0.17, 0.0, 0.22, 0.53, 0.83, 0.88, 0.9, 1.03, 1.05, 1.14, 1.16, 1.45, 1.75, 1.89, 1.79, 1.31, 0.95, 0.66, 0.56, 0.45, 0.26, 0.23, 0.24, 0.36, 0.64, 0.77, 0.83, 0.64, 0.48, 0.33, 0.09, -0.11, -0.23, -0.07, 0.04, 0.24, 0.22, 0.2, 0.19, 0.21, 0.25, 0.16, 0.06, 0.12, 0.2, 0.26, 0.08, -0.07, -0.09, 0.03, 0.08, 0.03, 0.06, 0.24, 0.3, 0.2, -0.07, -0.23, -0.16, -0.06, 0.02, -0.01, -0.01, 0.0, -0.16, -0.17, -0.14, 0.01, -0.1, -0.15, -0.3, -0.29, -0.37, -0.29, -0.12, 0.04, 0.06, 0.01, 0.37, 0.73, 1.08, 1.07, 1.06, 1.11, 1.07, 1.0, 0.6, 0.1, -0.37, -0.66, -0.66, -0.59, -0.55, -0.53, -0.64, -0.58, -0.48, -0.16, 0.1, 0.22, 0.36, 0.64, 1.01, 1.33, 1.49, 1.76, 1.86, 1.99, 1.81, 1.53, 1.29, 1.04, 0.59, 0.31, 0.22, 0.32, 0.19, 0.0, -0.03, -0.12, -0.22, -0.26, -0.24, -0.35, -0.31, -0.09, 0.21, 0.25, -0.01, -0.11, -0.08, 0.01, -0.03, -0.23, -0.36, -0.32, -0.26, 0.07, 0.32, 0.56, 0.46, 0.39, 0.56, 0.74, 1.02, 1.07, 1.0, 0.67, 0.44, 0.37, 0.3, 0.28, 0.34, 0.57, 0.67, 0.81, 0.68, 0.46, 0.21, 0.24, 0.24, 0.12, -0.23, -0.47, -0.64, -0.55, -0.57, -0.55, -0.85, -0.95, -1.0, -0.78, -0.57, -0.48, -0.37, -0.3, -0.25, -0.3, -0.4, -0.41, -0.38, -0.21, 0.03, 0.32, 0.51, 0.66, 0.87, 1.14, 1.4, 1.64, 1.82, 1.97, 1.88, 1.69, 1.25, 0.58, -0.17, -0.73, -0.98, -1.1, -1.19, -1.3, -1.63, -1.86, -1.91, -1.6, -1.28, -0.97, -0.84, -0.57, -0.5, -0.27, -0.21, -0.24, -0.45, -0.59, -0.35, -0.12, -0.13, -0.29, -0.42, -0.61, -0.73, -0.87, -0.88, -0.98, -0.95, -1.02, -1.11, -1.0, -0.65, -0.26, -0.14, 0.01, 0.27, 0.52, 0.72, 0.89, 1.04, 1.05, 1.08, 0.96, 0.89, 0.46, 0.32, 0.25, 0.51, 0.48, 0.48, 0.62, 0.89, 1.1, 1.05, 0.96, 0.71, 0.26, -0.07, -0.33, -0.25, -0.32, -0.27, -0.27, -0.08, 0.15, 0.27, 0.35, 0.3, 0.3, 0.23, 0.13, 0.03, 0.04, 0.26, 0.41, 0.52, 0.52, 0.64, 0.65, 0.45, 0.25, 0.14, 0.27, 0.28, 0.14, -0.1, -0.18, -0.06, 0.14, 0.09, -0.03, -0.18, -0.28, -0.24, -0.3, -0.26, -0.23, -0.16, -0.02, -0.17, -0.21, -0.08, 0.11, 0.22, 0.23, 0.46, 0.74, 0.84, 0.89, 1.14, 1.64, 2.03, 2.24, 2.36, 2.4, 2.15, 1.67, 1.3, 0.87, 0.47, 0.03, -0.23, -0.59, -0.9, -1.1, -0.96, -0.63, -0.52, -0.45, -0.59, -0.62, -0.51, -0.32, -0.17, -0.28, -0.61, -0.88, -0.93, -0.83, -0.68, -0.75, -0.76, -0.77, -0.55, -0.33, -0.2, -0.16, -0.18, -0.14, -0.21, -0.26, -0.27, -0.19, -0.14, -0.11, -0.01, 0.26, 0.57, 0.79, 1.0, 1.22, 1.42, 1.46, 1.35, 1.14, 0.93, 0.85, 0.94, 1.11, 1.3, 1.34, 1.2, 0.98, 0.8, 0.45, 0.11, -0.4, -0.91, -1.49, -1.74, -1.64, -1.36, -1.44, -1.71, -1.95, -1.94, -1.64, -1.37, -1.11, -0.89, -0.65, -0.43, -0.41, -0.38, -0.31, -0.23, -0.08, 0.06, 0.32, 0.3, 0.32, 0.26, 0.19, 0.2, 0.21, 0.33, 0.33, 0.27, 0.3, 0.43, 0.57, 0.53, 0.42, 0.42, 0.56, 0.7, 0.86, 0.83, 1.01, 1.2, 1.66, 1.97, 2.12, 2.08, 1.94, 1.76, 1.4, 0.93, 0.52, 0.3, 0.13, 0.1, 0.12, 0.35, 0.55, 0.7, 0.86, 1.06, 1.0, 0.77, 0.45, 0.46, 0.48, 0.46, 0.44, 0.42, 0.33, 0.24, 0.23, 0.32, 0.4, 0.41, 0.53, 0.6, 0.79, 0.97, 1.23, 1.28, 1.17, 0.86, 0.55, 0.2, -0.07, -0.23, -0.41, -0.57, -0.76, -0.93, -1.02, -0.99, -0.87, -0.75, -0.58, -0.37, -0.25, -0.24, -0.2, -0.2, -0.2, -0.25, -0.3, -0.29, -0.21, -0.03, 0.17, 0.47, 0.83, 1.2, 1.5, 1.84, 2.07, 2.22, 2.25, 2.28, 2.13, 1.82, 1.22, 0.81, 0.07, -0.46, -1.05, -1.14, -1.24, -1.33, -1.51, -1.61, -1.56, -1.28, -0.99, -0.88, -0.81, -0.82, -0.83, -0.86, -0.87, -1.06, -1.33, -1.56, -1.5, -1.31, -1.06, -0.88, -0.68, -0.54, -0.35, -0.29, -0.36, -0.55, -0.79, -0.82, -0.79, -0.62, -0.55, -0.41, -0.28, -0.08, 0.01, -0.02, -0.05, -0.18, -0.27, -0.32, -0.16, 0.01, 0.03, 0.05, 0.22, 0.44, 0.64, 0.8, 0.97, 1.18, 1.33, 1.13, 0.85, 0.47, 0.23, -0.19, -0.34, -0.24, 0.04, 0.09, 0.17, 0.17, 0.25, 0.22, 0.23, 0.12, 0.07, 0.09, 0.18, 0.36, 0.54, 0.69, 0.71, 0.7, 0.7, 0.69, 0.54, 0.4, 0.26, 0.25, 0.2, 0.05, -0.06, -0.11, -0.04, -0.18, -0.5, -0.81, -0.9, -0.87, -0.69, -0.49, -0.19, -0.05, 0.15, 0.36, 0.57, 0.73, 0.91, 0.89, 0.6, 0.16, -0.15, -0.33, -0.36, -0.44, -0.5, -0.79, -1.04, -1.33, -1.49, -1.65, -1.73, -1.62, -1.39, -1.04, -0.8, -0.46, -0.24, -0.17, -0.26, -0.38, -0.6, -0.86, -0.96, -0.92, -0.7, -0.43, -0.05, 0.24, 0.35, 0.42, 0.53, 0.86, 1.29, 1.5, 1.44, 1.11, 0.69, 0.1, -0.5, -0.97, -1.21, -1.39, -1.54, -1.61, -1.63, -1.55, -1.42, -1.21, -0.97, -0.76, -0.52, -0.29, -0.29, -0.41, -0.7, -0.91, -1.02, -0.96, -0.77, -0.6, -0.5, -0.42, -0.26, 0.01, 0.33, 0.43, 0.37, 0.21, -0.03, -0.27, -0.55, -0.57, -0.49, -0.44, -0.48, -0.48, -0.48, -0.38, -0.38, -0.22, -0.23, -0.27, -0.43, -0.38, -0.15, 0.11, 0.15, 0.0, -0.14, -0.09, 0.06, 0.35, 0.54, 0.62, 0.54, 0.47, 0.59, 0.72, 0.89, 1.02, 1.27, 1.54, 1.8, 2.03, 2.18, 2.25, 2.14, 1.81, 1.3, 0.65, 0.08, -0.43, -0.7, -0.81, -0.88, -0.96, -0.96, -0.89, -0.6, -0.44, -0.18, -0.1, -0.02, -0.04, -0.23, -0.46, -0.62, -0.82, -0.97, -1.14, -1.08, -1.04, -0.9, -0.69, -0.33, -0.02, 0.08, 0.16, 0.35, 0.62, 0.82, 0.78, 0.68, 0.64, 0.57, 0.53, 0.37, 0.24, 0.04, -0.12, -0.01, 0.15, 0.29, 0.22, 0.14, 0.1, 0.02, -0.25, -0.55, -0.72, -0.76, -0.85, -1.16, -1.37, -1.46, -1.39, -1.32, -1.18, -1.08, -0.89, -0.68, -0.57, -0.6, -0.76, -0.95, -1.08, -1.24, -1.22, -1.18, -1.13, -1.19, -1.26, -1.17, -0.95, -0.86, -0.94, -1.07, -1.1, -1.05, -0.99, -0.86, -0.68, -0.55, -0.31, -0.04, 0.28, 0.54, 0.79, 1.04, 1.3, 1.42, 1.4, 1.13, 0.78, 0.42, 0.04, -0.28, -0.45, -0.49, -0.56, -0.67, -0.76, -0.88, -1.05, -1.1, -0.85, -0.66, -0.5, -0.48, -0.36, -0.41, -0.59, -0.78, -0.93, -0.98, -1.04, -0.91, -0.76, -0.44, -0.04, 0.49, 0.97, 1.36, 1.69, 1.97]};
 
 /* Classificação oficial de fase/intensidade do RONI — 9 categorias em
    incrementos de 0,5 °C (cpc.ncep.noaa.gov/.../enso/roni/strengths/),
@@ -1206,6 +1253,20 @@ function classificarRoni(v){
   if (v > -2.0) return {classe:'ln_forte',       fase:'La Niña', intensidade:'forte'};
   return             {classe:'ln_muito_forte', fase:'La Niña', intensidade:'muito forte'};
 }
+
+/* Fase ENSO-RONI-MIGRAÇÃO 3B.2, Correção 3: paleta do badge da barra
+   superior, por classe de `classificarRoni()` — mesma família de cores
+   hexadecimais já usada no semáforo legado (vColor), reagrupada nas 9
+   faixas do RONI (as duas faixas "muito forte" usam a cor da vizinha
+   "forte" — a classificação textual exata já vem de `cls.intensidade`,
+   só a cor é mais grossa). Hex literal, nunca `var(--x)`, porque o
+   badge concatena sufixo de alpha (`${cor}22`) — isso não funciona com
+   uma referência `var(...)`. */
+const _CORES_CLASSE_RONI = {
+  en_muito_forte: '#b03636', en_forte: '#b03636', en_moderado: '#c07030', en_fraco: '#c8a028',
+  neutro: '#2e7048',
+  ln_fraco: '#3888c0', ln_moderado: '#2060a0', ln_forte: '#143a6e', ln_muito_forte: '#143a6e',
+};
 
 /* Dias desde uma data em formato DD/MM/AAAA numérico (formato de
    RONI.atualizado) — _diasDesde() (mais abaixo, em buildMonitor) espera
@@ -1586,11 +1647,23 @@ function buildMonitor(){
        é a mesma guarda do card abaixo, para esta nota nunca quebrar em
        `.toFixed()` antes do card ser renderizado (achado real: uma
        exceção aqui interrompia todo buildMonitor(), e o card nem
-       chegava a rodar). */
+       chegava a rodar).
+
+       Fase ENSO-RONI-MIGRAÇÃO 3B.2, Correção 6.3: removido o fallback
+       para o texto estático de `meta.roni_trimestral` — usá-lo como
+       substituto do índice oficial validado era exatamente o drift que
+       a correção 4B.1 (acima) já tinha corrigido para o CARD, mas essa
+       nota ainda caía nele quando RONI estivesse ausente/inválido.
+       `meta.roni_trimestral` continua existindo em `CPC_IRI._meta`
+       (outros consumidores, como o relatório executivo, podem lê-lo —
+       nada aqui altera esse campo nem scripts/gerar_relatorio.py),
+       só não é mais usado AQUI como se fosse o índice oficial. RONI
+       indisponível agora aparece explicitamente, nunca omitido em
+       silêncio. */
     if (typeof RONI !== 'undefined' && _roniValido(RONI)) {
       partes.push(`RONI oficial ${RONI.valor>=0?'+':''}${RONI.valor.toFixed(2)}°C (${RONI.seas}/${RONI.ano})`);
-    } else if(meta.roni_trimestral) {
-      partes.push(`RONI oficial ${meta.roni_trimestral}`);
+    } else {
+      partes.push('RONI oficial indisponível nesta emissão');
     }
     ruleNote.textContent = '| ' + partes.join(' · ') + (meta.cpc_status ? ' — ' + meta.cpc_status : '');
     if((diasCpc!=null && diasCpc>LIMIAR_DEFASADO) || (diasIri!=null && diasIri>LIMIAR_DEFASADO) || (diasIriTraj!=null && diasIriTraj>LIMIAR_DEFASADO)){
@@ -1600,10 +1673,6 @@ function buildMonitor(){
   } else if(ruleNote) {
     ruleNote.textContent = '';
   }
-
-  /* badge topbar */
-  const tb=document.getElementById('topbar-badge');
-  tb.innerHTML=`<span class="badge" style="background:${vColor}22;color:${vColor};border:1px solid ${vColor}44">${fase}</span>`;
 
   /* planos */
   const secoAtivo=oni>=1, excAtivo=oni<=-1;
@@ -1664,6 +1733,7 @@ function buildMonitor(){
      é tratado como "sem atraso"). */
   const kRoniEl = document.getElementById('k-roni');
   const dRoniEl = document.getElementById('d-roni');
+  const kRoniClasseNotaEl = document.getElementById('k-roni-classe-nota');
   if (typeof RONI !== 'undefined' && _roniValido(RONI)) {
     const cls = classificarRoni(RONI.valor);
     const diasAtraso = defasagemRoni(RONI.seas, RONI.ano);
@@ -1677,9 +1747,42 @@ function buildMonitor(){
     kRoniEl.innerHTML =
       `<span style="color:${colFn(RONI.valor)}">${RONI.valor>=0?'+':''}${RONI.valor.toFixed(2)} °C</span>` +
       `<div style="font-size:11px;font-weight:600;color:var(--txt2);margin-top:2px">${faseTxt}</div>`;
+    /* Fase ENSO-RONI-MIGRAÇÃO 3B, Seção 3: texto obrigatório — as
+       faixas reproduzem a tabela oficial "ENSO Strength Probabilities"
+       do CPC (cpc.ncep.noaa.gov/.../enso/roni/strengths/), aplicadas
+       pelo projeto ao valor observado; NUNCA uma declaração de
+       episódio histórico pelo CPC (isso exige ≥5 estações consecutivas
+       — ver nota do gráfico histórico abaixo). */
+    if (cls) {
+      kRoniClasseNotaEl.textContent = 'Classificação do trimestre segundo as faixas de ' +
+        'intensidade utilizadas pelo CPC (produto oficial "ENSO Strength Probabilities") — ' +
+        'não é uma declaração de episódio histórico.';
+    } else {
+      kRoniClasseNotaEl.textContent = '';
+    }
+
+    /* badge topbar — Fase ENSO-RONI-MIGRAÇÃO 3B.2, Correção 3: passa a
+       representar EXCLUSIVAMENTE o RONI oficial (_roniValido/
+       classificarRoni/defasagemRoni, já calculados acima para o card)
+       — nunca mais `fase`/`vColor` (que continuam existindo só para
+       verdict/rail-pin/fase-txt do semáforo legado, abaixo, intocado).
+       Sem fallback para ONI-aprox em nenhuma circunstância: RONI
+       indisponível mostra "RONI indisponível" no badge (ramo else),
+       nunca a fase do indicador legado. */
+    const corBadgeRoni = _CORES_CLASSE_RONI[cls ? cls.classe : 'neutro'];
+    let txtBadge = `RONI ${RONI.valor>=0?'+':''}${RONI.valor.toFixed(2)}°C (${RONI.seas}/${RONI.ano})`;
+    if (cls) txtBadge += ` — ${cls.fase}${cls.intensidade ? ' ' + cls.intensidade : ''}`;
+    if (metadadosInvalidos) txtBadge += ' ⚠ defasagem não calculável';
+    else if (defasado) txtBadge += ` ⚠ defasado (${diasAtraso}d)`;
+    document.getElementById('topbar-badge').innerHTML =
+      `<span class="badge" style="background:${corBadgeRoni}22;color:${corBadgeRoni};border:1px solid ${corBadgeRoni}44">${txtBadge}</span>`;
   } else {
     dRoniEl.textContent = '';
     kRoniEl.innerHTML = `<span style="color:var(--txt3);font-size:13px">⚠ RONI indisponível ou inválido nesta emissão</span>`;
+    kRoniClasseNotaEl.textContent = '';
+    const corIndisponivel = '#6b7280';
+    document.getElementById('topbar-badge').innerHTML =
+      `<span class="badge" style="background:${corIndisponivel}22;color:${corIndisponivel};border:1px solid ${corIndisponivel}44">RONI indisponível</span>`;
   }
 
   /* gráfico índices */
@@ -1699,6 +1802,121 @@ function buildMonitor(){
     {label:'+0.5',    data:Array(N_IDX).fill(0.5), borderColor:'rgba(255,255,255,0.15)',borderWidth:1,borderDash:[2,4],pointRadius:0,spanGaps:true},
     {label:'-0.5',    data:Array(N_IDX).fill(-0.5),borderColor:'rgba(255,255,255,0.15)',borderWidth:1,borderDash:[2,4],pointRadius:0,spanGaps:true},
   ]}, options:opts });
+}
+
+/* ══ HISTÓRICO OFICIAL RONI (Fase ENSO-RONI-MIGRAÇÃO 3B) ══
+   Fonte: `const RONI_HIST` — derivado exclusivamente do estado já
+   persistido/validado (data/roni_historico.csv via roni_historico.py),
+   nunca de uma nova aquisição ao vivo. Se ausente/inválido, o card
+   inteiro fica oculto (nunca um gráfico vazio ou com dado fabricado) —
+   mesma disciplina de "nunca mascarar ausência como neutro/zero" já
+   aplicada ao card RONI pontual. */
+let roniHistPeriodo = '30a';
+/* ENSO-RONI-MIGRAÇÃO 3B.2, Correção 1: RONI usa trimestres MÓVEIS
+   sobrepostos (DJF, JFM, FMA, ...) — 12 observações por ano, não 4.
+   "2 anos" = 24 observações, "10 anos" = 120, "30 anos" = 360 (achado
+   real da revisão independente: a versão anterior usava 8/40/120,
+   coerente com trimestres NÃO sobrepostos, subestimando a janela em
+   3x). O recorte (`slice(-n)` em buildRoniHistChart()) é sempre
+   relativo ao ÚLTIMO TRIMESTRE DA SÉRIE, nunca à data do sistema —
+   `slice` conta a partir do fim do array persistido, não de "hoje". */
+const RONI_HIST_PERIODOS = [
+  {id:'2a',       lbl:'2 anos',             n:24},
+  {id:'10a',      lbl:'10 anos',            n:120},
+  {id:'30a',      lbl:'30 anos',            n:360},
+  {id:'completo', lbl:'Histórico completo', n:null},
+];
+
+function _roniHistValido(h){
+  return !!h && typeof h === 'object' &&
+    Array.isArray(h.labels) && Array.isArray(h.valores) &&
+    h.labels.length === h.valores.length && h.labels.length > 0 &&
+    h.valores.every(v => Number.isFinite(v));
+}
+
+function buildRoniHistChips(){
+  const row = document.getElementById('roni-hist-chips');
+  if(!row) return;
+  row.innerHTML = '';
+  RONI_HIST_PERIODOS.forEach(p=>{
+    const b = document.createElement('button');
+    b.className = 'chip-btn' + (p.id===roniHistPeriodo ? ' on' : '');
+    b.textContent = p.lbl;
+    b.onclick = () => { roniHistPeriodo = p.id; buildRoniHistChips(); buildRoniHistChart(); };
+    row.appendChild(b);
+  });
+}
+
+function buildRoniHistChart(){
+  const card = document.getElementById('card-roni-hist');
+  if (!card) return;
+  if (typeof RONI_HIST === 'undefined' || !_roniHistValido(RONI_HIST)) {
+    card.style.display = 'none';
+    return;
+  }
+  card.style.display = '';
+  buildRoniHistChips();
+
+  const coberturaEl = document.getElementById('roni-hist-cobertura');
+  if (coberturaEl) {
+    coberturaEl.textContent =
+      `${RONI_HIST.primeiro_trimestre} a ${RONI_HIST.ultimo_trimestre} · ${RONI_HIST.n_observacoes} observações`;
+  }
+  const metaEl = document.getElementById('roni-hist-meta');
+  if (metaEl) {
+    metaEl.textContent = `Fonte: ${RONI_HIST.fonte} · ${RONI_HIST.versao_metodologica} · ` +
+      `snapshot ${(RONI_HIST.snapshot_sha256||'—').slice(0,12)}… · ` +
+      (RONI_HIST.coletado_em_utc ? `aquisição registrada em ${RONI_HIST.coletado_em_utc}`
+                                  : 'aquisição não identificada no manifesto');
+  }
+
+  const periodo = RONI_HIST_PERIODOS.find(p=>p.id===roniHistPeriodo) || RONI_HIST_PERIODOS[2];
+  const n = periodo.n;
+  // slice(-n) nunca interpola/preenche — apenas recorta a janela já
+  // existente; sem n (histórico completo), usa a série inteira.
+  const labels = n ? RONI_HIST.labels.slice(-n) : RONI_HIST.labels;
+  const valores = n ? RONI_HIST.valores.slice(-n) : RONI_HIST.valores;
+
+  destroyChart('roniHist');
+  const ctx = document.getElementById('c-roni-hist').getContext('2d');
+  const opts = baseOpts('°C');
+  opts.scales.x.ticks.maxRotation = 45;
+  opts.scales.x.ticks.autoSkip = true;
+  opts.scales.x.ticks.maxTicksLimit = 16;
+  opts.plugins.tooltip = {
+    callbacks: {
+      label: (item) => {
+        if (item.dataset.label !== 'RONI') return null;
+        const v = item.parsed.y;
+        const cls = classificarRoni(v);
+        const faseTxt = cls ? `${cls.fase}${cls.intensidade ? ' ' + cls.intensidade : ''}` : 'classificação indisponível';
+        return `RONI ${v>=0?'+':''}${v.toFixed(2)} °C — ${faseTxt}`;
+      },
+    }
+  };
+
+  const zero = Array(labels.length).fill(0);
+  const lim = v => Array(labels.length).fill(v);
+
+  charts['roniHist'] = new Chart(ctx, {type:'line', data:{labels, datasets:[
+    {label:'RONI',    data:valores, borderColor:'#c8a046', backgroundColor:'rgba(200,160,70,0.08)',
+     borderWidth:1.8, pointRadius:0, tension:.15, spanGaps:false, fill:true},
+    {label:'Neutro',  data:zero,       borderColor:'rgba(255,255,255,.3)',  borderWidth:1, pointRadius:0, spanGaps:true},
+    {label:'+0.5',    data:lim(0.5),   borderColor:'rgba(224,96,96,.25)',   borderWidth:1, borderDash:[2,4], pointRadius:0, spanGaps:true},
+    {label:'-0.5',    data:lim(-0.5),  borderColor:'rgba(88,136,208,.25)',  borderWidth:1, borderDash:[2,4], pointRadius:0, spanGaps:true},
+    {label:'+1.0',    data:lim(1.0),   borderColor:'rgba(224,96,96,.16)',   borderWidth:1, borderDash:[1,5], pointRadius:0, spanGaps:true},
+    {label:'-1.0',    data:lim(-1.0),  borderColor:'rgba(88,136,208,.16)',  borderWidth:1, borderDash:[1,5], pointRadius:0, spanGaps:true},
+    /* Fase ENSO-RONI-MIGRAÇÃO 3B.2, Correção 6.1: a legenda ("Limiares
+       ±0,5/1,0/1,5/2,0 °C") anunciava 4 pares de limiares, mas só 2
+       eram de fato desenhados — adicionados os 2 que faltavam, com
+       opacidade ainda mais baixa que ±1,0 (mesmo afunilamento já usado
+       entre ±0,5 e ±1,0), para a legenda corresponder ao gráfico sem
+       poluir visualmente as faixas mais extremas, raramente atingidas. */
+    {label:'+1.5',    data:lim(1.5),   borderColor:'rgba(224,96,96,.09)',   borderWidth:1, borderDash:[1,6], pointRadius:0, spanGaps:true},
+    {label:'-1.5',    data:lim(-1.5),  borderColor:'rgba(88,136,208,.09)',  borderWidth:1, borderDash:[1,6], pointRadius:0, spanGaps:true},
+    {label:'+2.0',    data:lim(2.0),   borderColor:'rgba(224,96,96,.05)',   borderWidth:1, borderDash:[1,7], pointRadius:0, spanGaps:true},
+    {label:'-2.0',    data:lim(-2.0),  borderColor:'rgba(88,136,208,.05)',  borderWidth:1, borderDash:[1,7], pointRadius:0, spanGaps:true},
+  ]}, options: opts });
 }
 
 /* ══ PREVISÃO ══ */
@@ -2896,6 +3114,7 @@ function buildCmpTable(){
 /* ══ INICIALIZAÇÃO ══ */
 document.addEventListener('DOMContentLoaded', () => {
 buildMonitor();
+buildRoniHistChart();
 buildPlano();
 updateLogTable();
 setTimeout(()=>{ buildFcCharts(); buildClimaCharts(); }, 0);
