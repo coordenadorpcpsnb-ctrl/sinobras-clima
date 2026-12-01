@@ -8,6 +8,37 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-annotation/3.0.1/chartjs-plugin-annotation.min.js"></script>
 <style>
   :root {
+    /* Tema CLARO — padrão inicial (Fase ENSO-RONI-MIGRAÇÃO 3B.4) */
+    --bg: #f3f5f3;
+    --panel: #ffffff;
+    --panel2: #eef2ef;
+    --line: #dce5df;
+    --line2: #cad6cd;
+    --txt: #18382b;
+    --txt2: #4c6457;
+    --txt3: #76897e;
+    --rain: #2d6fa0;
+    --rain2: #1f5278;
+    --dry: #a3661c;
+    --dry2: #8a5416;
+    --euc: #1f7a4d;
+    --euc2: #155c3a;
+    --alert: #b23b2e;
+    --enf: #b03636;
+    --enm: #c07030;
+    --enw: #c8a028;
+    --neu: #607080;
+    --lnw: #2f72a0;
+    --lnm: #1c4f85;
+    --lnf: #0f3056;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --header-bg: #103f2e;
+    --header-txt: #ffffff;
+    --header-sub: #c6dbcf;
+  }
+
+  :root[data-theme="dark"] {
     --bg: #0f1923;
     --panel: #16202b;
     --panel2: #1c2a38;
@@ -30,8 +61,9 @@
     --lnw: #3888c0;
     --lnm: #2060a0;
     --lnf: #143a6e;
-    --radius: 12px;
-    --radius-sm: 8px;
+    --header-bg: #0b2a1f;
+    --header-txt: #ffffff;
+    --header-sub: #9fc2ae;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -43,91 +75,66 @@
     font-size: 14px;
     line-height: 1.55;
     min-height: 100vh;
-  }
-
-  /* ── SIDEBAR LAYOUT ── */
-  .layout { display: flex; min-height: 100vh; }
-
-  .sidebar {
-    width: 220px;
-    flex-shrink: 0;
-    background: var(--panel);
-    border-right: 1px solid var(--line);
-    display: flex;
-    flex-direction: column;
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    overflow-y: auto;
-  }
-
-  .sidebar-logo {
-    padding: 24px 20px 20px;
-    border-bottom: 1px solid var(--line);
-  }
-  .sidebar-logo h1 {
-    font-family: 'Georgia', serif;
-    font-size: 15px;
-    font-weight: 700;
-    line-height: 1.3;
-    letter-spacing: .1px;
-  }
-  .sidebar-logo h1 em { color: var(--rain); font-style: normal; }
-  .sidebar-logo p { font-size: 11px; color: var(--txt3); margin-top: 4px; }
-
-  .sidebar-nav { padding: 12px 8px; flex: 1; }
-
-  .nav-btn {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    background: none;
-    border: none;
-    color: var(--txt2);
-    font: inherit;
-    font-size: 13px;
-    padding: 10px 12px;
-    border-radius: var(--radius-sm);
-    cursor: pointer;
-    text-align: left;
-    margin-bottom: 2px;
     transition: background .15s, color .15s;
   }
-  .nav-btn:hover { background: var(--panel2); color: var(--txt); }
-  .nav-btn.on { background: var(--rain2); color: #fff; font-weight: 600; }
-  .nav-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
 
-  .sidebar-footer {
-    padding: 14px 16px;
-    border-top: 1px solid var(--line);
-    font-size: 10.5px;
-    color: var(--txt3);
-    line-height: 1.5;
+  /* ── CABEÇALHO GLOBAL (horizontal, verde, fixo entre as 6 abas) ── */
+  .app-header {
+    background: var(--header-bg);
+    color: var(--header-txt);
   }
+  .app-header-inner {
+    max-width: 1440px; margin: 0 auto;
+    padding: 16px 28px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap;
+  }
+  .brand { display: flex; gap: 12px; align-items: center; }
+  .brand svg { width: 38px; height: 38px; flex-shrink: 0; }
+  .brand strong { font-size: 21px; letter-spacing: -.5px; line-height: 1.15; display: block; }
+  .brand small { display: block; color: var(--header-sub); font-size: 11.5px; margin-top: 3px; }
+  .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+  .theme-toggle {
+    border: 1px solid #ffffff55; background: #ffffff0f; color: #fff;
+    border-radius: var(--radius-sm); padding: 8px 13px; font: inherit; font-size: 12.5px; cursor: pointer;
+  }
+  .theme-toggle:hover { background: #ffffff22; }
+
+  /* ── NAVEGAÇÃO HORIZONTAL (6 abas) ── */
+  .navshell {
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .nav {
+    max-width: 1440px; margin: 0 auto; padding: 0 28px;
+    display: flex; gap: 4px; overflow-x: auto; scrollbar-width: thin;
+  }
+  .nav-btn {
+    display: flex; align-items: center; gap: 8px;
+    background: none; border: none; border-bottom: 3px solid transparent;
+    color: var(--txt2); font: inherit; font-size: 13px; font-weight: 600;
+    padding: 14px 14px 12px; white-space: nowrap; cursor: pointer;
+  }
+  .nav-btn svg { width: 17px; height: 17px; flex-shrink: 0; }
+  .nav-btn:hover { background: var(--panel2); color: var(--txt); }
+  .nav-btn.on { color: var(--euc); border-color: var(--euc); }
 
   /* ── MAIN ── */
-  .main { flex: 1; min-width: 0; overflow-x: hidden; }
+  .main { max-width: 1440px; margin: 0 auto; width: 100%; }
 
   .topbar {
     background: var(--panel);
     border-bottom: 1px solid var(--line);
-    padding: 14px 28px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
+    padding: 10px 28px;
+    display: flex; align-items: center; justify-content: flex-end;
+    gap: 12px; flex-wrap: wrap;
   }
   .topbar-title { font-size: 15px; font-weight: 600; }
   .topbar-sub { font-size: 11.5px; color: var(--txt3); }
   .badge {
-    display: inline-block;
-    padding: 3px 11px;
-    border-radius: 20px;
-    font-size: 11.5px;
-    font-weight: 700;
-    letter-spacing: .3px;
+    display: inline-block; padding: 3px 11px; border-radius: 20px;
+    font-size: 11.5px; font-weight: 700; letter-spacing: .3px;
   }
 
   .content { padding: 24px 28px 48px; }
@@ -143,12 +150,8 @@
     padding: 18px 20px;
   }
   .card-title {
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .9px;
-    color: var(--txt3);
-    margin-bottom: 10px;
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .9px; color: var(--txt3); margin-bottom: 10px;
   }
 
   .grid { display: grid; gap: 14px; }
@@ -158,10 +161,10 @@
   .g13 { grid-template-columns: 1fr 2.2fr; }
 
   @media (max-width: 960px) {
-    .sidebar { width: 64px; }
-    .nav-btn span { display: none; }
-    .sidebar-logo h1, .sidebar-logo p, .sidebar-footer { display: none; }
+    .app-header-inner { padding: 14px 18px; }
+    .nav { padding: 0 10px; }
     .g2, .g3, .g4, .g13 { grid-template-columns: 1fr; }
+    .content { padding: 18px 16px 36px; }
   }
 
   /* ── KPI ── */
@@ -175,170 +178,91 @@
 
   /* ── SEMÁFORO ── */
   .semaforo-wrap {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 20px 24px 24px;
-    margin-bottom: 14px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 20px 24px 24px; margin-bottom: 14px;
   }
-  .semaforo-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 4px;
-  }
+  .semaforo-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 4px; }
   .semaforo-head h2 { font-size: 15px; font-weight: 700; }
-  .verdict {
-    padding: 5px 14px;
-    border-radius: var(--radius-sm);
-    font-size: 12.5px;
-    font-weight: 700;
-    letter-spacing: .3px;
-  }
+  .verdict { padding: 5px 14px; border-radius: var(--radius-sm); font-size: 12.5px; font-weight: 700; letter-spacing: .3px; }
 
   .rail-wrap { position: relative; margin: 34px 4px 38px; }
   .rail {
-    height: 16px;
-    border-radius: 8px;
+    height: 16px; border-radius: 8px; position: relative;
     background: linear-gradient(90deg,
       #143a6e 0%, #2060a0 17%, #3888c0 33%,
       #4a6070 42%, #607080 50%, #4a6070 58%,
       #c8a028 67%, #c07030 83%, #b03636 100%);
-    position: relative;
   }
-  .rail-tick {
-    position: absolute; top: 0; bottom: 0; width: 2px;
-    background: rgba(255,255,255,.2);
-  }
-  .rail-gate {
-    position: absolute; top: -10px; bottom: -10px;
-    width: 2.5px; background: rgba(255,255,255,.8);
-  }
-  .rail-gate-lbl {
-    position: absolute; top: -22px;
-    font-size: 10px; font-weight: 600; color: var(--txt2);
-    transform: translateX(-50%);
-    white-space: nowrap;
-  }
-  .rail-zone-lbl {
-    position: absolute; bottom: -22px;
-    font-size: 10px; color: var(--txt3);
-    transform: translateX(-50%);
-    white-space: nowrap;
-  }
-  .rail-pin {
-    position: absolute; top: -32px;
-    transform: translateX(-50%);
-    text-align: center;
-  }
-  .rail-pin .pv {
-    font-size: 13px; font-weight: 700;
-    background: var(--bg);
-    border: 1.5px solid rgba(255,255,255,.4);
-    border-radius: 6px;
-    padding: 2px 9px;
-  }
-  .rail-pin .ar {
-    width: 0; height: 0;
-    border: 7px solid transparent;
-    border-top-color: rgba(255,255,255,.4);
-    margin: 1px auto 0;
-  }
-  .zone-labels {
-    display: flex;
-    justify-content: space-between;
-    font-size: 10px;
-    color: var(--txt3);
-    padding: 0 2px;
-  }
+  .rail-tick { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(120,120,120,.3); }
+  .rail-gate { position: absolute; top: -10px; bottom: -10px; width: 2.5px; background: rgba(120,120,120,.55); }
+  .rail-gate-lbl { position: absolute; top: -22px; font-size: 10px; font-weight: 600; color: var(--txt2); transform: translateX(-50%); white-space: nowrap; }
+  .rail-zone-lbl { position: absolute; bottom: -22px; font-size: 10px; color: var(--txt3); transform: translateX(-50%); white-space: nowrap; }
+  .rail-pin { position: absolute; top: -32px; transform: translateX(-50%); text-align: center; }
+  .rail-pin .pv { font-size: 13px; font-weight: 700; background: var(--panel); border: 1.5px solid var(--line2); border-radius: 6px; padding: 2px 9px; }
+  .rail-pin .ar { width: 0; height: 0; border: 7px solid transparent; border-top-color: var(--line2); margin: 1px auto 0; }
+  .zone-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--txt3); padding: 0 2px; }
 
   /* ── PLANOS ── */
   .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
   @media (max-width: 700px) { .plans { grid-template-columns: 1fr; } }
-  .plan {
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    padding: 14px 16px;
-    background: var(--panel2);
-    transition: opacity .2s;
-  }
-  .plan.dim { opacity: .4; }
+  .plan { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 14px 16px; background: var(--panel2); transition: opacity .2s; }
+  .plan.dim { opacity: .5; }
   .plan h4 { font-size: 12.5px; font-weight: 700; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
   .plan-state { font-size: 10.5px; font-weight: 700; letter-spacing: .5px; padding: 2px 8px; border-radius: 20px; }
   .plan ul { list-style: none; }
   .plan li { font-size: 12px; color: var(--txt2); padding: 3px 0 3px 17px; position: relative; }
   .plan li::before { content: ''; position: absolute; left: 2px; top: 10px; width: 7px; height: 7px; border-radius: 50%; }
   .plan.seca h4 { color: var(--dry); }
-  .plan.seca .plan-state { background: rgba(212,153,74,.15); color: var(--dry); }
+  .plan.seca .plan-state { background: rgba(163,102,28,.15); color: var(--dry); }
   .plan.seca li::before { background: var(--dry); }
   .plan.exc h4 { color: var(--rain); }
-  .plan.exc .plan-state { background: rgba(74,159,212,.15); color: var(--rain); }
+  .plan.exc .plan-state { background: rgba(45,111,160,.15); color: var(--rain); }
   .plan.exc li::before { background: var(--rain); }
 
   /* ── CHIPS ── */
   .chips { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 14px; }
   .chip-btn {
-    font: inherit;
-    font-size: 12px;
-    padding: 6px 13px;
-    border-radius: 20px;
-    border: 1px solid var(--line2);
-    background: var(--panel2);
-    color: var(--txt2);
-    cursor: pointer;
-    transition: all .15s;
+    font: inherit; font-size: 12px; padding: 6px 13px; border-radius: 20px;
+    border: 1px solid var(--line2); background: var(--panel2); color: var(--txt2); cursor: pointer; transition: all .15s;
   }
   .chip-btn:hover { border-color: var(--txt3); color: var(--txt); }
   .chip-btn.on { color: #fff; font-weight: 600; border-color: transparent; }
 
   /* ── CHART WRAPPER ── */
   .ch-wrap { position: relative; }
+  .ch-wrap.h180 { height: 180px; }
   .ch-wrap.h220 { height: 220px; }
+  .ch-wrap.h240 { height: 240px; }
   .ch-wrap.h260 { height: 260px; }
   .ch-wrap.h300 { height: 300px; }
   .ch-wrap.h340 { height: 340px; }
   .ch-wrap.h380 { height: 380px; }
-  .ch-wrap.h180 { height: 180px; }
 
   /* ── TABELA ── */
   table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  th {
-    text-align: left; padding: 7px 10px;
-    font-size: 10.5px; font-weight: 700; text-transform: uppercase;
-    letter-spacing: .6px; color: var(--txt3);
-    border-bottom: 1px solid var(--line2);
-  }
+  th { text-align: left; padding: 7px 10px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--txt3); border-bottom: 1px solid var(--line2); }
   td { padding: 8px 10px; border-bottom: 1px solid var(--line); }
   tr:last-child td { border-bottom: none; }
   .td-mono { font-family: 'Courier New', monospace; font-size: 12px; }
 
   /* ── JANELA DE PLANTIO ── */
-  .win-grid {
-    display: grid;
-    grid-template-columns: repeat(12, 1fr);
-    gap: 5px;
-    margin: 12px 0 8px;
-  }
-  .win-cell {
-    border-radius: 7px;
-    padding: 8px 2px;
-    text-align: center;
-    border: 1px solid var(--line);
-  }
+  .win-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; margin: 12px 0 8px; }
+  .win-cell { border-radius: 7px; padding: 8px 2px; text-align: center; border: 1px solid var(--line); }
   .win-cell b { display: block; font-size: 11.5px; font-weight: 600; }
   .win-cell span { font-size: 9.5px; font-weight: 600; letter-spacing: .2px; }
-  .wc { background: var(--euc2); border-color: var(--euc); }
-  .wc b, .wc span { color: #d8f4e4; }
-  .wd { background: var(--dry2); border-color: var(--dry); }
-  .wd b, .wd span { color: #fdecc8; }
-  .ws { background: rgba(176,54,54,.22); border-color: rgba(196,92,92,.55); }
-  .ws b { color: #e08080; }
-  .ws span { font-size: 9.5px; color: #c06060; font-weight: 600; }
-  .wv { background: rgba(176,54,54,.35); border-color: #b03636; }
-  .wv b { color: #f0a0a0; font-weight: 700; }
-  .wv span { font-size: 9.5px; color: #e07070; font-weight: 700; }
+  .wc { background: rgba(31,122,77,.18); border-color: var(--euc); }
+  .wc b, .wc span { color: var(--euc2); }
+  :root[data-theme="dark"] .wc b, :root[data-theme="dark"] .wc span { color: #d8f4e4; }
+  .wd { background: rgba(163,102,28,.16); border-color: var(--dry); }
+  .wd b, .wd span { color: var(--dry2); }
+  :root[data-theme="dark"] .wd b, :root[data-theme="dark"] .wd span { color: #fdecc8; }
+  .ws { background: rgba(176,54,54,.14); border-color: rgba(176,54,54,.5); }
+  .ws b { color: #b03636; }
+  .ws span { font-size: 9.5px; color: #b03636; font-weight: 600; }
+  .wv { background: rgba(176,54,54,.22); border-color: #b03636; }
+  .wv b { color: #8c2a2a; font-weight: 700; }
+  :root[data-theme="dark"] .wv b { color: #f0a0a0; }
+  .wv span { font-size: 9.5px; color: #b03636; font-weight: 700; }
   .wo b { color: var(--txt3); }
   .wo span { font-size: 9px; color: var(--txt3); }
 
@@ -366,174 +290,169 @@
   ::-webkit-scrollbar-track { background: var(--panel); }
   ::-webkit-scrollbar-thumb { background: var(--line2); border-radius: 3px; }
 
-  /* ── SIDEBAR ACTION BUTTONS ── */
-  .sidebar-actions { padding: 10px 8px 8px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
-  
+  /* ── SIDEBAR ACTION BUTTONS (reaproveitado no rodapé do cabeçalho de algumas abas) ── */
+  .sidebar-actions { display: flex; flex-direction: column; gap: 6px; }
   .action-btn:hover { filter: brightness(1.12); }
   .action-btn:active { transform: scale(.98); }
   .action-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
-  
-  
   .btn-update:disabled { opacity: .5; cursor: not-allowed; filter: none; }
 
   /* ── TOPBAR MODEL STATUS ── */
   .model-chip { font-size: 11px; padding: 4px 10px; border-radius: 20px; border: 1px solid var(--line2); color: var(--txt2); white-space: nowrap; }
-  .model-chip.custom { border-color: var(--euc); color: var(--euc); background: rgba(82,168,112,.1); }
-  .model-chip.running { border-color: var(--dry); color: var(--dry); background: rgba(212,153,74,.1); animation: pulse 1s infinite; }
+  .model-chip.custom { border-color: var(--euc); color: var(--euc); background: rgba(31,122,77,.1); }
+  .model-chip.running { border-color: var(--dry); color: var(--dry); background: rgba(163,102,28,.1); animation: pulse 1s infinite; }
   @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
 
-  /* ── PROGRESS BAR ── */
-  .progress-bar-wrap { height: 3px; background: var(--line2); overflow: hidden; }
-  .progress-bar { height: 100%; background: var(--euc); width: 0%; transition: width .3s ease; }
-
-  /* ── MODAL ── */
-  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.75); z-index: 1000; align-items: center; justify-content: center; padding: 16px; }
-  .modal-overlay.open { display: flex; }
-  .modal { background: var(--panel); border: 1px solid var(--line2); border-radius: var(--radius); width: 100%; max-width: 660px; max-height: 92vh; overflow-y: auto; padding: 28px 28px 24px; position: relative; }
-  .modal h2 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
-  .modal-sub { font-size: 12.5px; color: var(--txt3); margin-bottom: 20px; }
-  .modal-close { position: absolute; top: 18px; right: 20px; background: none; border: none; color: var(--txt2); font-size: 22px; cursor: pointer; line-height: 1; }
-  .modal-close:hover { color: var(--txt); }
-  .csv-preview { background: var(--bg); border: 1px solid var(--line2); border-radius: var(--radius-sm); padding: 12px 14px; font-family: 'Courier New',monospace; font-size: 11px; color: var(--txt2); overflow-x: auto; white-space: pre; margin-bottom: 14px; line-height: 1.7; }
-  
-  
-  
-  
-  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 16px; }
-  .btn-secondary { background: var(--panel2); border: 1px solid var(--line2); color: var(--txt2); font: inherit; font-size: 13px; padding: 8px 18px; border-radius: var(--radius-sm); cursor: pointer; }
-  .btn-primary { background: var(--rain2); border: none; color: #fff; font: inherit; font-size: 13px; font-weight: 600; padding: 8px 20px; border-radius: var(--radius-sm); cursor: pointer; }
-  .btn-primary:disabled { opacity: .45; cursor: not-allowed; }
-  .btn-download { background: none; border: 1px solid var(--dry); color: var(--dry); font: inherit; font-size: 12.5px; padding: 7px 16px; border-radius: var(--radius-sm); cursor: pointer; }
-  .file-info { display: none; background: rgba(82,168,112,.12); border: 1px solid var(--euc2); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 12.5px; color: var(--euc); margin-bottom: 10px; align-items: center; gap: 10px; }
-  .file-info.show { display: flex; }
-  .import-errors { display: none; background: rgba(196,92,92,.12); border: 1px solid var(--alert); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 12px; color: #e08080; margin-bottom: 10px; }
-  .import-errors.show { display: block; }
-  .model-stats { display: none; background: rgba(46,112,72,.1); border: 1px solid var(--euc2); border-radius: var(--radius-sm); padding: 14px 16px; margin-bottom: 14px; }
-  .model-stats.show { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
-  .stat-item { text-align: center; }
-  .stat-val { font-size: 19px; font-weight: 700; color: var(--euc); }
-  .stat-lbl { font-size: 10.5px; color: var(--txt3); margin-top: 2px; }
   .section-divider { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; color: var(--txt3); margin: 18px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
 
+  /* ── VISÃO GERAL (nova) ── */
+  .vg-links { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .vg-links button { text-align: left; }
+  .vg-levels { display: flex; flex-direction: column; gap: 8px; }
+  .vg-levels > div { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 7px; }
+  .vg-levels > div:last-child { border: 0; padding-bottom: 0; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
-<div class="layout">
-
-<!-- ── SIDEBAR ── -->
-<aside class="sidebar">
-  <div class="sidebar-logo">
-    <h1>Clima <em>Operacional</em><br>Norte do Tocantins</h1>
-    <p>MERRA-2(1981-1995)+Sinobras(1996-2026) · NOAA</p>
+<header class="app-header">
+  <div class="app-header-inner">
+    <div class="brand">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 3 2 19h6L1 29h10v10h5V29h10l-7-10h5zM34 8 24 23h5l-6 10h9v8h5v-8h10l-7-10h5z" fill="#e5f4e9"/><path d="M2 45Q24 34 46 45" fill="none" stroke="#96c8a6" stroke-width="3"/></svg>
+      <div><strong>SINOBRAS Clima</strong><small>Inteligência climática para planejamento florestal</small></div>
+    </div>
+    <div class="header-right">
+      <span class="model-chip" id="chip-model-status" style="display:none"></span>
+      <div id="topbar-badge"></div>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Alternar tema claro/escuro">☾ Tema escuro</button>
+    </div>
   </div>
-  <nav class="sidebar-nav">
-    <button class="nav-btn on" data-tab="monitor">
+</header>
+
+<div class="navshell">
+  <nav class="nav" id="nav" role="tablist" aria-label="Seções do dashboard">
+    <button class="nav-btn on" data-tab="geral" role="tab" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+      <span>Visão Geral</span>
+    </button>
+    <button class="nav-btn" data-tab="enso" role="tab" aria-selected="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
       <span>Monitor ENSO</span>
     </button>
-    <button class="nav-btn" data-tab="previsao">
+    <button class="nav-btn" data-tab="prev" role="tab" aria-selected="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-      <span>Previsão 12 meses</span>
+      <span>Previsão Regional</span>
     </button>
-    <button class="nav-btn" data-tab="comparativo">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/><circle cx="18" cy="7" r="2"/><circle cx="12" cy="2" r="2"/><circle cx="6" cy="12" r="2"/></svg>
-      <span>Comparativo CPC/IRI</span>
-    </button>
-    <button class="nav-btn" data-tab="clima">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-      <span>Clima 1981–2025</span>
-    </button>
-    <button class="nav-btn" data-tab="balanco">
+    <button class="nav-btn" data-tab="balanco" role="tab" aria-selected="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M2 7h20M2 17h20"/><path d="M6 7c0-2.2 2.7-4 6-4s6 1.8 6 4-2.7 4-6 4-6-1.8-6-4z"/><path d="M6 17c0 2.2 2.7 4 6 4s6-1.8 6-4-2.7-4-6-4-6 1.8-6 4z"/></svg>
       <span>Balanço Hídrico</span>
     </button>
-    <button class="nav-btn" data-tab="plano">
+    <button class="nav-btn" data-tab="plano" role="tab" aria-selected="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a10 10 0 0 1 10 10"/><path d="M12 6v6l4 2"/><circle cx="6" cy="18" r="3"/><path d="M9 18h12"/></svg>
-      <span>Plano Operacional</span>
+      <span>Planejamento Operacional</span>
     </button>
+    <button class="nav-btn" data-tab="dados" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>Dados e Metodologia</span>
+    </button>
+  </nav>
+</div>
 
-  <div style="padding:8px 8px 4px;border-top:1px solid var(--line);margin-top:4px;font-size:10.5px;color:var(--txt3);line-height:1.4">Base: MERRA-2(1981-1995)+Sinobras(1996-2026)</div>
-
-  <div class="sidebar-actions">
-    <a href="relatorio-executivo.docx" download
-       style="display:flex;align-items:center;gap:8px;width:100%;padding:9px 11px;
-              margin-bottom:6px;border:1px solid var(--line);border-radius:7px;
-              background:transparent;color:var(--txt2);font-size:12px;font-weight:500;
-              text-decoration:none;cursor:pointer;transition:all .15s"
-       onmouseover="this.style.background='rgba(63,125,82,.10)';this.style.color='var(--txt)';this.style.borderColor='var(--wet)'"
-       onmouseout="this.style.background='transparent';this.style.color='var(--txt2)';this.style.borderColor='var(--line)'">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-        <path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15l3 3 3-3"/>
-      </svg>
-      <span>Relatório executivo</span>
-    </a>
-    </div>
-  <div class="sidebar-footer">
-    <!-- Status de persistência de dados -->
-    <div id="persist-status" style="font-size:10px;color:var(--txt3);margin-bottom:4px;padding:4px 0;border-bottom:1px solid var(--line)">
-      💾 Verificando storage…
-    </div>
-    <!-- Banner de dados do storage -->
-    <div id="persist-banner" style="display:none;align-items:center;gap:6px;margin-bottom:6px;padding:5px 8px;background:rgba(46,125,80,.15);border-radius:4px;border-left:3px solid var(--euc)">
-      <span style="font-size:10px;color:var(--euc)">💾 Dados atualizados em <strong class="persist-date"></strong></span>
-    </div>
-    SARIMAX(1,0,2)(1,1,1)₁₂<br>Niño 3.4 + TSA<br>R² 0,80 · RMSE 43 mm
-  </div>
-</aside>
-
-<!-- ── MAIN ── -->
 <div class="main">
-  <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar"></div></div>
   <div class="topbar">
-    <div>
+    <div style="flex:1;min-width:200px">
       <div class="topbar-title">Araguaína · Bico do Papagaio · Tocantinópolis · Colinas</div>
       <div class="topbar-sub">NASA POWER/MERRA-2 + Sinobras (34 FAZs, blend 50/50) · NOAA CPC/PSL · SARIMAX R²=0,78</div>
-    </div>
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-      <span class="model-chip" id="chip-model-status" style="display:none"></span>
-      <div id="topbar-badge"></div>
     </div>
   </div>
 
   <div class="content">
+    <!-- ═══════════════ VISÃO GERAL (Fase ENSO-RONI-MIGRAÇÃO 3B.4) ═══════════════ -->
+    <div class="pane on" id="pane-geral">
 
-    <!-- ═══════════════ MONITOR ═══════════════ -->
-    <div class="pane on" id="pane-monitor">
+      <div class="grid g4">
+        <div class="card kpi">
+          <span class="card-title">RONI oficial</span>
+          <div class="kpi" id="vg-roni">—</div>
+          <span class="kpi-note" id="vg-roni-nota"></span>
+        </div>
+        <div class="card kpi">
+          <span class="card-title">Perspectiva de precipitação</span>
+          <div class="kpi" id="vg-prec">—</div>
+          <span class="kpi-note">Cenário selecionado vs. climatologia · ver aba Previsão Regional</span>
+        </div>
+        <div class="card kpi">
+          <span class="card-title">Disponibilidade hídrica</span>
+          <div class="kpi" id="vg-bh">—</div>
+          <span class="kpi-note" id="vg-bh-nota"></span>
+        </div>
+        <div class="card kpi">
+          <span class="card-title">Planejamento de plantio</span>
+          <div class="kpi" id="vg-plano" style="font-size:17px">—</div>
+          <span class="kpi-note">Resultado da regra operacional vigente (ver aba Planejamento Operacional)</span>
+        </div>
+      </div>
 
-      <!-- Banner CPC/IRI — derivado do Comparativo -->
-      <div id="cpc-iri-banner" style="display:flex;align-items:flex-start;gap:12px;background:rgba(176,54,54,.12);border:1px solid rgba(176,54,54,.4);border-radius:var(--radius-sm);padding:11px 14px;margin-bottom:14px">
-        <div style="flex-shrink:0;width:8px;height:8px;border-radius:50%;background:#c45c5c;margin-top:5px;box-shadow:0 0 0 3px rgba(196,92,92,.25)"></div>
-        <div style="flex:1">
-          <div style="font-size:12px;font-weight:700;color:#d47070;margin-bottom:3px;letter-spacing:.3px">⚠ EL NIÑO ADVISORY — CPC/IRI convergem com probabilidade >97% · Plano Seca ATIVO</div>
-          <div style="font-size:12px;color:var(--txt2);line-height:1.55">
-            <strong style="color:var(--txt)">CPC (13/ago/2026):</strong> El Niño Advisory — fortalecimento confirmado. <strong>&gt;90% de evento MUITO FORTE</strong> no fim de 2026. <strong>69% de chance de evento HISTÓRICO em OND/26</strong> (o mais forte desde 1950). <strong style="color:#e07070">63% de chance de El Niño MUITO FORTE em NDJ/26-27.</strong> &nbsp;
-            <strong style="color:var(--txt)">IRI (ago/2026):</strong> 100% de El Niño de ASO/26 a FMA/27; 97% MAM/27; 78% AMJ/27. Niño 3.4 jul/26 = +2,03°C. Pico OND/26: 25 de 26 modelos em "muito forte". &nbsp;
-            <strong style="color:var(--txt)">SARIMAX (trajetória IRI):</strong> NDJFMA projetado em <strong style="color:#d47070">1.134 mm (−11,6%)</strong>. 
-            Divergência CPC×IRI = <strong style="color:var(--euc)">≤3 p.p. — CONVERGÊNCIA TOTAL</strong>. ONI MJJ/26 = +1,51°C.
+      <div class="grid g2 mt14">
+        <div class="card">
+          <div class="row-spaced">
+            <span class="card-title" style="margin:0">Perspectiva de precipitação — cenário selecionado</span>
+            <button class="chip-btn" data-go="prev" type="button">Explorar →</button>
           </div>
-          <div style="font-size:11px;color:var(--txt3);margin-top:5px">Próxima emissão CPC: 10/set/2026 · Niño 3.4 semanal 12/ago = +2,70°C · <span style="color:var(--euc)">→ aba Comparativo CPC/IRI para detalhes</span></div>
+          <div class="ch-wrap h260"><canvas id="c-vg-prec"></canvas></div>
+          <div class="note mt8">Mesmos dados da aba Previsão Regional (primeiros meses do horizonte de 12 meses).</div>
         </div>
-        <button onclick="document.querySelector('[data-tab=comparativo]').click()" style="flex-shrink:0;background:rgba(176,54,54,.2);border:1px solid rgba(176,54,54,.5);color:#d47070;font:inherit;font-size:11px;font-weight:600;padding:4px 10px;border-radius:4px;cursor:pointer;white-space:nowrap">Ver comparativo ›</button>
+        <div class="card">
+          <div class="card-title">Pontos de atenção</div>
+          <div class="alert-list" style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;gap:10px"><span style="color:var(--dry)">●</span><div><strong style="font-size:12.5px">Precipitação</strong><p class="note" style="margin:2px 0 0">Acompanhar desvios em relação à climatologia 1981–2025 (ver Previsão Regional).</p></div></div>
+            <div style="display:flex;gap:10px"><span style="color:var(--rain)">●</span><div><strong style="font-size:12.5px">Água no solo</strong><p class="note" style="margin:2px 0 0">Avaliar armazenamento e déficit no balanço hídrico do cenário vigente (ver Balanço Hídrico).</p></div></div>
+            <div style="display:flex;gap:10px"><span style="color:var(--txt3)">●</span><div><strong style="font-size:12.5px">Operações</strong><p class="note" style="margin:2px 0 0">Revisar janelas de plantio e planos de contingência vigentes (ver Planejamento Operacional).</p></div></div>
+          </div>
+        </div>
       </div>
 
-      <div class="semaforo-wrap">
-        <div class="semaforo-head">
-          <h2>Semáforo ENSO — gatilho legado <span style="font-size:10px;font-weight:600;color:var(--dry);text-transform:none;letter-spacing:0">(provisório, sob revisão — Fase ENSO-RONI 4B.2)</span></h2>
-          <span class="verdict" id="verdict"></span>
+      <div class="grid g2 mt14">
+        <div class="card">
+          <div class="row-spaced">
+            <span class="card-title" style="margin:0">Resumo do balanço hídrico — cenário selecionado</span>
+            <button class="chip-btn" data-go="balanco" type="button">Consultar →</button>
+          </div>
+          <div class="vg-levels">
+            <div><span>Déficit acumulado</span><strong id="vg-def">—</strong></div>
+            <div><span>Excedente acumulado</span><strong id="vg-exc">—</strong></div>
+            <div><span>Capacidade de água disponível (CAD)</span><strong>100 mm</strong></div>
+          </div>
         </div>
-        <p class="note" style="margin-bottom:0">Este gatilho usa o <strong>indicador operacional legado (ONI aproximado — média móvel de três meses do Niño 3,4)</strong>, nunca o RONI oficial (ver card "RONI (oficial NOAA)" abaixo) — nenhuma decisão operacional é tomada pela classificação RONI. ONI-aprox atual: fase <strong id="fase-txt"></strong>. Regra legada, válida em qualquer trimestre do ano (sem restrição sazonal no código efetivo): ONI-aprox ≥ +1,0 °C → ativar Plano SECA · ONI-aprox ≤ −1,0 °C → ativar Plano EXCESSO. Limiares e ativação preservados sem mudança nesta fase. <span id="cpc-iri-rule-note" style="color:var(--dry)"></span></p>
-        <div class="rail-wrap">
-          <div class="rail" id="rail"></div>
+        <div class="card">
+          <div class="card-title">Como interpretar este painel</div>
+          <div class="vg-levels">
+            <div><span>1 · Monitoramento global</span><strong>RONI (Monitor ENSO)</strong></div>
+            <div><span>2 · Previsão regional</span><strong>Precipitação e balanço hídrico</strong></div>
+            <div><span>3 · Apoio à decisão</span><strong>Regras operacionais (Planejamento)</strong></div>
+          </div>
+          <p class="note mt8">A intensidade do RONI não determina, por si só, a magnitude do risco climático regional. Este painel não calcula um índice integrado de risco nem probabilidades de mortalidade ou veranico.</p>
         </div>
-        <div class="zone-labels">
-          <span>La Niña forte</span><span>moderada</span><span>fraca</span><span>Neutro</span><span>fraco</span><span>moderado</span><span>El Niño forte</span>
-        </div>
-        <div class="plans" id="plans"></div>
       </div>
 
-      <!-- RONI — monitoramento oficial ENSO, protagonismo visual
+      <div class="card mt14">
+        <div class="card-title">Aprofundar em cada módulo</div>
+        <div class="vg-links" style="flex-direction:row;flex-wrap:wrap;gap:8px">
+          <button class="chip-btn" data-go="enso" type="button">Monitor ENSO</button>
+          <button class="chip-btn" data-go="prev" type="button">Previsão Regional</button>
+          <button class="chip-btn" data-go="balanco" type="button">Balanço Hídrico</button>
+          <button class="chip-btn" data-go="plano" type="button">Planejamento Operacional</button>
+          <button class="chip-btn" data-go="dados" type="button">Dados e Metodologia</button>
+        </div>
+      </div>
+
+    </div><!-- /geral -->
+
+    <!-- ═══════════════ MONITOR ENSO ═══════════════ -->
+    <div class="pane" id="pane-enso">
+
+<!-- RONI — monitoramento oficial ENSO, protagonismo visual
            (Fase ENSO-RONI-MIGRAÇÃO 3B). Card isolado, antes da grade
            de KPIs operacionais — nunca um índice "a mais" entre eles. -->
       <div class="card mt14" style="border-color:rgba(200,160,70,.35)">
@@ -543,34 +462,8 @@
         <div class="kpi-note">Índice trimestral oficial do CPC (Relative Oceanic Niño Index — ERSSTv6, base 1991–2020): considera a anomalia de temperatura da superfície do mar da região Niño 3,4 em relação à anomalia média tropical, com reescalonamento da variabilidade. Por isso, seus valores podem diferir do indicador operacional legado no mesmo trimestre. É a referência oficial de monitoramento, mas <strong>não decide, por si só, nenhum plano operacional</strong> (ver "Indicador operacional legado" abaixo).</div>
       </div>
 
-      <!-- KPIs operacionais/complementares -->
-      <div class="grid g3 mt14">
-        <div class="card">
-          <div class="card-title">Indicador operacional legado <span id="d-oni" style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10px"></span></div>
-          <div class="kpi" id="k-oni"></div>
-          <div class="kpi-note">ONI aproximado — média móvel de três meses do Niño 3,4. <strong>Não é um segundo índice oficial</strong>: é o indicador que hoje decide os Planos SECA/EXCESSO (ver semáforo acima), diferente do RONI oficial (card acima) — mesma ideia, cálculo diferente, números diferentes para o mesmo trimestre.</div>
-        </div>
-        <div class="card">
-          <div class="card-title">Niño 3.4 <span id="d-n34" style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10px"></span></div>
-          <div class="kpi" id="k-n34"></div>
-          <div class="kpi-note">Anomalia de TSM no Pacífico equatorial (ERSSTv5/CPC). Preditor principal: −15 mm/mês por +1 °C (lag 2–3 meses).</div>
-        </div>
-        <div class="card">
-          <div class="card-title">TSA — Atlântico Sul <span id="d-tsa" style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10px"></span></div>
-          <div class="kpi" id="k-tsa"></div>
-          <div class="kpi-note">Atlântico Sul quente → ZCIT ao sul → mais chuva (+22 mm/mês por +1 °C, lag 2–3 m).</div>
-        </div>
-      </div>
-
-      <!-- Status modelo customizado -->
-      <div class="model-stats" id="custom-model-stats" style="margin-top:14px">
-        <div class="stat-item"><div class="stat-val" id="cm-r2">—</div><div class="stat-lbl">R² holdout</div></div>
-        <div class="stat-item"><div class="stat-val" id="cm-rmse">—</div><div class="stat-lbl">RMSE (mm)</div></div>
-        <div class="stat-item"><div class="stat-val" id="cm-n">—</div><div class="stat-lbl">Meses na série</div></div>
-        <div class="stat-item"><div class="stat-val" id="cm-mean">—</div><div class="stat-lbl">Média anual (mm)</div></div>
-      </div>
-
-      <!-- Histórico oficial RONI (Fase ENSO-RONI-MIGRAÇÃO 3B) — gráfico
+      
+<!-- Histórico oficial RONI (Fase ENSO-RONI-MIGRAÇÃO 3B) — gráfico
            protagonista do monitoramento oficial, antes do gráfico
            secundário/complementar de Niño 3,4 e ONI-aprox abaixo.
            Dados de `const RONI_HIST` (docs/index.html), derivados
@@ -589,7 +482,8 @@
         <div class="kpi-note" id="roni-hist-meta" style="margin-top:4px;font-size:10px;color:var(--txt3)"></div>
       </div>
 
-      <!-- Gráfico de índices — secundário/complementar (indicador
+      
+<!-- Gráfico de índices — secundário/complementar (indicador
            operacional legado + Niño 3,4), nunca o monitoramento oficial -->
       <div class="card mt14">
         <div class="card-title">Índices oceânicos — complementar/operacional — 2023 a 2026</div>
@@ -601,76 +495,8 @@
         </div>
         <div class="ch-wrap h260"><canvas id="c-idx"></canvas></div>
       </div>
-    </div><!-- /monitor -->
-
-    <!-- ═══════════════ PREVISÃO ═══════════════ -->
-    <div class="pane" id="pane-previsao">
-      <div class="chips" id="fc-chips"></div>
-
-      <div class="grid g4 mt14" style="margin-top:0">
-        <div class="card">
-          <div class="card-title">Total jun/26–mai/27</div>
-          <div class="kpi" id="f-tot"></div>
-          <div class="kpi-note" id="f-ic"></div>
-        </div>
-        <div class="card">
-          <div class="card-title">Anomalia vs média</div>
-          <div class="kpi" id="f-anom"></div>
-          <div class="kpi-note">Média histórica ago–jul: 1.555 mm</div>
-        </div>
-        <div class="card">
-          <div class="card-title">Prob. de seca</div>
-          <div class="kpi" id="f-seca"></div>
-          <div class="kpi-note">Total &lt; P20 (1.323 mm)</div>
-        </div>
-        <div class="card">
-          <div class="card-title">Prob. de excesso</div>
-          <div class="kpi" id="f-exc"></div>
-          <div class="kpi-note">Total &gt; P80 (1.803 mm)</div>
-        </div>
-      </div>
-
-      <div class="grid g2 mt14">
-        <div class="card">
-          <div class="card-title">Precipitação mensal — <span id="f-nome"></span></div>
-          <div class="leg">
-            <span class="leg-item"><span class="leg-sq" style="background:#4a9fd488"></span>IC 95%</span>
-            <span class="leg-item"><span class="leg-line" id="leg-fc-line" style="background:#4a9fd4"></span>Projeção</span>
-            <span class="leg-item"><span class="leg-dashed" style="border-color:#d4994a"></span>Climatologia</span>
-          </div>
-          <div class="ch-wrap h300"><canvas id="c-fc"></canvas></div>
-        </div>
-        <div class="card">
-          <div class="card-title">Total anual por cenário</div>
-          <div class="ch-wrap h300"><canvas id="c-tot"></canvas></div>
-          <div class="note mt8">Linhas tracejadas: limiares de seca P20=1.323 mm e excesso P80=1.803 mm.</div>
-        </div>
-      </div>
-
-      <!-- Balanço hídrico por cenário -->
-      <div class="card mt14">
-        <div class="card-title" style="margin-bottom:8px">
-          Balanço hídrico mensal — <span id="bh-sc-label">EN moderado</span>
-          <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;color:var(--txt3);margin-left:8px">Thornthwaite-Mather · CAD = 100 mm · ETP estimada para Norte do Tocantins</span>
-        </div>
-        <div class="leg">
-          <span class="leg-item"><span class="leg-sq" style="background:#4a9fd4cc"></span>Excedente hídrico (P &gt; ETP)</span>
-          <span class="leg-item"><span class="leg-sq" style="background:#c0392b99"></span>Déficit hídrico (ETP &gt; ETR)</span>
-          <span class="leg-item"><span class="leg-line" style="background:#d4994a"></span>ETP (mm/mês)</span>
-          <span class="leg-item"><span class="leg-dashed" style="border-color:#52a870"></span>Armazenamento no solo (mm)</span>
-        </div>
-        <div class="ch-wrap h300"><canvas id="c-bh-fc"></canvas></div>
-        <div class="grid g4 mt8" id="bh-kpis-fc" style="gap:8px"></div>
-        <div class="note mt8">CAD = Capacidade de Água Disponível no solo (100 mm, referência para eucalipto em solo arenoso). ETP estimada pelo método de Thornthwaite para latitude −7,5°S. ETR = Evapotranspiração Real (limitada pelo armazenamento). Déficit = ETP − ETR.</div>
-      </div>
-
-      <p class="note mt14">Cenários condicionais com evento ENSO de pico em dez/2026. TSA por persistência ancorada na média 2021–2025 (+0,59 °C). IC 95% e probabilidades estimados com 500 simulações estocásticas do SARIMAX. Horizonte de 12 meses = limite de previsibilidade do ENSO.</p>
-    </div><!-- /previsao -->
-
-    <!-- ═══════════════ COMPARATIVO CPC/IRI ═══════════════ -->
-    <div class="pane" id="pane-comparativo">
-
-      <!-- Cabeçalho de fontes -->
+    
+<!-- Cabeçalho de fontes -->
       <div class="card" style="margin-bottom:14px;background:var(--panel2);border-color:var(--line2)">
         <div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap">
           <div style="flex:1;min-width:240px">
@@ -743,7 +569,102 @@
 
       </div>
 
-      <!-- 3. Gráfico central: Precipitação mensal SARIMAX vs faixa de incerteza -->
+      <!-- 6. Divergências e regra operacional -->
+      <div class="grid g2">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:8px">Por que CPC e IRI divergem?</div>
+          <div style="display:flex;flex-direction:column;gap:7px">
+            <div style="background:var(--panel2);border-radius:var(--radius-sm);padding:9px 12px">
+              <div style="font-size:11.5px;font-weight:600;color:var(--dry);margin-bottom:2px">Timing</div>
+              <div style="font-size:11.5px;color:var(--txt2)">CPC (análise humana, 1ª semana do mês) vs IRI (modelos rodados ~2 semanas depois com condições iniciais mais recentes).</div>
+            </div>
+            <div style="background:var(--panel2);border-radius:var(--radius-sm);padding:9px 12px">
+              <div style="font-size:11.5px;font-weight:600;color:var(--dry);margin-bottom:2px">Metodologia</div>
+              <div style="font-size:11.5px;color:var(--txt2)">CPC combina modelos + julgamento de especialistas. IRI usa média igualmente ponderada de 20+ modelos dinâmicos e estatísticos sem ajuste subjetivo.</div>
+            </div>
+            <div style="background:var(--panel2);border-radius:var(--radius-sm);padding:9px 12px">
+              <div style="font-size:11.5px;font-weight:600;color:var(--dry);margin-bottom:2px">Barreira da previsibilidade de primavera</div>
+              <div style="font-size:11.5px;color:var(--txt2)">Previsões em abr–jun têm menor habilidade. IRI adverte sobre incerteza nos horizontes longos mesmo com modelos convergindo para EN.</div>
+            </div>
+            <div style="background:var(--panel2);border-radius:var(--radius-sm);padding:9px 12px">
+              <div style="font-size:11.5px;font-weight:600;color:var(--euc);margin-bottom:2px">Papel do SARIMAX local</div>
+              <div style="font-size:11.5px;color:var(--txt2)">O SARIMAX não prevê a fase ENSO — recebe o Niño 3.4 como entrada e traduz para precipitação em mm com defasagem de 2–3 meses. Pode ser alimentado com qualquer cenário ou com a trajetória central IRI.</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:8px">Regra de uso operacional</div>
+          <div style="display:flex;flex-direction:column;gap:7px">
+            <div style="background:rgba(82,168,112,.1);border:1px solid var(--euc2);border-radius:var(--radius-sm);padding:9px 12px">
+              <div style="font-size:11.5px;font-weight:600;color:var(--euc);margin-bottom:2px">✅ CPC e IRI convergem</div>
+              <div style="font-size:11.5px;color:var(--txt2)">Alta confiança. Usar a fase dominante no semáforo e alimentar o SARIMAX com a trajetória IRI como entrada mais informada.</div>
+            </div>
+            <div style="background:rgba(212,153,74,.1);border:1px solid var(--dry2);border-radius:var(--radius-sm);padding:9px 12px">
+              <div style="font-size:11.5px;font-weight:600;color:var(--dry);margin-bottom:2px">⚠ CPC e IRI divergem (>20 p.p.)</div>
+              <div style="font-size:11.5px;color:var(--txt2)">Usar postura conservadora: se risco é seca, adotar o cenário EN mais provável. Revisar na próxima emissão mensal.</div>
+            </div>
+            <div style="background:rgba(196,92,92,.1);border:1px solid rgba(196,92,92,.4);border-radius:var(--radius-sm);padding:9px 12px">
+              <div style="font-size:11.5px;font-weight:600;color:var(--alert);margin-bottom:2px">🔴 Situação atual (jul/2026)</div>
+              <div style="font-size:11.5px;color:var(--txt2)">CPC e IRI <strong>convergem para El Niño</strong> com probabilidade ≥97–100% de MJJ/26 em diante. IRI é mais agressivo. SARIMAX com trajetória IRI projeta <strong style="color:var(--alert)">estação chuvosa ~7% abaixo da climatologia</strong>. Postura: <strong>Plano Seca em pré-alerta</strong>.</div>
+            </div>
+            <div style="background:var(--panel2);border-radius:var(--radius-sm);padding:9px 12px">
+              <div style="font-size:11.5px;font-weight:600;color:var(--txt2);margin-bottom:2px">📅 Próximas emissões</div>
+              <div style="font-size:11.5px;color:var(--txt2)">CPC: 9/jul/2026 (emissão jul) · IRI: ~19/jul/2026 · Atualizar SARIMAX na mesma semana e reposicionar o semáforo.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    
+    </div><!-- /enso -->
+
+    <!-- ═══════════════ PREVISÃO REGIONAL ═══════════════ -->
+    <div class="pane" id="pane-prev">
+
+      <div class="chips" id="fc-chips"></div>
+
+      <div class="grid g4 mt14" style="margin-top:0">
+        <div class="card">
+          <div class="card-title">Total jun/26–mai/27</div>
+          <div class="kpi" id="f-tot"></div>
+          <div class="kpi-note" id="f-ic"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Anomalia vs média</div>
+          <div class="kpi" id="f-anom"></div>
+          <div class="kpi-note">Média histórica ago–jul: 1.555 mm</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Prob. de seca</div>
+          <div class="kpi" id="f-seca"></div>
+          <div class="kpi-note">Total &lt; P20 (1.323 mm)</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Prob. de excesso</div>
+          <div class="kpi" id="f-exc"></div>
+          <div class="kpi-note">Total &gt; P80 (1.803 mm)</div>
+        </div>
+      </div>
+
+      <div class="grid g2 mt14">
+        <div class="card">
+          <div class="card-title">Precipitação mensal — <span id="f-nome"></span></div>
+          <div class="leg">
+            <span class="leg-item"><span class="leg-sq" style="background:#4a9fd488"></span>IC 95%</span>
+            <span class="leg-item"><span class="leg-line" id="leg-fc-line" style="background:#4a9fd4"></span>Projeção</span>
+            <span class="leg-item"><span class="leg-dashed" style="border-color:#d4994a"></span>Climatologia</span>
+          </div>
+          <div class="ch-wrap h300"><canvas id="c-fc"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Total anual por cenário</div>
+          <div class="ch-wrap h300"><canvas id="c-tot"></canvas></div>
+          <div class="note mt8">Linhas tracejadas: limiares de seca P20=1.323 mm e excesso P80=1.803 mm.</div>
+        </div>
+      </div>
+
+      
+<!-- 3. Gráfico central: Precipitação mensal SARIMAX vs faixa de incerteza -->
       <div class="card" style="margin-bottom:14px">
         <div class="card-title">Precipitação mensal projetada — SARIMAX Norte do Tocantins (jun/26–mai/27) · Cenário: <span id="cmp-sc-label2">EN moderado</span></div>
         <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
@@ -792,54 +713,8 @@
         <div class="note mt8">SARIMAX mm = total de precipitação projetada no trimestre (3 meses) pelo modelo Norte do Tocantins. Δ = diferença entre projeção forçada pela trajetória IRI e o cenário EN moderado — mede o impacto de usar a previsão oficial como entrada.</div>
       </div>
 
-      <!-- 6. Divergências e regra operacional -->
-      <div class="grid g2">
-        <div class="card">
-          <div class="card-title" style="margin-bottom:8px">Por que CPC e IRI divergem?</div>
-          <div style="display:flex;flex-direction:column;gap:7px">
-            <div style="background:var(--panel2);border-radius:var(--radius-sm);padding:9px 12px">
-              <div style="font-size:11.5px;font-weight:600;color:var(--dry);margin-bottom:2px">Timing</div>
-              <div style="font-size:11.5px;color:var(--txt2)">CPC (análise humana, 1ª semana do mês) vs IRI (modelos rodados ~2 semanas depois com condições iniciais mais recentes).</div>
-            </div>
-            <div style="background:var(--panel2);border-radius:var(--radius-sm);padding:9px 12px">
-              <div style="font-size:11.5px;font-weight:600;color:var(--dry);margin-bottom:2px">Metodologia</div>
-              <div style="font-size:11.5px;color:var(--txt2)">CPC combina modelos + julgamento de especialistas. IRI usa média igualmente ponderada de 20+ modelos dinâmicos e estatísticos sem ajuste subjetivo.</div>
-            </div>
-            <div style="background:var(--panel2);border-radius:var(--radius-sm);padding:9px 12px">
-              <div style="font-size:11.5px;font-weight:600;color:var(--dry);margin-bottom:2px">Barreira da previsibilidade de primavera</div>
-              <div style="font-size:11.5px;color:var(--txt2)">Previsões em abr–jun têm menor habilidade. IRI adverte sobre incerteza nos horizontes longos mesmo com modelos convergindo para EN.</div>
-            </div>
-            <div style="background:var(--panel2);border-radius:var(--radius-sm);padding:9px 12px">
-              <div style="font-size:11.5px;font-weight:600;color:var(--euc);margin-bottom:2px">Papel do SARIMAX local</div>
-              <div style="font-size:11.5px;color:var(--txt2)">O SARIMAX não prevê a fase ENSO — recebe o Niño 3.4 como entrada e traduz para precipitação em mm com defasagem de 2–3 meses. Pode ser alimentado com qualquer cenário ou com a trajetória central IRI.</div>
-            </div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-title" style="margin-bottom:8px">Regra de uso operacional</div>
-          <div style="display:flex;flex-direction:column;gap:7px">
-            <div style="background:rgba(82,168,112,.1);border:1px solid var(--euc2);border-radius:var(--radius-sm);padding:9px 12px">
-              <div style="font-size:11.5px;font-weight:600;color:var(--euc);margin-bottom:2px">✅ CPC e IRI convergem</div>
-              <div style="font-size:11.5px;color:var(--txt2)">Alta confiança. Usar a fase dominante no semáforo e alimentar o SARIMAX com a trajetória IRI como entrada mais informada.</div>
-            </div>
-            <div style="background:rgba(212,153,74,.1);border:1px solid var(--dry2);border-radius:var(--radius-sm);padding:9px 12px">
-              <div style="font-size:11.5px;font-weight:600;color:var(--dry);margin-bottom:2px">⚠ CPC e IRI divergem (>20 p.p.)</div>
-              <div style="font-size:11.5px;color:var(--txt2)">Usar postura conservadora: se risco é seca, adotar o cenário EN mais provável. Revisar na próxima emissão mensal.</div>
-            </div>
-            <div style="background:rgba(196,92,92,.1);border:1px solid rgba(196,92,92,.4);border-radius:var(--radius-sm);padding:9px 12px">
-              <div style="font-size:11.5px;font-weight:600;color:var(--alert);margin-bottom:2px">🔴 Situação atual (jul/2026)</div>
-              <div style="font-size:11.5px;color:var(--txt2)">CPC e IRI <strong>convergem para El Niño</strong> com probabilidade ≥97–100% de MJJ/26 em diante. IRI é mais agressivo. SARIMAX com trajetória IRI projeta <strong style="color:var(--alert)">estação chuvosa ~7% abaixo da climatologia</strong>. Postura: <strong>Plano Seca em pré-alerta</strong>.</div>
-            </div>
-            <div style="background:var(--panel2);border-radius:var(--radius-sm);padding:9px 12px">
-              <div style="font-size:11.5px;font-weight:600;color:var(--txt2);margin-bottom:2px">📅 Próximas emissões</div>
-              <div style="font-size:11.5px;color:var(--txt2)">CPC: 9/jul/2026 (emissão jul) · IRI: ~19/jul/2026 · Atualizar SARIMAX na mesma semana e reposicionar o semáforo.</div>
-            </div>
-          </div>
-        </div>
-      </div>
+      
 
-    </div><!-- /comparativo -->
-    <div class="pane" id="pane-clima">
       <div class="grid g3">
         <div class="card">
           <div class="card-title">Média anual 1981–2025</div>
@@ -884,46 +759,32 @@
         </div>
       </div>
 
-      <!-- Balanço hídrico histórico -->
-      <div class="card mt14">
-        <div class="card-title" style="margin-bottom:8px">
-          Balanço hídrico climatológico — média 1981–2025
-          <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;color:var(--txt3);margin-left:8px">Thornthwaite-Mather · CAD = 100 mm</span>
-        </div>
-        <div class="leg">
-          <span class="leg-item"><span class="leg-sq" style="background:#4a9fd4cc"></span>Excedente hídrico</span>
-          <span class="leg-item"><span class="leg-sq" style="background:#c0392b99"></span>Déficit hídrico</span>
-          <span class="leg-item"><span class="leg-line" style="background:#d4994a"></span>ETP</span>
-          <span class="leg-item"><span class="leg-dashed" style="border-color:#52a870"></span>Armazenamento no solo</span>
-          <span class="leg-item"><span class="leg-line" style="background:rgba(74,159,212,.4)"></span>Precipitação</span>
-        </div>
-        <div class="ch-wrap h300"><canvas id="c-bh-clim"></canvas></div>
-        <div class="grid g4 mt8" style="gap:8px">
-          <div class="card" style="text-align:center;padding:10px 8px">
-            <div style="font-size:20px;font-weight:700;color:var(--alert)">380 mm</div>
-            <div style="font-size:10.5px;color:var(--txt3);margin-top:3px">Déficit hídrico anual</div>
-          </div>
-          <div class="card" style="text-align:center;padding:10px 8px">
-            <div style="font-size:20px;font-weight:700;color:var(--rain)">464 mm</div>
-            <div style="font-size:10.5px;color:var(--txt3);margin-top:3px">Excedente hídrico anual</div>
-          </div>
-          <div class="card" style="text-align:center;padding:10px 8px">
-            <div style="font-size:20px;font-weight:700;color:var(--dry)">6 meses</div>
-            <div style="font-size:10.5px;color:var(--txt3);margin-top:3px">Duração do déficit (mai–out)</div>
-          </div>
-          <div class="card" style="text-align:center;padding:10px 8px">
-            <div style="font-size:20px;font-weight:700;color:var(--euc)">+84 mm</div>
-            <div style="font-size:10.5px;color:var(--txt3);margin-top:3px">Balanço hídrico anual líquido</div>
-          </div>
-        </div>
-        <div class="note mt8">Período de déficit: maio a outubro (6 meses). Déficit máximo em agosto (104 mm). Solo esgota em julho (ARM ≈ 3 mm). Recarga começa em novembro. Implicação: plantios em set–out dependem exclusivamente da precipitação pontual — sem reserva de solo disponível.</div>
-      </div>
-
-    </div><!-- /clima -->
-
+      
+<p class="note mt14">Cenários condicionais com evento ENSO de pico em dez/2026. TSA por persistência ancorada na média 2021–2025 (+0,59 °C). IC 95% e probabilidades estimados com 500 simulações estocásticas do SARIMAX. Horizonte de 12 meses = limite de previsibilidade do ENSO.</p>
+    
+    </div><!-- /prev -->
 
     <!-- ═══════════════ BALANÇO HÍDRICO ═══════════════ -->
     <div class="pane" id="pane-balanco">
+<!-- Balanço hídrico por cenário -->
+      <div class="card mt14">
+        <div class="card-title" style="margin-bottom:8px">
+          Balanço hídrico mensal — <span id="bh-sc-label">EN moderado</span>
+          <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;color:var(--txt3);margin-left:8px">Thornthwaite-Mather · CAD = 100 mm · ETP estimada para Norte do Tocantins</span>
+        </div>
+        <div class="leg">
+          <span class="leg-item"><span class="leg-sq" style="background:#4a9fd4cc"></span>Excedente hídrico (P &gt; ETP)</span>
+          <span class="leg-item"><span class="leg-sq" style="background:#c0392b99"></span>Déficit hídrico (ETP &gt; ETR)</span>
+          <span class="leg-item"><span class="leg-line" style="background:#d4994a"></span>ETP (mm/mês)</span>
+          <span class="leg-item"><span class="leg-dashed" style="border-color:#52a870"></span>Armazenamento no solo (mm)</span>
+        </div>
+        <div class="ch-wrap h300"><canvas id="c-bh-fc"></canvas></div>
+        <div class="grid g4 mt8" id="bh-kpis-fc" style="gap:8px"></div>
+        <div class="note mt8">CAD = Capacidade de Água Disponível no solo (100 mm, referência para eucalipto em solo arenoso). ETP estimada pelo método de Thornthwaite para latitude −7,5°S. ETR = Evapotranspiração Real (limitada pelo armazenamento). Déficit = ETP − ETR.</div>
+      </div>
+
+      
+
 
       <!-- Seletor de cenário -->
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
@@ -1023,72 +884,64 @@
         <div class="note mt8">Climatologia de referência: déficit 380 mm · excedente 464 mm · balanço +84 mm · meses solo &lt;20 mm: 4 (jul–out).</div>
       </div>
 
+    
+<!-- Balanço hídrico histórico -->
+      <div class="card mt14">
+        <div class="card-title" style="margin-bottom:8px">
+          Balanço hídrico climatológico — média 1981–2025
+          <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;color:var(--txt3);margin-left:8px">Thornthwaite-Mather · CAD = 100 mm</span>
+        </div>
+        <div class="leg">
+          <span class="leg-item"><span class="leg-sq" style="background:#4a9fd4cc"></span>Excedente hídrico</span>
+          <span class="leg-item"><span class="leg-sq" style="background:#c0392b99"></span>Déficit hídrico</span>
+          <span class="leg-item"><span class="leg-line" style="background:#d4994a"></span>ETP</span>
+          <span class="leg-item"><span class="leg-dashed" style="border-color:#52a870"></span>Armazenamento no solo</span>
+          <span class="leg-item"><span class="leg-line" style="background:rgba(74,159,212,.4)"></span>Precipitação</span>
+        </div>
+        <div class="ch-wrap h300"><canvas id="c-bh-clim"></canvas></div>
+        <div class="grid g4 mt8" style="gap:8px">
+          <div class="card" style="text-align:center;padding:10px 8px">
+            <div style="font-size:20px;font-weight:700;color:var(--alert)">380 mm</div>
+            <div style="font-size:10.5px;color:var(--txt3);margin-top:3px">Déficit hídrico anual</div>
+          </div>
+          <div class="card" style="text-align:center;padding:10px 8px">
+            <div style="font-size:20px;font-weight:700;color:var(--rain)">464 mm</div>
+            <div style="font-size:10.5px;color:var(--txt3);margin-top:3px">Excedente hídrico anual</div>
+          </div>
+          <div class="card" style="text-align:center;padding:10px 8px">
+            <div style="font-size:20px;font-weight:700;color:var(--dry)">6 meses</div>
+            <div style="font-size:10.5px;color:var(--txt3);margin-top:3px">Duração do déficit (mai–out)</div>
+          </div>
+          <div class="card" style="text-align:center;padding:10px 8px">
+            <div style="font-size:20px;font-weight:700;color:var(--euc)">+84 mm</div>
+            <div style="font-size:10.5px;color:var(--txt3);margin-top:3px">Balanço hídrico anual líquido</div>
+          </div>
+        </div>
+        <div class="note mt8">Período de déficit: maio a outubro (6 meses). Déficit máximo em agosto (104 mm). Solo esgota em julho (ARM ≈ 3 mm). Recarga começa em novembro. Implicação: plantios em set–out dependem exclusivamente da precipitação pontual — sem reserva de solo disponível.</div>
+      </div>
+
+    
     </div><!-- /balanco -->
 
-        <!-- ═══════════════ PLANO ═══════════════ -->
+    <!-- ═══════════════ PLANEJAMENTO OPERACIONAL ═══════════════ -->
     <div class="pane" id="pane-plano">
-
-      <!-- Postura derivada do comparativo CPC/IRI -->
-      <div style="background:rgba(176,54,54,.12);border:1px solid rgba(176,54,54,.4);border-radius:var(--radius-sm);padding:13px 16px;margin-bottom:14px;display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
-        <div style="flex:1;min-width:240px">
-          <div style="font-size:12px;font-weight:700;color:#d47070;letter-spacing:.3px;margin-bottom:4px">🔴 POSTURA OPERACIONAL ATIVA — derivada do Comparativo CPC/IRI</div>
-          <div style="font-size:12.5px;color:var(--txt);line-height:1.6">
-            CPC e IRI <strong>convergem para El Niño</strong> a partir de MJJ/2026 (divergência = 27 p.p. &lt; 30 p.p. → alta confiança).
-            Regra aplicada: <strong style="color:#d47070">cenário EN moderado como base · Plano Seca ativo</strong>.<br>
-            SARIMAX (trajetória IRI): NDJFMA projetado em <strong style="color:#d47070">1.134 mm (−11,6%)</strong> · Ano hidrológico: <strong style="color:#d47070">1.322 mm (−15%, P(seca)=39%)</strong>.
-          </div>
+<div class="semaforo-wrap">
+        <div class="semaforo-head">
+          <h2>Semáforo ENSO — gatilho legado <span style="font-size:10px;font-weight:600;color:var(--dry);text-transform:none;letter-spacing:0">(provisório, sob revisão — Fase ENSO-RONI 4B.2)</span></h2>
+          <span class="verdict" id="verdict"></span>
         </div>
-        <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">
-          <div style="font-size:11px;color:var(--txt3)">Próxima revisão obrigatória</div>
-          <div style="font-size:13px;font-weight:600;color:var(--dry)">Últ. segunda · jul/2026</div>
-          <button onclick="document.querySelector('[data-tab=comparativo]').click()" style="background:rgba(196,92,92,.2);border:1px solid rgba(196,92,92,.5);color:#d47070;font:inherit;font-size:11px;font-weight:600;padding:5px 12px;border-radius:4px;cursor:pointer">Ver base de dados ›</button>
+        <p class="note" style="margin-bottom:0">Este gatilho usa o <strong>indicador operacional legado (ONI aproximado — média móvel de três meses do Niño 3,4)</strong>, nunca o RONI oficial (ver card "RONI (oficial NOAA)" abaixo) — nenhuma decisão operacional é tomada pela classificação RONI. ONI-aprox atual: fase <strong id="fase-txt"></strong>. Regra legada, válida em qualquer trimestre do ano (sem restrição sazonal no código efetivo): ONI-aprox ≥ +1,0 °C → ativar Plano SECA · ONI-aprox ≤ −1,0 °C → ativar Plano EXCESSO. Limiares e ativação preservados sem mudança nesta fase. <span id="cpc-iri-rule-note" style="color:var(--dry)"></span></p>
+        <div class="rail-wrap">
+          <div class="rail" id="rail"></div>
         </div>
+        <div class="zone-labels">
+          <span>La Niña forte</span><span>moderada</span><span>fraca</span><span>Neutro</span><span>fraco</span><span>moderado</span><span>El Niño forte</span>
+        </div>
+        <div class="plans" id="plans"></div>
       </div>
 
-      <!-- 1. Semáforo operacional inline -->
-      <div class="card" style="margin-bottom:14px">
-        <div class="card-title" style="margin-bottom:10px">1 · Semáforo operacional — situação atual e ações imediatas</div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
-
-          <div style="background:rgba(176,54,54,.18);border:2px solid #b03636;border-radius:var(--radius-sm);padding:13px 14px;position:relative">
-            <div style="position:absolute;top:10px;right:12px;font-size:10px;font-weight:700;background:#b03636;color:#fff;padding:2px 8px;border-radius:20px">⚠ ATIVO</div>
-            <div style="font-size:13px;font-weight:700;color:#d47070;margin-bottom:8px">Plano SECA</div>
-            <div style="font-size:11px;color:var(--txt3);margin-bottom:6px">Gatilho: ONI ≥ +1,0°C em SON (CPC/IRI já sinalizam)</div>
-            <ul style="list-style:none;display:flex;flex-direction:column;gap:4px">
-              <li style="font-size:11.5px;color:var(--txt2);padding-left:14px;position:relative"><span style="position:absolute;left:0;color:#c45c5c">▸</span>Reduzir área de plantio novo — priorizar manutenção</li>
-              <li style="font-size:11.5px;color:var(--txt2);padding-left:14px;position:relative"><span style="position:absolute;left:0;color:#c45c5c">▸</span>Antecipar compra de hidrogel e cobertura morta</li>
-              <li style="font-size:11.5px;color:var(--txt2);padding-left:14px;position:relative"><span style="position:absolute;left:0;color:#c45c5c">▸</span>Concentrar plantio no núcleo dez–jan</li>
-              <li style="font-size:11.5px;color:var(--txt2);padding-left:14px;position:relative"><span style="position:absolute;left:0;color:#c45c5c">▸</span>MAP/SSP em nov–dez (evitar jan sob EN)</li>
-              <li style="font-size:11.5px;color:var(--txt2);padding-left:14px;position:relative"><span style="position:absolute;left:0;color:#c45c5c">▸</span>Verificar incorporação ≥15 mm antes de pré-emergentes</li>
-            </ul>
-          </div>
-
-          <div style="background:rgba(90,140,90,.1);border:1px solid #5a8c40;border-radius:var(--radius-sm);padding:13px 14px;opacity:.45">
-            <div style="font-size:13px;font-weight:700;color:#5a8c40;margin-bottom:8px">Operação Padrão</div>
-            <div style="font-size:11px;color:var(--txt3);margin-bottom:6px">Ativado quando: −1,0°C &lt; ONI &lt; +1,0°C</div>
-            <ul style="list-style:none;display:flex;flex-direction:column;gap:4px">
-              <li style="font-size:11.5px;color:var(--txt2);padding-left:14px;position:relative"><span style="position:absolute;left:0;color:#5a8c40">▸</span>Monitorar ONI mensalmente (jun–dez)</li>
-              <li style="font-size:11.5px;color:var(--txt2);padding-left:14px;position:relative"><span style="position:absolute;left:0;color:#5a8c40">▸</span>Liberar out–nov com ONI entre −0,5 e +0,5</li>
-              <li style="font-size:11.5px;color:var(--txt2);padding-left:14px;position:relative"><span style="position:absolute;left:0;color:#5a8c40">▸</span>Calendário padrão de plantio dez–mar</li>
-              <li style="font-size:11.5px;color:var(--txt2);padding-left:14px;position:relative"><span style="position:absolute;left:0;color:#5a8c40">▸</span>Dimensionamento hídrico 1.300–1.400 mm</li>
-            </ul>
-          </div>
-
-          <div style="background:rgba(26,90,140,.1);border:1px solid #2060a0;border-radius:var(--radius-sm);padding:13px 14px;opacity:.45">
-            <div style="font-size:13px;font-weight:700;color:#3888c0;margin-bottom:8px">Plano EXCESSO</div>
-            <div style="font-size:11px;color:var(--txt3);margin-bottom:6px">Ativado quando: ONI ≤ −1,0°C em SON</div>
-            <ul style="list-style:none;display:flex;flex-direction:column;gap:4px">
-              <li style="font-size:11.5px;color:var(--txt2);padding-left:14px;position:relative"><span style="position:absolute;left:0;color:#3888c0">▸</span>Revisar drenagem e trafegabilidade</li>
-              <li style="font-size:11.5px;color:var(--txt2);padding-left:14px;position:relative"><span style="position:absolute;left:0;color:#3888c0">▸</span>Janelas de herbicida mais curtas</li>
-              <li style="font-size:11.5px;color:var(--txt2);padding-left:14px;position:relative"><span style="position:absolute;left:0;color:#3888c0">▸</span>Parcelar ureia para reduzir lixiviação</li>
-              <li style="font-size:11.5px;color:var(--txt2);padding-left:14px;position:relative"><span style="position:absolute;left:0;color:#3888c0">▸</span>Ampliar plantio para out–abr</li>
-            </ul>
-          </div>
-
-        </div>
-      </div>
-
-      <!-- 2. Janela de plantio — ajustada para EN moderado -->
+      
+<!-- 2. Janela de plantio — ajustada para EN moderado -->
       <div class="card" style="margin-bottom:14px">
         <div style="display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:10px">
           <span class="card-title" style="margin:0">2 · Janela de plantio — lógica de campo · <span style="color:var(--dry)">antes do pico é menos arriscado que após o pico</span></span>
@@ -1124,23 +977,23 @@
       <!-- 3. Risco hídrico + KPIs do cenário base -->
       <div class="grid g2 mt14" style="margin-bottom:14px">
         <div class="card">
-          <div class="card-title">3 · Risco hídrico — cenário base EN moderado</div>
+          <div class="card-title">3 · Risco hídrico — cenário selecionado: <span id="risco-cen-label">—</span></div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
             <div style="background:var(--panel2);border-radius:var(--radius-sm);padding:10px 12px;text-align:center">
-              <div style="font-size:22px;font-weight:700;color:#d47070">1.134 mm</div>
-              <div style="font-size:10.5px;color:var(--txt3)">NDJFMA projetado (IRI)</div>
+              <div style="font-size:22px;font-weight:700" id="risco-tot">—</div>
+              <div style="font-size:10.5px;color:var(--txt3)">Total projetado (jun–mai)</div>
             </div>
             <div style="background:var(--panel2);border-radius:var(--radius-sm);padding:10px 12px;text-align:center">
-              <div style="font-size:22px;font-weight:700;color:#d47070">−11,6%</div>
-              <div style="font-size:10.5px;color:var(--txt3)">vs climatologia histórica</div>
+              <div style="font-size:22px;font-weight:700" id="risco-anom">—</div>
+              <div style="font-size:10.5px;color:var(--txt3)">Anomalia vs. climatologia</div>
             </div>
             <div style="background:var(--panel2);border-radius:var(--radius-sm);padding:10px 12px;text-align:center">
-              <div style="font-size:22px;font-weight:700;color:var(--dry)">1.322 mm</div>
-              <div style="font-size:10.5px;color:var(--txt3)">Ano hidrológico EN mod.</div>
+              <div style="font-size:22px;font-weight:700" id="risco-pseca">—</div>
+              <div style="font-size:10.5px;color:var(--txt3)">Prob. de seca (total &lt; P20)</div>
             </div>
             <div style="background:rgba(176,54,54,.12);border:1px solid rgba(176,54,54,.3);border-radius:var(--radius-sm);padding:10px 12px;text-align:center">
-              <div style="font-size:22px;font-weight:700;color:#d47070">39%</div>
-              <div style="font-size:10.5px;color:var(--txt3)">P(seca) — total &lt; 1.323 mm</div>
+              <div style="font-size:22px;font-weight:700" id="risco-pexc">—</div>
+              <div style="font-size:10.5px;color:var(--txt3)">Prob. de excesso (total &gt; P80)</div>
             </div>
           </div>
           <div style="font-size:12px;color:var(--txt2);line-height:1.55">
@@ -1205,13 +1058,86 @@
         </div>
       </div>
 
+    
     </div><!-- /plano -->
 
+    <!-- ═══════════════ DADOS E METODOLOGIA (Fase ENSO-RONI-MIGRAÇÃO 3B.4) ═══════════════ -->
+    <div class="pane" id="pane-dados">
+
+      <div class="card">
+        <div class="card-title">Rastreabilidade do RONI oficial</div>
+        <div class="vg-levels" id="dados-roni-meta">
+          <div><span>Carregando…</span><strong></strong></div>
+        </div>
+      </div>
+
+<!-- KPIs operacionais/complementares -->
+      <div class="grid g3 mt14">
+        <div class="card">
+          <div class="card-title">Indicador operacional legado <span id="d-oni" style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10px"></span></div>
+          <div class="kpi" id="k-oni"></div>
+          <div class="kpi-note">ONI aproximado — média móvel de três meses do Niño 3,4. <strong>Não é um segundo índice oficial</strong>: é o indicador que hoje decide os Planos SECA/EXCESSO (ver semáforo acima), diferente do RONI oficial (card acima) — mesma ideia, cálculo diferente, números diferentes para o mesmo trimestre.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Niño 3.4 <span id="d-n34" style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10px"></span></div>
+          <div class="kpi" id="k-n34"></div>
+          <div class="kpi-note">Anomalia de TSM no Pacífico equatorial (ERSSTv5/CPC). Preditor principal: −15 mm/mês por +1 °C (lag 2–3 meses).</div>
+        </div>
+        <div class="card">
+          <div class="card-title">TSA — Atlântico Sul <span id="d-tsa" style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10px"></span></div>
+          <div class="kpi" id="k-tsa"></div>
+          <div class="kpi-note">Atlântico Sul quente → ZCIT ao sul → mais chuva (+22 mm/mês por +1 °C, lag 2–3 m).</div>
+        </div>
+      </div>
+
+      
+
+      <div class="card mt14">
+        <div class="card-title">PDO — Oscilação Decadal do Pacífico</div>
+        <p class="note">Monitorado na série histórica do pipeline (<code>data/serie_subst.csv</code>, ver <code>scripts/update_indices.py</code>), mas ainda <strong>não exposto neste dashboard</strong> — não incluído nesta fase para não apresentar um valor sem card/nota dedicados e devidamente contextualizados.</p>
+      </div>
+
+      <div class="grid g2 mt14">
+        <div class="card">
+          <div class="card-title">Regra operacional vigente (legada)</div>
+          <p class="note" style="margin-bottom:0">O <strong style="color:var(--txt)">ONI aproximado</strong> é a média móvel de 3 meses do Niño 3,4, calculada neste pipeline — referência técnica e operacional legada, não um índice oficial concorrente ao RONI. Regra implementada (sem restrição sazonal):</p>
+          <p class="note"><strong>SECA:</strong> ONI-aprox ≥ +1,0 °C → ativa Plano Seca.<br><strong>EXCESSO:</strong> ONI-aprox ≤ −1,0 °C → ativa Plano Excesso.<br>Ver aba Planejamento Operacional para o estado atual dos planos.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Climatologia de referência</div>
+          <p class="note" style="margin-bottom:0">Período 1981–2025 · fonte MERRA-2 (1981–1995) + Sinobras/CHIRPS (1996–2026) + NOAA CPC/PSL (índices oceânicos). Gráficos de climatologia mensal, tendência Mann-Kendall e composição por fase ENSO estão na aba Previsão Regional.</p>
+        </div>
+      </div>
+
+      <div class="card mt14">
+        <div class="card-title">Modelo de precipitação</div>
+        <p class="note" style="margin-bottom:0">SARIMAX(1,0,2)(1,1,1)<sub>12</sub> · preditores Niño 3.4 + TSA (lag 2–3 meses) · R² holdout 0,80 · RMSE 43 mm. <span style="color:var(--txt3)">(O card do topo desta página cita R²=0,78 para o mesmo modelo — divergência textual pré-existente entre as duas citações, não resolvida nesta fase por exigir reexecução do modelo, fora do escopo autorizado.)</span></p>
+      </div>
+
+      <div class="grid g2 mt14">
+        <div class="card">
+          <div class="card-title">Persistência de dados</div>
+          <div id="persist-status" style="font-size:11px;color:var(--txt3);margin-bottom:8px;padding:4px 0;border-bottom:1px solid var(--line)">💾 Verificando storage…</div>
+          <div id="persist-banner" style="display:none;align-items:center;gap:6px;padding:7px 10px;background:rgba(31,122,77,.12);border-radius:6px;border-left:3px solid var(--euc)">
+            <span style="font-size:11px;color:var(--euc)">💾 Dados atualizados em <strong class="persist-date"></strong></span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Relatório executivo</div>
+          <a href="relatorio-executivo.docx" download
+             style="display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid var(--line);border-radius:7px;background:transparent;color:var(--txt2);font-size:12.5px;font-weight:500;text-decoration:none">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15l3 3 3-3"/></svg>
+            <span>Baixar relatório executivo (.docx)</span>
+          </a>
+        </div>
+      </div>
+
+    </div><!-- /dados -->
 
 
   </div><!-- /content -->
 </div><!-- /main -->
-</div><!-- /layout -->
+
 
 <script>
 /* ══════════════════════════════════════════════
@@ -1520,8 +1446,18 @@ const SC_LBL = {
   'La Nina fraca':'LN fraca','La Nina moderada':'LN mod.','La Nina forte':'LN forte'
 };
 const MESES_PT = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
-const GRID_COL = 'rgba(255,255,255,0.07)';
-const TXT_COL  = '#6a8a9a';
+
+/* Fase ENSO-RONI-MIGRAÇÃO 3B.4: cores de grade/texto dos gráficos Chart.js
+   passam de const para let — são recalculadas por applyTheme() a cada
+   troca de tema (claro/escuro) e os gráficos visíveis são reconstruídos
+   na nova cor. Os valores abaixo são os mesmos já usados no tema escuro
+   original (nenhuma mudança de comportamento no tema escuro). */
+let GRID_COL = 'rgba(255,255,255,0.07)';
+let TXT_COL  = '#6a8a9a';
+const TEMA_CORES = {
+  dark:  { grid:'rgba(255,255,255,0.07)', txt:'#6a8a9a' },
+  light: { grid:'rgba(24,56,43,0.08)',    txt:'#5c7268' },
+};
 
 let activeSc = 'Neutro';
 const charts = {};
@@ -1541,19 +1477,85 @@ function baseOpts(yLabel='') {
   };
 }
 
-/* ── TABS ── */
+/* ── TABS (Fase ENSO-RONI-MIGRAÇÃO 3B.4: 6 abas, todo o conteúdo já é
+   construído eagerly na inicialização — ver bloco DOMContentLoaded mais
+   abaixo — então o clique só alterna visibilidade, nunca (re)constrói
+   gráfico; simplificação segura porque fc/clima/comparativo já eram
+   construídos eagerly mesmo antes desta fase, só balanço ficava
+   lazy — agora todos seguem o mesmo padrão). ── */
+function irParaAba(tab){
+  const btn = document.querySelector(`.nav-btn[data-tab="${tab}"]`);
+  const pane = document.getElementById('pane-'+tab);
+  if(!btn || !pane) return;
+  document.querySelectorAll('.nav-btn').forEach(b=>{ b.classList.remove('on'); b.setAttribute('aria-selected','false'); });
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('on'));
+  btn.classList.add('on'); btn.setAttribute('aria-selected','true');
+  pane.classList.add('on');
+}
 document.querySelectorAll('.nav-btn').forEach(btn=>{
-  btn.addEventListener('click', ()=>{
-    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('on'));
-    document.querySelectorAll('.pane').forEach(p=>p.classList.remove('on'));
-    btn.classList.add('on');
-    const tab = btn.dataset.tab;
-    document.getElementById('pane-'+tab).classList.add('on');
-    if(tab==='previsao'&&!charts['fc']) buildFcCharts();
-    if(tab==='comparativo'&&!charts['cmp-prob']) buildComparativo();
-    if(tab==='clima'    &&!charts['ann']) buildClimaCharts();
-    if(tab==='balanco'  &&!charts['bh-prec-comp']) buildBalancoComparativo();
+  btn.addEventListener('click', ()=> irParaAba(btn.dataset.tab));
+});
+/* Navegação por teclado entre abas (setas/Home/End) */
+const navEl = document.getElementById('nav');
+if(navEl){
+  navEl.addEventListener('keydown', e=>{
+    if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return;
+    e.preventDefault();
+    const btns = Array.from(document.querySelectorAll('.nav-btn'));
+    const atual = btns.findIndex(b=>b.classList.contains('on'));
+    let i = e.key==='Home' ? 0 : e.key==='End' ? btns.length-1
+          : (atual + (e.key==='ArrowRight'?1:-1) + btns.length) % btns.length;
+    irParaAba(btns[i].dataset.tab);
+    btns[i].focus();
   });
+}
+/* Botões "data-go" (links internos entre abas, ex.: Visão Geral → outras) */
+document.addEventListener('click', e=>{
+  const el = e.target.closest('[data-go]');
+  if(el) irParaAba(el.dataset.go);
+});
+
+/* ── TEMA CLARO/ESCURO (Fase ENSO-RONI-MIGRAÇÃO 3B.4) ──
+   Persistido em localStorage sob chave própria, nunca misturada ao
+   storage de dados científicos (`sinobras:data_bundle`/
+   `sinobras:dashboard_version`, ver STORAGE_KEY/STORAGE_VER_KEY mais
+   abaixo — chaves completamente diferentes, API diferente
+   (localStorage vs. window.storage)). */
+const TEMA_STORAGE_KEY = 'sinobras:theme';
+function redesenharGraficosAtivos(){
+  /* Reconstrói só os gráficos já existentes (destruir+reconstruir com
+     as novas cores) — todos os build*() já são idempotentes (sempre
+     chamam destroyChart() antes de criar), então basta invocar os
+     mesmos de novo. */
+  Object.keys(charts).forEach(id => destroyChart(id));
+  buildMonitor(); buildRoniHistChart();
+  buildFcCharts(); buildClimaCharts();
+  buildComparativo();
+  buildBalancoComparativo();
+  buildVisaoGeral();
+}
+function applyTheme(tema){
+  document.documentElement.dataset.theme = tema;
+  const c = TEMA_CORES[tema] || TEMA_CORES.dark;
+  GRID_COL = c.grid; TXT_COL = c.txt;
+  const btn = document.getElementById('theme-toggle');
+  if(btn) btn.textContent = tema==='dark' ? '☀ Tema claro' : '☾ Tema escuro';
+  try { localStorage.setItem(TEMA_STORAGE_KEY, tema); } catch(e){}
+  redesenharGraficosAtivos();
+}
+document.addEventListener('DOMContentLoaded', ()=>{
+  let temaInicial = 'light';
+  try { const salvo = localStorage.getItem(TEMA_STORAGE_KEY); if(salvo==='dark'||salvo==='light') temaInicial = salvo; } catch(e){}
+  document.documentElement.dataset.theme = temaInicial;
+  const c = TEMA_CORES[temaInicial] || TEMA_CORES.light;
+  GRID_COL = c.grid; TXT_COL = c.txt;
+  const btn = document.getElementById('theme-toggle');
+  if(btn){
+    btn.textContent = temaInicial==='dark' ? '☀ Tema claro' : '☾ Tema escuro';
+    btn.addEventListener('click', ()=>{
+      applyTheme(document.documentElement.dataset.theme==='dark' ? 'light' : 'dark');
+    });
+  }
 });
 
 /* ══ MONITOR ══ */
@@ -1932,11 +1934,38 @@ function buildFcChips(){
       /* Atualizar balanço hídrico ao trocar cenário */
       buildBhFc(s);
       const lbl=document.getElementById('bh-sc-label'); if(lbl) lbl.textContent=SC_LBL[s];
+      buildVisaoGeral();
     };
     row.appendChild(b);
   });
   document.getElementById('f-nome').textContent=SC_LBL[activeSc];
   document.getElementById('p-cen').textContent=SC_LBL[activeSc];
+  updateRiscoHidricoCard();
+}
+
+/* Fase ENSO-RONI-MIGRAÇÃO 3B.4: card "3 · Risco hídrico" (aba
+   Planejamento Operacional) tornado reativo ao cenário selecionado —
+   antes mostrava 4 números estáticos presos ao cenário "EN moderado"
+   de um ciclo de emissão antigo (achado da auditoria prévia desta
+   fase), nunca atualizados ao trocar de cenário em nenhuma aba. Usa
+   exatamente a mesma fonte (`D.summary[activeSc]`) já usada pelos KPIs
+   de Previsão Regional — nenhum cálculo novo. */
+function updateRiscoHidricoCard(){
+  const lbl = document.getElementById('risco-cen-label');
+  const elTot = document.getElementById('risco-tot');
+  const elAnom = document.getElementById('risco-anom');
+  const elPseca = document.getElementById('risco-pseca');
+  const elPexc = document.getElementById('risco-pexc');
+  if(!lbl || !elTot || !elAnom || !elPseca || !elPexc) return;
+  const sm = D.summary[activeSc];
+  lbl.textContent = SC_LBL[activeSc];
+  elTot.textContent = `${sm.tot.toLocaleString('pt-BR')} mm`;
+  elAnom.textContent = `${sm.anom>=0?'+':''}${sm.anom.toFixed(1)}%`;
+  elAnom.style.color = sm.anom>0 ? 'var(--euc)' : sm.anom<-5 ? 'var(--alert)' : 'var(--dry)';
+  elPseca.textContent = `${sm.pseca.toFixed(1)}%`;
+  elPseca.style.color = sm.pseca>40 ? 'var(--alert)' : sm.pseca>20 ? 'var(--dry)' : 'var(--euc)';
+  elPexc.textContent = `${sm.pexc.toFixed(1)}%`;
+  elPexc.style.color = sm.pexc>30 ? 'var(--euc)' : sm.pexc<10 ? 'var(--alert)' : 'var(--dry)';
 }
 
 function updateFcKpis(){
@@ -3111,13 +3140,121 @@ function buildCmpTable(){
 }
 
 
+/* ══ VISÃO GERAL (Fase ENSO-RONI-MIGRAÇÃO 3B.4, nova aba 01) ══
+   Agrega, em tom executivo, valores JÁ calculados por outras funções —
+   nunca recalcula nada. RONI vem direto de `const RONI` (mesma guarda
+   `_roniValido`/`classificarRoni` do card em Monitor ENSO); precipitação
+   e balanço hídrico vêm de `D.summary[activeSc]`/`BH.fc[activeSc]`
+   (mesmas fontes já usadas em Previsão Regional/Balanço Hídrico);
+   planejamento deriva de `D.now.oni[1]` com a MESMA regra
+   `secoAtivo=oni>=1, excAtivo=oni<=-1` já usada em buildMonitor() —
+   nunca um critério novo. Proibido aqui (ver especificação da fase):
+   índice integrado de risco, probabilidade de mortalidade/veranico,
+   classificação automática de janela "favorável" só pelo RONI. */
+function buildVisaoGeral(){
+  /* RONI */
+  const elRoni = document.getElementById('vg-roni');
+  const elRoniNota = document.getElementById('vg-roni-nota');
+  if(elRoni && elRoniNota){
+    if (typeof RONI !== 'undefined' && _roniValido(RONI)) {
+      const cls = classificarRoni(RONI.valor);
+      const faseTxt = cls ? `${cls.fase}${cls.intensidade ? ' ' + cls.intensidade : ''}` : 'classificação indisponível';
+      elRoni.innerHTML = `${RONI.valor>=0?'+':''}${RONI.valor.toFixed(2)}<span class="kpi-unit">°C</span>`;
+      elRoniNota.textContent = `${RONI.seas}/${RONI.ano} · ${faseTxt}`;
+    } else {
+      elRoni.innerHTML = '<span style="color:var(--txt3);font-size:16px">indisponível</span>';
+      elRoniNota.textContent = 'RONI ausente ou inválido nesta emissão — ver aba Monitor ENSO';
+    }
+  }
+
+  /* Precipitação — mesma fonte que Previsão Regional */
+  const elPrec = document.getElementById('vg-prec');
+  if(elPrec){
+    const sm = D.summary[activeSc];
+    const ac = sm.anom>0 ? 'pos' : sm.anom<-5 ? 'neg' : 'amb';
+    elPrec.innerHTML = `<span class="${ac}">${sm.anom>=0?'+':''}${sm.anom.toFixed(1)}%</span>`;
+  }
+
+  /* Disponibilidade hídrica — mesma fonte que Balanço Hídrico */
+  const elBh = document.getElementById('vg-bh');
+  const elBhNota = document.getElementById('vg-bh-nota');
+  const elDef = document.getElementById('vg-def');
+  const elExc = document.getElementById('vg-exc');
+  if(elBh && BH.fc[activeSc]){
+    const fc = BH.fc[activeSc];
+    const mesesEsgotado = mesesSoloEsgotado(fc.arm);
+    elBh.innerHTML = `${mesesEsgotado}<span class="kpi-unit">meses c/ solo &lt;20mm</span>`;
+    if(elBhNota) elBhNota.textContent = `Cenário ${SC_LBL[activeSc]} · ano hidrológico jul–jun`;
+    if(elDef) elDef.textContent = `${fc.def_total} mm`;
+    if(elExc) elExc.textContent = `${fc.exc_total} mm`;
+  }
+
+  /* Planejamento — MESMA regra operacional de buildMonitor(), nunca um critério novo */
+  const elPlano = document.getElementById('vg-plano');
+  if(elPlano){
+    const oni = D.now.oni[1];
+    const secoAtivo = oni>=1, excAtivo = oni<=-1;
+    if(secoAtivo) elPlano.innerHTML = '<span style="color:var(--dry)">Plano Seca ativo</span>';
+    else if(excAtivo) elPlano.innerHTML = '<span style="color:var(--rain)">Plano Excesso ativo</span>';
+    else elPlano.innerHTML = '<span style="color:var(--euc)">Operação padrão</span>';
+  }
+
+  /* Gráfico — mesmos dados de D.fc_clim/D.fc[activeSc], só os primeiros meses */
+  destroyChart('vg-prec');
+  const elCanvas = document.getElementById('c-vg-prec');
+  if(elCanvas){
+    const N = 6;
+    const ctx = elCanvas.getContext('2d');
+    const col = SC_COL[activeSc];
+    const opts = baseOpts('mm/mês');
+    charts['vg-prec'] = new Chart(ctx, {type:'bar', data:{
+      labels: D.fc_labels.slice(0,N),
+      datasets:[
+        {label:'Climatologia', data:D.fc_clim.slice(0,N), backgroundColor:'#90a0b055'},
+        {label:SC_LBL[activeSc], data:D.fc[activeSc].prec.slice(0,N), backgroundColor:col},
+      ]}, options: opts});
+  }
+}
+
+/* ══ DADOS E METODOLOGIA (Fase ENSO-RONI-MIGRAÇÃO 3B.4, nova aba 06) ══
+   Só leitura de metadados já existentes em `const RONI_HIST` — nenhum
+   dado novo, nenhuma nova aquisição. Mesma guarda `_roniHistValido()`
+   do card de histórico em Monitor ENSO. */
+function buildDados(){
+  const el = document.getElementById('dados-roni-meta');
+  if(!el) return;
+  if (typeof RONI_HIST === 'undefined' || !_roniHistValido(RONI_HIST)) {
+    el.innerHTML = '<div><span>Histórico RONI</span><strong style="color:var(--txt3)">indisponível nesta emissão</strong></div>';
+    return;
+  }
+  const linhas = [
+    ['Fonte', RONI_HIST.fonte],
+    ['Versão metodológica', RONI_HIST.versao_metodologica],
+    ['Cobertura', `${RONI_HIST.primeiro_trimestre} a ${RONI_HIST.ultimo_trimestre} (${RONI_HIST.n_observacoes} observações)`],
+    ['Hash do snapshot ativo', (RONI_HIST.snapshot_sha256||'—').slice(0,16)+'…'],
+    ['Última aquisição registrada', RONI_HIST.coletado_em_utc || 'não identificada no manifesto'],
+  ];
+  el.innerHTML = linhas.map(([k,v])=>`<div><span>${k}</span><strong style="font-size:12px;text-align:right">${v}</strong></div>`).join('');
+}
+
 /* ══ INICIALIZAÇÃO ══ */
 document.addEventListener('DOMContentLoaded', () => {
 buildMonitor();
 buildRoniHistChart();
 buildPlano();
 updateLogTable();
-setTimeout(()=>{ buildFcCharts(); buildClimaCharts(); }, 0);
+/* Fase ENSO-RONI-MIGRAÇÃO 3B.4: buildComparativo() passa a ser eager
+   (antes só rodava ao clicar na aba "Comparativo", que não existe mais
+   como aba própria — seu conteúdo foi redistribuído entre Monitor ENSO
+   e Previsão Regional, ambas já outras abas que precisam do dado
+   pronto independentemente de qual aba esteja visível no load, mesmo
+   padrão que fc/clima já seguiam). buildDados() e buildVisaoGeral()
+   são as 2 novas abas desta fase — buildVisaoGeral() roda por último
+   porque lê texto já renderizado por buildMonitor()/buildFcChips(). */
+setTimeout(()=>{
+  buildFcCharts(); buildClimaCharts(); buildComparativo();
+  buildDados(); buildVisaoGeral();
+}, 0);
 
 /* Lembrete de emissão CPC/IRI: antigo mecanismo client-side removido
    (ULTIMA_ATUALIZACAO hardcoded + banner de "última segunda-feira do

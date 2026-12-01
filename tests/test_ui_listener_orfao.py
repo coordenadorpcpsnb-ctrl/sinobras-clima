@@ -56,7 +56,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 DASHBOARD = ROOT / 'docs' / 'index.html'
 RUNNER = Path(__file__).parent / '_playwright_ui_smoke.js'
-TABS = ['monitor', 'previsao', 'comparativo', 'clima', 'balanco', 'plano']
+TABS = ['geral', 'enso', 'prev', 'balanco', 'plano', 'dados']  # Fase ENSO-RONI-MIGRAÇÃO 3B.4
 
 
 def _node_playwright_disponivel():

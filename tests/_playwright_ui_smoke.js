@@ -13,10 +13,12 @@
  *     de "storage indisponível", não simulado);
  *   - rótulos [data-periodo] refletem D.fc_labels, não o texto estático
  *     original do HTML;
- *   - as seis abas (monitor/previsao/comparativo/clima/balanco/plano)
- *     trocam de painel sem lançar nenhum erro JS novo;
- *   - a aba Comparativo continua renderizando a tabela de
- *     disponibilidade regional (correção da PR #65) ao ser aberta.
+ *   - as seis abas (Fase ENSO-RONI-MIGRAÇÃO 3B.4: geral/enso/prev/
+ *     balanco/plano/dados) trocam de painel sem lançar nenhum erro JS
+ *     novo;
+ *   - a tabela de disponibilidade regional (correção da PR #65, antes
+ *     na aba "Comparativo", hoje redistribuída para "Previsão
+ *     Regional") continua renderizando normalmente.
  *
  * Uso: node _playwright_ui_smoke.js <caminho para docs/index.html>
  */
@@ -25,7 +27,7 @@ const os = require('os');
 const path = require('path');
 const { chromium } = require('playwright');
 
-const TABS = ['monitor', 'previsao', 'comparativo', 'clima', 'balanco', 'plano'];
+const TABS = ['geral', 'enso', 'prev', 'balanco', 'plano', 'dados'];
 
 async function main() {
   const dashboardPath = process.argv[2];

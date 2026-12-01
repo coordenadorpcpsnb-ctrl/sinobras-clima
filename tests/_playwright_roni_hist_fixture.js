@@ -83,6 +83,14 @@ async function main() {
     await page.goto('file://' + tmpFile, { waitUntil: 'load', timeout: 15000 });
     await page.waitForTimeout(150); // DOMContentLoaded/buildRoniHistChart() assíncronos
 
+    /* Fase ENSO-RONI-MIGRAÇÃO 3B.4: #card-roni-hist/#roni-hist-chips
+       agora vivem na aba "Monitor ENSO" (data-tab=enso), não mais na
+       aba inicial — buildRoniHistChart() já roda eagerly no load
+       (dado pronto independente da aba visível), mas os elementos só
+       ficam clicáveis/visíveis depois de abrir a aba correta. */
+    await page.click('.nav-btn[data-tab="enso"]');
+    await page.waitForTimeout(50);
+
     const cardVisible = await page.$eval('#card-roni-hist',
       el => getComputedStyle(el).display !== 'none').catch(() => null);
     const kRoniText = await page.$eval('#k-roni', el => el.textContent).catch(() => null);

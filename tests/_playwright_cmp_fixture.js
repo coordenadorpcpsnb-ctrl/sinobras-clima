@@ -79,7 +79,13 @@ async function main() {
 
   try {
     await page.goto('file://' + tmpFile, { waitUntil: 'load', timeout: 15000 });
-    await page.click('[data-tab=comparativo]');
+    /* Fase ENSO-RONI-MIGRAÇÃO 3B.4: a aba "Comparativo" foi retirada da
+       apresentação — #t-cmp-full/#c-cmp-tri/#cmp-tri-empty (verificados
+       abaixo) agora vivem na aba "Previsão Regional" (data-tab=prev).
+       buildComparativo() passou a ser chamado eagerly no load (não mais
+       só ao clicar a aba antiga), então clicar aqui só garante que o
+       pane esteja visível, não que os dados tenham sido construídos. */
+    await page.click('[data-tab=prev]');
     await page.waitForTimeout(150); // Chart.js/DOM assíncronos terminarem
 
     const tbodyHTML = await page.$eval('#t-cmp-full', el => el.innerHTML).catch(() => null);
