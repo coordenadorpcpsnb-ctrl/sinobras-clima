@@ -1,0 +1,217 @@
+{
+  "CHIRPS": {
+    "ago": {
+      "diferenca": {
+        "n": 45,
+        "K": 175,
+        "p": 0.278182580034475,
+        "ano_quebra_apontado": 1998
+      },
+      "razao": {
+        "n": 31,
+        "K": 96,
+        "p": 0.3312175825294752,
+        "ano_quebra_apontado": 1989
+      },
+      "log_razao": {
+        "n": 31,
+        "K": 96,
+        "p": 0.3312175825294752,
+        "ano_quebra_apontado": 1989
+      }
+    },
+    "set": {
+      "diferenca": {
+        "n": 45,
+        "K": 220,
+        "p": 0.08853076552004942,
+        "ano_quebra_apontado": 1993
+      },
+      "razao": {
+        "n": 45,
+        "K": 196,
+        "p": 0.16841680888153862,
+        "ano_quebra_apontado": 1993
+      },
+      "log_razao": {
+        "n": 45,
+        "K": 196,
+        "p": 0.16841680888153862,
+        "ano_quebra_apontado": 1993
+      }
+    },
+    "out": {
+      "diferenca": {
+        "n": 45,
+        "K": 114,
+        "p": 0.8659273471236796,
+        "ano_quebra_apontado": 1997
+      },
+      "razao": {
+        "n": 45,
+        "K": 128,
+        "p": 0.6961550070527744,
+        "ano_quebra_apontado": 1997
+      },
+      "log_razao": {
+        "n": 45,
+        "K": 128,
+        "p": 0.6961550070527744,
+        "ano_quebra_apontado": 1997
+      }
+    },
+    "nov": {
+      "diferenca": {
+        "n": 45,
+        "K": 194,
+        "p": 0.17709449460319646,
+        "ano_quebra_apontado": 1997
+      },
+      "razao": {
+        "n": 45,
+        "K": 220,
+        "p": 0.08853076552004942,
+        "ano_quebra_apontado": 1997
+      },
+      "log_razao": {
+        "n": 45,
+        "K": 220,
+        "p": 0.08853076552004942,
+        "ano_quebra_apontado": 1997
+      }
+    }
+  },
+  "ERA5Land": {
+    "ago": {
+      "diferenca": {
+        "n": 45,
+        "K": 202,
+        "p": 0.144405524915908,
+        "ano_quebra_apontado": 1994
+      },
+      "razao": {
+        "n": 20,
+        "K": 44,
+        "p": 0.5017215661357062,
+        "ano_quebra_apontado": 2017
+      },
+      "log_razao": {
+        "n": 20,
+        "K": 44,
+        "p": 0.5017215661357062,
+        "ano_quebra_apontado": 2017
+      }
+    },
+    "set": {
+      "diferenca": {
+        "n": 45,
+        "K": 154,
+        "p": 0.4341116744578336,
+        "ano_quebra_apontado": 1990
+      },
+      "razao": {
+        "n": 42,
+        "K": 71,
+        "p": 1.0,
+        "ano_quebra_apontado": 2002
+      },
+      "log_razao": {
+        "n": 42,
+        "K": 71,
+        "p": 1.0,
+        "ano_quebra_apontado": 2002
+      }
+    },
+    "out": {
+      "diferenca": {
+        "n": 45,
+        "K": 212,
+        "p": 0.11060428374951625,
+        "ano_quebra_apontado": 1988
+      },
+      "razao": {
+        "n": 45,
+        "K": 182,
+        "p": 0.23682263306290913,
+        "ano_quebra_apontado": 2004
+      },
+      "log_razao": {
+        "n": 45,
+        "K": 182,
+        "p": 0.23682263306290913,
+        "ano_quebra_apontado": 2004
+      }
+    },
+    "nov": {
+      "diferenca": {
+        "n": 45,
+        "K": 130,
+        "p": 0.6733973906594128,
+        "ano_quebra_apontado": 2011
+      },
+      "razao": {
+        "n": 45,
+        "K": 110,
+        "p": 0.9173732064794532,
+        "ano_quebra_apontado": 2011
+      },
+      "log_razao": {
+        "n": 45,
+        "K": 110,
+        "p": 0.9173732064794532,
+        "ano_quebra_apontado": 2011
+      }
+    }
+  },
+  "_multiplicidade_diferenca": {
+    "CHIRPS_ago_diferenca": {
+      "p_bruto": 0.278182580034475,
+      "significativo_bonferroni": false,
+      "p_fdr": 0.44509212805515996,
+      "significativo_fdr": false
+    },
+    "CHIRPS_set_diferenca": {
+      "p_bruto": 0.08853076552004942,
+      "significativo_bonferroni": false,
+      "p_fdr": 0.3541889892063929,
+      "significativo_fdr": false
+    },
+    "CHIRPS_out_diferenca": {
+      "p_bruto": 0.8659273471236796,
+      "significativo_bonferroni": false,
+      "p_fdr": 0.8659273471236796,
+      "significativo_fdr": false
+    },
+    "CHIRPS_nov_diferenca": {
+      "p_bruto": 0.17709449460319646,
+      "significativo_bonferroni": false,
+      "p_fdr": 0.3541889892063929,
+      "significativo_fdr": false
+    },
+    "ERA5Land_ago_diferenca": {
+      "p_bruto": 0.144405524915908,
+      "significativo_bonferroni": false,
+      "p_fdr": 0.3541889892063929,
+      "significativo_fdr": false
+    },
+    "ERA5Land_set_diferenca": {
+      "p_bruto": 0.4341116744578336,
+      "significativo_bonferroni": false,
+      "p_fdr": 0.5788155659437781,
+      "significativo_fdr": false
+    },
+    "ERA5Land_out_diferenca": {
+      "p_bruto": 0.11060428374951625,
+      "significativo_bonferroni": false,
+      "p_fdr": 0.3541889892063929,
+      "significativo_fdr": false
+    },
+    "ERA5Land_nov_diferenca": {
+      "p_bruto": 0.6733973906594128,
+      "significativo_bonferroni": false,
+      "p_fdr": 0.7695970178964718,
+      "significativo_fdr": false
+    }
+  },
+  "_limiar_bonferroni": 0.00625
+}

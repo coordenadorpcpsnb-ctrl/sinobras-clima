@@ -20,5 +20,21 @@
     "sha256_atual": "b73432c769dea8774c11331938356afc945ec8d7583ed81d905de24ac551129a",
     "cobertura": "1981-01 a 2025-12 (540 meses)",
     "reaproveitado_sem_nova_requisicao_de_rede_nesta_fase": true
+  },
+  "chirps_municipio_araguaina.csv": {
+    "fonte": "CHIRPS (UCSB) via ClimateSERV, ponto do municipio de araguaina (dado publico, nao e coordenada de fazenda) -- mesma funcao nucleo de producao (_chirps.py::_buscar_prec_chirps_geom)",
+    "coordenadas_publicas_municipio": "-7.10388888,-48.20111111",
+    "data_acesso_utc": "2026-12-02T19:26:25.378253+00:00",
+    "sha256": "4f0b7384922dbc8e3c4a56d883db4d3348ef52c01372f88364ecf28aa464834f",
+    "n_meses": 540,
+    "cobertura": "1981-01 a 2025-12"
+  },
+  "chirps_municipio_colinas.csv": {
+    "fonte": "CHIRPS (UCSB) via ClimateSERV, ponto do municipio de colinas (dado publico, nao e coordenada de fazenda) -- mesma funcao nucleo de producao (_chirps.py::_buscar_prec_chirps_geom)",
+    "coordenadas_publicas_municipio": "-8.09277777,-48.4786111",
+    "data_acesso_utc": "2026-12-02T19:30:33.363910+00:00",
+    "sha256": "90a52ca121111e9cb3006c371b5cd36d44e90d26330c44c2d461f490611cd921",
+    "n_meses": 540,
+    "cobertura": "1981-01 a 2025-12"
   }
 }

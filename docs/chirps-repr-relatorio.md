@@ -55,17 +55,19 @@ A série histórica de chuva usada no sistema (`data/serie_subst.csv`) tem uma q
 
 **NÃO ENCONTRADO / NÃO VERIFICÁVEL** — a API e o portal da ANA permaneceram bloqueados nesta sessão mesmo após a tentativa de liberação; nenhum catálogo de posto ANA pôde ser consultado.
 
-### 4.3 Proveniência das 3 séries municipais (`Araguaina`/`Colinas`/`Tocantinopolis` de `master_monthly.csv`)
+### 4.3 Proveniência das 3 séries municipais — REVISADO (v2)
 
-| Série | Correlação com CHIRPS (ponto de produção) | Razão mediana | Classificação |
-|---|---|---|---|
-| Araguaína | 0,938 | 0,920 | **DERIVADA DE GRADE** |
-| Colinas | 0,923 | 0,992 | **DERIVADA DE GRADE** |
-| Tocantinópolis | 0,889 | 0,817 | **DERIVADA DE GRADE** |
+**A classificação da rodada anterior era metodologicamente fraca**: usava correlação BRUTA entre a série municipal e o CHIRPS do ponto das **fazendas** (não do município), e correlação bruta capta sobretudo a sazonalidade comum a qualquer série de chuva regional — não distingue pluviômetro de satélite. Esta revisão busca CHIRPS real no **ponto de cada município** (coordenadas públicas de estação INMET, não de fazenda — `scripts/pesquisa/chirps_repr/raw_externo/chirps_municipio_*.csv`, 540 meses cada, nova aquisição desta rodada) e usa correlação de **anomalia** (climatologia removida), % de meses idênticos, distribuição das diferenças e frequência de zero exato — critério documentado em `scripts/pesquisa/chirps_repr/proveniencia_revisao.py::classificar_pluviometro_vs_grade`.
 
-Todas as 3 têm correlação alta o suficiente (>0,85) com um produto de grade de referência para serem classificadas como derivadas de produto de satélite/reanálise, não de observação pontual independente — **VERIFICADO** nesta fase, com a ressalva de que isso não prova identidade exata com CHIRPS especificamente (poderia ser outra reanálise com padrão regional semelhante).
+| Série | Corr. anomalia 1981-95 | Corr. anomalia 1996-presente | % meses idênticos (±0,5mm) | Zero exato (série / CHIRPS no município) | Classificação |
+|---|---|---|---|---|---|
+| Araguaína | 0,919 | 0,806 | 4,6% | 1,3% / 5,4% | **INDETERMINADA** |
+| Colinas | 0,922 | 0,722 | 5,6% | 4,6% / 6,1% | **INDETERMINADA** |
+| Tocantinópolis | — | — | — | — | **NÃO VERIFICÁVEL** (nenhuma estação INMET com esse nome existe em nenhum catálogo consultado — sem coordenada pública confiável para buscar CHIRPS no ponto certo nesta sessão) |
 
-**Confirmação adicional**: a estação automática A049 (Colinas do Tocantins) só começa em 2016-11 — **não pode** ser a fonte da coluna "Colinas" de `master_monthly.csv`, que tem dados desde 1981. **VERIFICADO.**
+**Por que INDETERMINADA, não DERIVADA DE GRADE**: a correlação de anomalia é alta nos dois subperíodos (≥0,80, favorece "grade"), mas apenas 4,6-5,6% dos meses batem dentro de ±0,5mm e a série municipal tem uma frequência de zero exato MENOR que o CHIRPS no mesmo ponto (favorece nem "grade pura" nem "pluviômetro típico" — o padrão esperado de pluviômetro é mais zeros exatos que satélite, não menos). Os dois critérios não convergem — por isso a classificação honesta é INDETERMINADA, revertendo a conclusão forte da rodada anterior. **DIVERGENTE em relação ao relatório anterior.**
+
+**Mantido**: a estação automática A049 (Colinas do Tocantins) só começa em 2016-11 — **não pode** ser a fonte da coluna "Colinas" de `master_monthly.csv`, que tem dados desde 1981. **VERIFICADO.**
 
 ## 5. Homogeneidade por fonte e mês
 
@@ -83,11 +85,15 @@ Nenhuma das 3 séries municipais (diagnóstico, não confirmadas posto) mostra q
 
 **Subperíodos (anual, `serie_subst`)**: 1981-1995 média 1.706,5mm / DP 294,0mm; 1996-2025 média 1.718,2mm / DP 227,7mm — médias quase iguais, DP cai ~23% — reproduz exatamente o achado da auditoria anterior.
 
-## 6. Veredito H1/H2/H3
+## 6. Veredito H1/H2/H3 — REVISADO (v2)
 
-- **H1 (artefato de composição): SUSTENTADA (preliminarmente).** Evidência: quebra robusta (sobrevive a Bonferroni e FDR) só em `serie_subst`, ausente (não significativa após FDR) e em anos diferentes em CHIRPS completo e ERA5-Land no mesmo ponto. A série nunca teve, no histórico deste repositório, um registro de proveniência contínua — a troca de "3 municípios" para "Sinobras/CHIRPS zonal" em 1996 é a explicação mais parcimoniosa.
-- **H2 (clima real): INDETERMINADA.** Sem pluviômetro real disponível nesta rodada (ANA/INMET bloqueados para dados), não há como confirmar ou descartar um sinal climático real coincidente.
-- **H3 (CHIRPS inomogêneo): INDETERMINADA, mas enfraquecida por esta rodada.** CHIRPS completo tem sinais mensais fracos próprios (não relacionados à quebra de `serie_subst` em ano ou robustez estatística), mas nenhum deles bate com 1994-96 especificamente.
+**Origem exata do trecho pós-1996 — item novo desta revisão**: comparando `serie_subst` pós-1996 mês a mês contra 3 candidatos obtidos/já existentes (CHIRPS ponto de produção via `buscar_prec_chirps` — a MESMA função usada por `fetch_monthly_data.py`; CHIRPS v3 no mesmo ponto; ERA5-Land via Open-Meteo), **nenhum bate com frequência suficiente**: no máximo 5,6% dos meses idênticos a ±0,5mm (CHIRPS ponto de produção), apesar de correlação bruta alta (0,89-0,92) nos três. **Conclusão: NÃO VERIFICÁVEL que `serie_subst` pós-1996 seja idêntico a nenhuma captura única de CHIRPS/ERA5 feita hoje** — mas a correlação alta e o padrão sazonal de viés (ver seção 9) são consistentes com a origem declarada ser CHIRPS (ou algo muito próximo), só que **acumulado operacionalmente mês a mês ao longo de ~29 anos** (cascata CHIRPS Final → CHC-Preliminar → ERA5-Land, cada mês possivelmente capturado num momento diferente, e o próprio CHIRPS é reprocessado/revisado ao longo do tempo pelo provedor) — não uma captura estática. Isso explica por que uma busca de hoje não reproduz os valores históricos, sem precisar presumir erro de recorte/versão.
+
+**Teste relativo — refeito corretamente nesta revisão**: a rodada anterior testou se a MÉDIA da razão `serie_subst/CHIRPS` era diferente de 1 (teste de viés constante). O teste correto para H1 é se há uma QUEBRA (Pettitt) na série relativa em si, por volta de 1994-96 — refeito com diferença simples, razão direta e log-razão, contra CHIRPS e contra ERA5-Land, ago-nov (`scripts/pesquisa/chirps_repr/teste_relativo_quebra.py`). **Nenhum dos 8 testes é significativo**, nem bruto nem após Bonferroni/FDR (todos p>0,08). Achado qualitativo: contra **CHIRPS**, os anos de quebra mais prováveis (mesmo não significativos) caem em 1993/1997/1998 — perto da janela hipotética; contra **ERA5-Land**, caem espalhados e longe (1988, 1990, 2002, 2011, 2017) — corroboração fraca para H1 via CHIRPS, ausente via ERA5-Land.
+
+- **H1 (artefato de composição): SUSTENTADA (MODERADA)** — rebaixada de "preliminarmente sustentada" para "moderada". A evidência mais forte continua sendo o teste **absoluto**: quebra robusta em setembro (sobrevive a Bonferroni e FDR) só em `serie_subst`, ausente/em anos diferentes em CHIRPS completo e ERA5-Land absolutos (achado da rodada anterior, mantido). O teste **relativo**, que poderia confirmar de forma mais direta, não atinge significância em nenhuma das 6 variantes novas — mas isso tem explicação plausível (a referência CHIRPS/ERA5 de hoje diverge muito da `serie_subst` histórica por razões de vintage/reprocessamento, não só por causa de uma eventual quebra, o que derruba o poder estatístico do teste relativo). Não é "forte" porque falta confirmação direta; não é "indeterminada" porque a evidência absoluta central continua de pé e não foi contradita por nenhuma nova análise.
+- **H2 (clima real): INDETERMINADA.** Inalterado — sem pluviômetro real disponível nesta rodada.
+- **H3 (CHIRPS inomogêneo): INDETERMINADA.** Inalterado — sinais fracos próprios do CHIRPS não batem com 1994-96 especificamente, mas também não descartados com confiança.
 
 ## 7. Representatividade do CHIRPS
 
@@ -116,7 +122,7 @@ Com H1 sustentada preliminarmente, construí a comparação `serie_subst` vs. CH
 | Nov | 159,2 | 195,8 | +36,6mm | +23,0% |
 | Dez | 199,9 | 250,9 | +51,0mm | +25,5% |
 
-Isso **reproduz exatamente** o viés out-nov-dez de superestimativa do CHIRPS já documentado em `CLAUDE.md`, armadilha 7 (seção "O viés que IMPORTA de verdade é out-nov-dez") — e essa é a direção perigosa: um CHIRPS "mais puro" mostraria **mais** chuva em out-nov-dez do que a série atual, o que poderia levar a uma leitura de solo mais úmido do que a realidade na janela de decisão de plantio. **Recomendação: não substituir `serie_subst.csv` por CHIRPS puro sem calibração/correção explícita do viés out-nov-dez, e sem confirmar H2/H3 com pluviômetro real primeiro.** Componentes de produção afetados, por ordem de exposição: climatologia de referência (usada em todo o balanço hídrico e nos cenários) > SARIMAX (usa a série completa como treino) > gatilhos SECA/EXCESSO (dependem de ONI/RONI, não diretamente da série de precipitação, impacto indireto menor). Nenhum arquivo de produção foi alterado.
+Isso **reproduz exatamente** o viés out-nov-dez de superestimativa do CHIRPS já documentado em `CLAUDE.md`, armadilha 7 (seção "O viés que IMPORTA de verdade é out-nov-dez") — e essa é a direção perigosa: um CHIRPS "mais puro" mostraria **mais** chuva em out-nov-dez do que a série atual, o que poderia levar a uma leitura de solo mais úmido do que a realidade na janela de decisão de plantio. **Esse viés não é mais lido como contradição com "serie_subst=CHIRPS"** (seção 6): é consistente com a `serie_subst` ser um mosaico operacional acumulado ao longo de anos, cujos valores individuais divergem de qualquer captura única de CHIRPS feita hoje, mesmo que a origem declarada seja a mesma fonte. **Recomendação, mantida: não substituir `serie_subst.csv` por CHIRPS puro sem calibração/correção explícita do viés out-nov-dez, e sem confirmar H2/H3 com pluviômetro real primeiro.** Componentes de produção afetados, por ordem de exposição: climatologia de referência (usada em todo o balanço hídrico e nos cenários) > SARIMAX (usa a série completa como treino) > gatilhos SECA/EXCESSO (dependem de ONI/RONI, não diretamente da série de precipitação, impacto indireto menor). Nenhum arquivo de produção foi alterado.
 
 ## 10. Correções de documentação necessárias (não aplicadas nesta fase — fora do escopo de arquivos autorizado)
 
@@ -135,3 +141,6 @@ Isso **reproduz exatamente** o viés out-nov-dez de superestimativa do CHIRPS j�
 - Etapa E.1 (representatividade formal do CHIRPS contra posto real) não pôde ser feita nesta rodada.
 - Não foi extraída uma série zonal completa de CHIRPS 1981-2025 (só a de produção, ponto único) — comparação ponto vs. zonal completa fica para quando houver tempo/necessidade de rede adicional.
 - Correção de documentação (seção 10) foi só identificada, não aplicada — fora do escopo de arquivos autorizado para esta fase.
+- **Novo nesta revisão (v2)**: a reclassificação de Araguaína/Colinas para INDETERMINADA usou CHIRPS real no ponto de cada município (nova aquisição, `raw_externo/chirps_municipio_*.csv`) — mais rigoroso que a rodada anterior, mas ainda não prova nem descarta pluviômetro real; só uma comparação direta contra o próprio posto INMET (82659 Araguaína, convencional, dado real indisponível nesta sessão) resolveria isso com confiança.
+- A origem exata do trecho pós-1996 de `serie_subst.csv` permanece NÃO VERIFICÁVEL como "igual a uma fonte específica capturada hoje" — só verificável em princípio se o projeto já registrasse qual estágio da cascata (CHIRPS Final/Preliminar/ERA5) forneceu cada mês histórico, o que não existe (coluna `fonte` vazia para 530+ dos 550 meses).
+- O teste relativo revisado (quebra via Pettitt) não é significativo em nenhuma variante — a classificação SUSTENTADA (MODERADA) de H1 depende principalmente do teste absoluto; se alguém encontrar uma referência menos ruidosa que um CHIRPS capturado hoje (ex.: pluviômetro real, Etapa C pendente), isso pode mudar a classificação em qualquer direção.
