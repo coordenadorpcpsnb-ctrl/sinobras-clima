@@ -1,0 +1,24 @@
+{
+  "era5land_openmeteo_1981_2025.csv": {
+    "fonte": "ERA5-Land (reanalise, ECMWF/Copernicus) redistribuido via Open-Meteo Archive API - NAO e acesso direto ao Copernicus CDS (bloqueado nesta sessao)",
+    "endpoint_base": "https://archive-api.open-meteo.com/v1/archive",
+    "parametros": "daily=precipitation_sum, timezone=America/Sao_Paulo, start_date=1981-01-01, end_date=2025-12-31",
+    "ponto_consultado": "mesmo centroide ja publico em CLAUDE.md e scripts/_chirps.py/_openmeteo.py (constantes FAZENDAS_LAT/FAZENDAS_LON) - nao repetido aqui por instrucao de nao versionar coordenada de fazenda em arquivo novo desta fase",
+    "metodo_espacial": "ponto unico, mesmo recorte usado em producao",
+    "funcao_producao_reaproveitada": "scripts/_openmeteo.py::buscar_prec_openmeteo (sem modificacao)",
+    "data_acesso_utc": "2026-12-02T18:04:50.769534+00:00",
+    "sha256": "f01f42e338952b94f37e6a0cdf9ad34bdfcbfd50ac91fce35aad6f440f7fead9",
+    "n_meses": 540,
+    "cobertura": "1981-01 a 2025-12"
+  },
+  "chirps_1981_2025.csv (reaproveitado, ja existia no repositorio)": {
+    "fonte": "CHIRPS (UCSB) via ClimateSERV - mesma funcao de producao",
+    "gerado_por": "scripts/backfill_chirps_historico.py (execucao unica anterior, nao desta fase)",
+    "funcao_producao_reaproveitada": "scripts/_chirps.py::buscar_prec_chirps (sem modificacao, nao reexecutada nesta fase)",
+    "metodo_espacial": "ponto unico, mesmo centroide de producao (constantes FAZENDAS_LAT/FAZENDAS_LON)",
+    "versao_chirps": "CHIRPS-2.0 classico via ClimateSERV (nao e CHIRPS v3.0 - ver data/chirps_v3_historico/ para a versao v3 parcial 1981-2011 ja existente)",
+    "sha256_atual": "b73432c769dea8774c11331938356afc945ec8d7583ed81d905de24ac551129a",
+    "cobertura": "1981-01 a 2025-12 (540 meses)",
+    "reaproveitado_sem_nova_requisicao_de_rede_nesta_fase": true
+  }
+}
