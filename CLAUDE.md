@@ -373,6 +373,47 @@ conteúdo idêntico ao já commitado). Se alguém remover esse passo sem
 saber do motivo, os workflows agendados voltam a correr risco de
 desativação silenciosa em períodos de dado parado.
 
+### 10. `FAZENDAS_LAT/LON` era o ponto errado — ~230km do envelope real, corrigido em `claude/fix-localizacao-envelope`
+
+`FAZENDAS_LAT, FAZENDAS_LON = -7.80, -47.95` foi gravado no commit
+`d463f5a` (28/07/2026) com o comentário "centroide das 34 fazendas
+Sinobras — Norte TO". **Não é o centroide** — está a ~230km do envelope
+real (`data/fazendas.geojson`). Sem nenhuma justificativa de privacidade
+no histórico do commit nem nos commits posteriores que tocaram essa
+constante. Classificado **ERRO PROVÁVEL** (diagnóstico completo na
+branch de pesquisa `claude/chirps-repr-v2`, não mesclada em `main`).
+
+Até a correção, `buscar_prec_chirps()` (`_chirps.py`) e
+`buscar_prec_openmeteo()` (`_openmeteo.py`) — as funções que
+`fetch_monthly_data.py` chama de verdade no pipeline automático — usavam
+esse ponto. `buscar_prec_chc_preliminar_zonal` (o passo intermediário da
+cascata) já usava o envelope real desde antes — só os dois outros passos
+(CHIRPS Final e Open-Meteo, primeiro e último da cascata) tinham o erro.
+
+**Correção** (`claude/fix-localizacao-envelope`, ver
+`docs/correcao-localizacao.md` para a tabela completa):
+`buscar_prec_chirps()` passou a usar o mesmo anel de
+`_farm_geometry.anel_simplificado()` que `buscar_prec_chirps_zonal()` já
+usava (as duas funções fazem hoje a mesma busca espacial —
+`buscar_prec_chirps_zonal` só troca o rótulo de fonte).
+`buscar_prec_openmeteo()` passou a usar uma grade de pontos dentro do
+envelope (Open-Meteo não tem endpoint zonal/polígono), pedida numa única
+chamada batch, aceitando um mês só se TODOS os pontos da grade tiverem
+cobertura diária completa. Nenhuma coordenada nova foi gravada em
+código — a geometria sempre vem de `data/fazendas.geojson`.
+
+9 dos 550 meses de `data/serie_subst.csv` (todos de 2026, jan-jul + set +
+out — ago/2026 já era zonal via CHC-Preliminar) tinham sido buscados no
+ponto errado e foram reprocessados com as funções corrigidas. Impacto
+medido: SARIMAX RMSE melhora de 55,2mm para 48,3mm no holdout; déficit/
+excesso dos 7 cenários varia 1-5mm; **nenhuma mudança de estado nos
+gatilhos** Plano Seca/Excesso (dependem só de `D.now.oni`, que não vem de
+precipitação); `RONI`/`RONI_HIST`/`CPC_IRI` confirmados byte-idênticos.
+
+`tests/test_localizacao_envelope.py` impede regressão para o ponto
+antigo (inspeção estática do código + geometria realmente enviada à
+rede).
+
 ## Convenções
 
 - Português brasileiro em tudo: código, comentários, commits, saída.
@@ -386,9 +427,17 @@ desativação silenciosa em períodos de dado parado.
 ```python
 CLIM_JAN_DEZ = [267.3,282.3,308.4,220.4,83.1,15.6,6.4,10.4,41.7,119.7,159.2,199.9]
 ETP_JAN_DEZ  = [116,110,115,118,125,112,107,120,138,145,138,122]  # 1.466 mm/ano
-FAZENDAS_LAT, FAZENDAS_LON = -7.80, -47.95
 HOLDOUT = 36   # meses de holdout para escolher entre SARIMAX e XGBoost
 ```
+
+`FAZENDAS_LAT, FAZENDAS_LON = -7.80, -47.95` existia aqui como "centroide
+das fazendas" — **não é o centroide**, é um ponto a ~230km do envelope
+real (ver armadilha 10). Removida desta lista porque nenhuma função de
+produção usa mais essas constantes para decidir onde buscar; a geometria
+usada hoje vem de `data/fazendas.geojson` via `_farm_geometry`, não de um
+par lat/lon fixo. As constantes em si ainda existem em `_chirps.py`/
+`_openmeteo.py` (compatibilidade com scripts de auditoria fora do
+pipeline automático).
 
 ## Ao propor mudanças
 

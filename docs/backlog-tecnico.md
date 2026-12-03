@@ -68,3 +68,24 @@ auditados** nesta fase.
 **Ação sugerida:** não usar esses números em material executivo ou de
 decisão até que uma auditoria dedicada confirme a metodologia e os
 resultados dessa branch.
+
+## 6. Correção do ponto de produção (`FAZENDAS_LAT/LON`) — 03/12/2026
+
+`FAZENDAS_LAT, FAZENDAS_LON = -7.80, -47.95` (gravado em `d463f5a` como
+"centroide das 34 fazendas") estava a ~230km do envelope real
+(`data/fazendas.geojson`) — ERRO PROVÁVEL, sem justificativa de
+privacidade no histórico. Corrigido na branch
+`claude/fix-localizacao-envelope`: `buscar_prec_chirps()` e
+`buscar_prec_openmeteo()` passaram a usar o envelope real; 9 dos 550
+meses de `data/serie_subst.csv` (todos de 2026) foram reprocessados.
+Ver `docs/correcao-localizacao.md` para a tabela completa antes/depois e
+`CLAUDE.md`, armadilha 10, para o relato permanente. Diagnóstico original
+na branch de pesquisa `claude/chirps-repr-v2` (não mesclada).
+
+Itens relacionados ainda não decididos/resolvidos por essa correção:
+- `scripts/_chirps_v3.py`, `nmme_*.py` e `chirps_v3_*.py` (fora do
+  pipeline automático) continuam referenciando `FAZENDAS_LAT/LON` para
+  comparação histórica — não são produção, não foram alterados.
+- A representatividade do próprio CHIRPS/ERA5-Land contra estações
+  reais (ANA/INMET) continua não verificada — bloqueada por acesso de
+  rede, ver histórico da fase CHIRPS-REPR.
