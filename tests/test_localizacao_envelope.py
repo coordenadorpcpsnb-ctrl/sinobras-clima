@@ -83,6 +83,18 @@ class FonteCodigoNaoUsaMaisPontoFixoTestCase(unittest.TestCase):
         self.assertNotIn('FAZENDAS_LAT', nomes)
         self.assertNotIn('FAZENDAS_LON', nomes)
 
+    def test_buscar_prec_chirps_zonal_nao_usa_fazendas_lat_lon(self):
+        nomes = _nomes_referenciados_no_corpo(_chirps.buscar_prec_chirps_zonal)
+        self.assertNotIn('FAZENDAS_LAT', nomes)
+        self.assertNotIn('FAZENDAS_LON', nomes)
+        self.assertIn('buscar_prec_chirps', nomes)
+
+    def test_buscar_prec_chc_preliminar_zonal_nao_usa_fazendas_lat_lon(self):
+        nomes = _nomes_referenciados_no_corpo(_chirps.buscar_prec_chc_preliminar_zonal)
+        self.assertNotIn('FAZENDAS_LAT', nomes)
+        self.assertNotIn('FAZENDAS_LON', nomes)
+        self.assertIn('poligono', nomes)
+
 
 class ChirpsUsaGeometriaDoEnvelopeTestCase(unittest.TestCase):
     """Captura o anel/geometria realmente enviado ao ClimateSERV e

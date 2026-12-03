@@ -83,29 +83,167 @@ mudanças foram mar/2026 (+86,1mm) e abr/2026 (−113,5mm) — meses de chuva
 intensa onde o ponto errado e o envelope real podem estar em lados
 diferentes de uma célula convectiva isolada.
 
-## 4. Impacto medido (antes = `main`/`eddb872` sem a correção; depois = esta branch)
+### 3.1 Decomposição: efeito versão vs. efeito localização
 
-Gerado rodando `update_dashboard.py` nas duas versões (mesmo código, só
-os 9 valores de entrada e a geometria de busca mudam) e comparando os
-artefatos de saída.
+A diferença entre valor antigo e valor novo mistura dois efeitos
+possíveis: (a) a fonte (CHIRPS/ERA5-Land) ter sido **revisada** entre a
+busca original e hoje ("efeito versão"), e (b) a geometria ter mudado
+do ponto errado para o envelope ("efeito localização"). Separados
+buscando, hoje, cada fonte **no ponto antigo** e comparando com o valor
+já gravado (mesma fonte, mesmo ponto — isola a versão) e depois com o
+valor no envelope (mesma fonte, hoje — isola a localização):
+
+| mês/ano | valor antigo (gravação) | mesma fonte, ponto antigo, hoje | mesma fonte, envelope, hoje | efeito versão | efeito localização | diferença total |
+|---|---|---|---|---|---|---|
+| 01/2026 | 205,1 (CHIRPS, 10/09) | 205,1 | 212,1 | 0,0 | +7,0 | +7,0 |
+| 02/2026 | 280,7 (CHIRPS, 10/09) | 280,7 | 300,9 | 0,0 | +20,2 | +20,2 |
+| 03/2026 | 268,7 (CHIRPS, 10/09) | 268,7 | 354,8 | 0,0 | +86,1 | +86,1 |
+| 04/2026 | 369,3 (CHIRPS, 10/09) | 369,3 | 255,8 | 0,0 | −113,5 | −113,5 |
+| 05/2026 | 15,3 (CHIRPS, 10/09) | 15,3 | 74,5 | 0,0 | +59,2 | +59,2 |
+| 06/2026 | 6,5 (CHIRPS, 10/09) | 6,5 | 14,0 | 0,0 | +7,5 | +7,5 |
+| 07/2026 | 12,7 (CHIRPS, 10/09) | 12,7 | 9,1 | 0,0 | −3,6 | −3,6 |
+| 09/2026 | 37,9 (CHIRPS, 21/11) | 37,9 | 25,9 | 0,0 | −12,0 | −12,0 |
+| 10/2026 | 80,8 (OpenMeteo-ERA5, 21/11) | 80,8 | 60,4 | 0,0 | −20,4 | −20,4 |
+
+**Metodologia e achado principal**: para os 8 meses CHIRPS, "mesma
+fonte, ponto antigo, hoje" foi obtido rodando
+`_buscar_prec_chirps_geom` com a geometria antiga (a mesma caixa que
+`buscar_prec_chirps` usava antes da correção) numa única chamada ao
+ClimateSERV cobrindo 01-10/2026. Para o mês 10/2026 (Open-Meteo),
+"mesma fonte, ponto antigo, hoje" foi obtido chamando a API Open-Meteo
+Archive diretamente no ponto antigo (-7,80/-47,95). "Mesma fonte,
+envelope, hoje" foi confirmado re-executando `buscar_prec_chirps()` (o
+código já corrigido desta branch) agora — devolveu exatamente os mesmos
+8 valores já gravados em `9db2b7f` (212,1/300,9/354,8/255,8/74,5/14,0/
+9,1/25,9), confirmando que não houve mudança desde o commit.
+
+**Em TODOS os 9 meses, o efeito versão é zero** (os valores buscados
+hoje no ponto antigo são idênticos, até a primeira casa decimal, aos
+valores gravados em setembro/novembro) — **100% da diferença é efeito
+localização**. Isso descarta de forma direta (não por inferência) a
+hipótese de que o ClimateSERV/CHIRPS ou o Open-Meteo tenham revisado o
+produto entre a busca original e hoje: a mesma consulta, no mesmo ponto,
+devolve o mesmo número.
+
+**Explicação específica de 05/2026 (+387%) e 03-04/2026 (±30%)**: como o
+efeito versão é zero nesses três meses (e em todos os outros), a causa
+é necessariamente geométrica — o ponto antigo (~230km do envelope) e o
+envelope real estão em lados diferentes do padrão de chuva convectiva
+desses meses. Isso é consistente com o padrão já documentado em
+CLAUDE.md armadilha 7 (viés de fonte de satélite varia por década e por
+mês, nunca é uma constante confiável) — mas aqui o efeito não é viés de
+produto, é **erro de localização pura e simples**: maio teve uma célula
+de chuva isolada que caiu dentro do envelope real (74,5mm) e quase não
+tocou o ponto a 230km (15,3mm); abril teve o padrão invertido (369,3mm
+no ponto antigo vs. 255,8mm no envelope). Não foi possível cruzar com
+ERA5-Land no envelope para esses 3 meses especificamente nesta rodada —
+a chamada em grade (vários pontos numa única requisição) ao Open-Meteo
+ficou persistentemente bloqueada por limite de taxa (HTTP 429,~10
+tentativas espaçadas ao longo de ~40 minutos, incluindo os 3 retries
+internos de `buscar_prec_openmeteo`) durante esta sessão — registrado
+como lacuna, não contornado. Isso não compromete a conclusão acima (que
+já é direta: mesma fonte, mesmo ponto, duas datas, zero diferença — o
+efeito versão está descartado por medição, não por suposição), só
+impede a camada adicional de corroboração cruzada com uma segunda
+fonte independente.
+
+## 3.1 Revert da regeneração antecipada do dashboard
+
+O commit `eb7a12c` regenerou `docs/index.html` e os 4 artefatos de
+modelo (`data/bh_final.json`, `data/fc_results_best.json`,
+`data/sarimax_data_best.json`, `data/scen12_best.csv`) rodando
+`update_dashboard.py` em 03/12/2026 — mais de 2 semanas antes do ciclo
+normal (`update.yml`, dia 21). Isso avançou o horizonte móvel do
+dashboard (`fc_labels`/`labels_win` passaram a começar em 12/26) sem que
+`CPC_IRI.seasons` (curado manualmente, ver CLAUDE.md armadilha 3) fosse
+atualizado para acompanhar — criando um desalinhamento de 1 mês que
+reprovava 2 testes (`test_c_trimestre_parcial...`,
+`test_g_seasons_sao_contiguos...` em `tests/test_enso_iri_set2026.py`) e
+o Job B da CI.
+
+**Revertido** com `git revert --no-edit eb7a12c` (commit `0b6c4f9`, sem
+reescrita de histórico) — `docs/index.html` resultante é **SHA-256
+idêntico** ao de `eddb872` (`1700...ed341`, conferido arquivo inteiro,
+não só os blocos científicos). Os outros 4 arquivos revertidos juntos
+também voltam a ser idênticos a `eddb872`. Depois do revert, os 2 testes
+acima **voltam a passar** (confirmado rodando os dois isoladamente).
+
+`d473c53` (ajustes de mocks em testes para o caminho grade/envelope) e
+`53f0aaf` (armadilha 10 no CLAUDE.md) não dependem do conteúdo de
+`docs/index.html` — não precisaram de ajuste. `2504df6` (que registrava
+as "2 falhas pré-existentes" como fora de escopo) foi **superado por
+este revert**, já que essas falhas não existem mais nesta branch; o
+texto da seção 5.1 abaixo foi atualizado para refletir isso, em vez de
+revertido/apagado, para manter o registro de que o problema existiu e
+por quê.
+
+## 4. Impacto medido (antes = `main`/`eddb872` sem a correção; depois = os 9 valores corrigidos)
+
+**Nota sobre o estado atual da branch**: o commit que regenerava
+`docs/index.html`/`data/bh_final.json`/`data/fc_results_best.json`/
+`data/sarimax_data_best.json`/`data/scen12_best.csv` (`eb7a12c`) foi
+**revertido** (commit `0b6c4f9`, ver §3-bis abaixo) porque a regeneração
+foi feita em 03/12/2026, fora do ciclo normal (dia 21), e isso introduzia
+2 falhas de teste não relacionadas a esta correção (CPC_IRI desalinhado
+do horizonte — ver §3.1 e §5.1). Os números desta seção **continuam válidos
+como análise** (reproduzidos de forma independente, ver abaixo) mas **não
+estão mais refletidos em nenhum arquivo committed desta branch** — os 5
+arquivos voltaram a ser byte-idênticos a `eddb872`. Eles só voltarão a
+valer na prática quando o dashboard for regenerado de novo (perto do
+ciclo de 21/12, idealmente já com `CPC_IRI` curado para o novo mês).
 
 ### 4.1 Ajuste do modelo (holdout, `HOLDOUT=36` meses)
 
-| | antes | depois |
-|---|---|---|
-| SARIMAX RMSE | 55,2mm | **48,3mm** |
-| SARIMAX MAE | 39,6mm | 34,1mm |
-| SARIMAX R² | 0,8181 | 0,8588 |
-| XGBoost RMSE | 82,7mm | 79,9mm |
-| β₁ (N34) | −17,7442 | −17,3874 |
-| β₂ (TSA) | 17,6882 | 17,3757 |
-| β₃ (PDO) | 4,9153 | 4,7321 |
-| AIC | 5750,1 | 5742,0 |
+**Importante — há DOIS modelos SARIMAX distintos em `update_dashboard.py`,
+não um só, e a tabela abaixo mistura números de ambos. Isso foi
+reverificado de forma independente, diretamente com o código de produção
+(sem reimplementação própria), nesta rodada:**
 
-O RMSE do SARIMAX melhora (55,2mm → 48,3mm) — esperado: a série de
-treino agora tem os 9 meses mais recentes mais próximos do valor real do
-envelope, em vez de um ponto a 230km de distância. SARIMAX continua o
-modelo selecionado nos dois casos (RMSE menor que o XGBoost).
+1. **Modelo de comparação (holdout)** — `scripts/update_dashboard.py:289`,
+   treinado em `endog_tr`/`exog_tr` (tudo exceto os últimos 36 meses — a
+   janela de treino termina em **10/2023**; o holdout vai de **11/2023 a
+   10/2026**). Como os 9 meses corrigidos são todos de 2026, eles caem
+   **inteiramente dentro do holdout, nunca no treino**. Resultado
+   reproduzido de forma independente: o treino (`endog_tr`/`exog_tr`),
+   o AIC do fit (**5356.342785635716, bit-a-bit idêntico** nas duas
+   versões) e a previsão (`y_pred`) são **exatamente idênticos** antes e
+   depois — o modelo não mudou e a previsão não mudou. O que muda é só o
+   **valor verdadeiro (`y_true`) usado para calcular o RMSE/MAE/R² no
+   holdout**, porque 9 dos 36 meses do holdout tiveram seu valor
+   observado corrigido. Por isso o RMSE "melhora" (55,2mm→48,3mm): **não
+   é o modelo acertando mais, é a observação comparada que mudou** — a
+   frase do texto anterior ("a série de treino agora tem os 9 meses mais
+   recentes mais próximos do valor real") estava **imprecisa**: o treino
+   deste modelo específico nunca viu esses 9 meses.
+2. **Modelo final (retreinado na série completa)** —
+   `scripts/update_dashboard.py:395`, treinado em `endog_all`/`exog_all`
+   (toda a série, 1981-01 a 2026-10) — **este sim inclui os 9 meses
+   corrigidos no treino**, e é o modelo que realmente gera a previsão de
+   12 meses usada nos cenários/BH do dashboard. Os números de
+   AIC/β₁/β₂/β₃ da tabela abaixo vêm **deste** modelo, e a mudança aqui é
+   **real e esperada** (retreino com 9 de ~491 meses de treino revisados).
+
+| | antes | depois | qual modelo |
+|---|---|---|---|
+| SARIMAX RMSE (holdout) | 55,2mm | 48,3mm | holdout — reflete `y_true` revisado, não o modelo |
+| SARIMAX MAE (holdout) | 39,6mm | 34,1mm | holdout — idem |
+| SARIMAX R² (holdout) | 0,8181 | 0,8588 | holdout — idem |
+| XGBoost RMSE (holdout) | 82,7mm | 79,9mm | holdout — idem (XGBoost é retreinado com lags de prec, então seu RMSE de holdout pode refletir mudança real de treino nos lags; não auditado linha a linha nesta rodada) |
+| β₁ (N34) | −17,7442 | −17,3874 | **retreino completo — mudança real** |
+| β₂ (TSA) | 17,6882 | 17,3757 | **retreino completo — mudança real** |
+| β₃ (PDO) | 4,9153 | 4,7321 | **retreino completo — mudança real** |
+| AIC (retreino completo) | 5750,1 | 5742,0 | **retreino completo — mudança real** |
+| AIC (modelo de holdout) | 5356,3 | 5356,3 (idêntico) | holdout — confirma que esse modelo não mudou |
+
+SARIMAX continua o modelo selecionado nos dois casos (RMSE de holdout
+menor que o XGBoost nas duas versões) — essa escolha não depende da
+ambiguidade acima, os dois modelos de holdout (SARIMAX e XGBoost) usam a
+mesma base de comparação.
+
+Nenhum parâmetro, ordem `(1,0,2)x(1,1,1,12)` ou lógica de seleção foi
+alterado nesta branch — `git diff eddb872 HEAD -- scripts/update_dashboard.py`
+está **vazio** (confirmado nesta rodada). A única entrada que muda é
+`data/serie_subst.csv` (os 9 valores de `prec`).
 
 ### 4.2 Cenários (balanço hídrico, CAD=100mm, horizonte 12/2026→11/2027)
 
@@ -150,32 +288,37 @@ afetado).
 
 ## 5. `verificar_dashboard.py`
 
-Reprova nas duas versões (antes E depois) pelo **mesmo** motivo, não
-relacionado a esta correção: `serie_subst.csv com mês(es) faltando ...:
-11/2026` — a execução deste trabalho ocorreu em 03/12/2026, e
+Com `docs/index.html` nesta branch agora byte-idêntico a `eddb872` (pós
+revert, §3.1), `verificar_dashboard.py` reprova aqui pelo **mesmo**
+motivo que reprova em `eddb872`, porque é literalmente o mesmo arquivo:
+`serie_subst.csv com mês(es) faltando ...: 11/2026` —
 `fetch_monthly_data.py` ainda não buscou novembro/2026 (isso só acontece
-no próximo ciclo agendado do `update.yml`, dia 21). Confirmado rodando
-`verificar_dashboard.py` num worktree isolado em `eddb872` (sem nenhuma
-alteração desta branch): reprova com a mesma mensagem. **Esta correção
-não introduz nenhuma inconsistência nova** — todos os demais itens
-(estrutura de `D`, alinhamento de eixo, balanço hídrico, RONI/RONI_HIST,
-proveniência de TSA/PDO) passam igual nas duas versões.
+no próximo ciclo agendado do `update.yml`, dia 21). Não relacionado a
+esta correção. Todos os demais itens (estrutura de `D`, alinhamento de
+eixo, balanço hídrico, RONI/RONI_HIST, proveniência de TSA/PDO) passam.
 
-## 5.1 Duas falhas de teste pré-existentes, fora de escopo
+## 5.1 Duas falhas de teste — existiam só enquanto o dashboard estava regenerado fora de ciclo; não existem mais nesta branch após o revert
 
-Regenerar `docs/index.html` hoje (03/12/2026) também expõe 2 falhas em
+Regenerar `docs/index.html` em 03/12/2026 (commit `eb7a12c`, agora
+revertido) expunha 2 falhas em
 `tests/test_enso_iri_set2026.py::CompatibilidadeComSarimaxDataTestCase`
 (`test_c_trimestre_parcial_e_identificado...`,
-`test_g_seasons_sao_contiguos...`) — hardcodam que o trimestre
-`OND/26` é o `PREVISAO_PARCIAL` da emissão, mas o horizonte móvel
-avançou (hoje é `NDJ/26`) desde a última curadoria manual de
-`CPC_IRI.seasons` (CLAUDE.md armadilha 3). **Confirmado não relacionado
-a esta correção**: reproduzido identicamente regenerando
-`update_dashboard.py` em `main`/`eddb872` sem nenhuma mudança desta
-branch — qualquer regeneração feita hoje, com ou sem a correção de
-localização, dispara a mesma falha. Fora do escopo desta correção
-(exigiria nova curadoria manual de `CPC_IRI`, não uma mudança de
-geometria de busca). Não alteradas aqui.
+`test_g_seasons_sao_contiguos...`) — esperam que o trimestre `OND/26`
+seja o `PREVISAO_PARCIAL` da emissão, mas o horizonte móvel avança
+(naquela regeneração, para `NDJ/26`) sempre que o dashboard é
+regenerado num dia em que `CPC_IRI.seasons` (curado manualmente, CLAUDE.md
+armadilha 3) ainda não foi atualizado para acompanhar. **Confirmado
+nesta rodada, de duas formas**: (a) reproduz identicamente regenerando
+`update_dashboard.py` em `eddb872` puro, hoje, sem nenhuma mudança desta
+correção — é um efeito de QUANDO o dashboard é regenerado, não de O QUE
+esta correção mudou; (b) depois do revert de `eb7a12c` (§3.1), os 2
+testes **voltam a passar** nesta própria branch, porque `docs/index.html`
+voltou a ser o de `eddb872` (que foi gerado em sincronia com a curadoria
+de `CPC_IRI` do ciclo de 21/11). **Conclusão: esta branch, no estado
+atual (pós-revert), não dispara mais essas 2 falhas** — elas só
+reapareceriam se o dashboard fosse regenerado de novo antes de
+`CPC_IRI.seasons` ser recurado (ver §6 da Tarefa 5/simulação de 21/12,
+`docs/preparacao-21-12.md`).
 
 ## 6. Por que só estes 9 meses
 
