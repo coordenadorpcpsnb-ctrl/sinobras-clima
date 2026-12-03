@@ -41,7 +41,23 @@
   },
   "vs_C_ERA5_centroide": {
     "ref": "C-ERA5-centroide_envelope",
-    "n_meses_comparados": 0
+    "n_meses_comparados": 360,
+    "pct_identicos_05mm": 4.722222222222222,
+    "correlacao_anomalia": 0.7074960507634087,
+    "vies_por_mes_mm": {
+      "jan": -1.553333333333337,
+      "fev": 1.8263333333333398,
+      "mar": 16.625333333333337,
+      "abr": 18.625666666666657,
+      "mai": -6.330999999999999,
+      "jun": 0.12333333333333331,
+      "jul": -3.9813333333333336,
+      "ago": 1.4156666666666662,
+      "set": 11.235666666666667,
+      "out": 35.931000000000004,
+      "nov": 6.5473333333333334,
+      "dez": -10.658333333333331
+    }
   },
   "vs_A_CHIRPS_ponto_producao_referencia": {
     "ref": "A-CHIRPS-ponto_producao",

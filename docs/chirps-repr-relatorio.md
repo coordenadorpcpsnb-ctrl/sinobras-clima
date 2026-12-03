@@ -154,9 +154,10 @@ excedem o limiar de 20% (mai, jul, set, out, nov, dez). Conclusão do item
 
 | Referência | % meses idênticos (±0,5mm) | Correlação de anomalia |
 |---|---|---|
-| B — zonal envelope real | **21,9%** | **0,995** |
-| C — centroide envelope | 13,6% | 0,988 |
-| A — ponto de produção (o mesmo usado por `fetch_monthly_data.py`) | **5,6%** | **0,745** |
+| B — zonal envelope real (CHIRPS) | **21,9%** | **0,995** |
+| C — centroide envelope (CHIRPS) | 13,6% | 0,988 |
+| A — ponto de produção, CHIRPS (o mesmo usado por `fetch_monthly_data.py`) | **5,6%** | **0,745** |
+| C — centroide envelope (ERA5-Land) | 4,7% | 0,707 |
 
 `serie_subst.csv` pós-1996 é **dramaticamente mais parecida com o
 envelope real** (corr. anomalia 0,995) do que com o próprio ponto que a
@@ -171,6 +172,14 @@ suficiente para provar a origem exata (ver seção 6, herdada, sobre
 "NÃO VERIFICÁVEL que serie_subst seja idêntica a uma captura única de
 hoje") — mas muda a leitura de qual ponto espacial é mais plausível como
 referência histórica real.
+
+ERA5-Land no centroide (obtido depois, nesta mesma rodada, após retentativa
+por rate limit do Open-Meteo) correlaciona PIOR com `serie_subst`
+(0,707) que o próprio CHIRPS no ponto errado (0,745) — não contradiz o
+achado acima, é o viés de **produto** já documentado em `CLAUDE.md`
+(armadilha 7: ERA5 subestima sistematicamente, razão mediana 0,882,
+contra 0,998 do CHIRPS) somando-se ao viés de localização, não
+cancelando-o.
 
 ### 0.5 Veredito H1/H2/H3 — revisado com a referência correta
 
@@ -191,7 +200,11 @@ p=0,0103 (sig. FDR, não Bonferroni), **out p=0,00117 (sig. Bonferroni)**,
 (out p=0,00027, nov p=0,00082, ambos sig. Bonferroni). Isso é o
 **oposto** do resultado da rodada anterior (nenhuma das 6 variantes
 testadas contra o ponto errado/ERA5-Land foi significativa, p>0,08 em
-todas).
+todas). **Contra ERA5-Land no centroide (C), o teste relativo
+continua NÃO significativo** (set p=0,177, out p=0,339, nov p=0,651,
+todos p>0,08) — a corroboração nova é específica do CHIRPS (zonal e
+centroide), ausente via ERA5-Land mesmo com a referência espacial
+corrigida.
 
 **Ressalva honesta, não escondida**: B/C têm tendência de queda
 *monotônica* significativa em setembro (MK), não necessariamente uma
@@ -284,11 +297,13 @@ de correção separada, só quando autorizada.
 - INMET (catálogo de estações) — nova tentativa bloqueada pelo
   classificador de permissão do ambiente; sem recálculo numérico de
   distâncias/faixas (seção 0.6).
-- ERA5-Land no centroide do envelope: a chamada ao Open-Meteo retornou
-  HTTP 429 (rate limit) repetidamente nesta rodada — comparação C via
-  ERA5-Land não obtida; a evidência desta rodada é majoritariamente
-  CHIRPS (B e C completos, 540/540 meses cada). ERA5-Land no PONTO (A) já
-  existia de rodada anterior.
+- ERA5-Land no centroide do envelope: a primeira tentativa retornou HTTP
+  429 (rate limit); obtida com sucesso numa retentativa (540/540 meses)
+  ainda nesta rodada — correlaciona pior com `serie_subst` que o CHIRPS
+  no ponto errado (viés de produto do ERA5, já documentado na armadilha
+  7, somado ao viés de localização) e o teste relativo contra ela não é
+  significativo em nenhum mês (ver 0.5) — a corroboração nova do teste
+  relativo é específica do CHIRPS.
 - Open-Meteo não tem equivalente de API zonal (só ponto) — a comparação
   B (zonal) só foi possível para CHIRPS, não para ERA5-Land.
 - O teste relativo novo (0.5) não separa tendência monotônica de quebra
@@ -444,3 +459,15 @@ Isso **reproduz exatamente** o viés out-nov-dez de superestimativa do CHIRPS j�
 - **Novo nesta revisão (v2)**: a reclassificação de Araguaína/Colinas para INDETERMINADA usou CHIRPS real no ponto de cada município (nova aquisição, `raw_externo/chirps_municipio_*.csv`) — mais rigoroso que a rodada anterior, mas ainda não prova nem descarta pluviômetro real; só uma comparação direta contra o próprio posto INMET (82659 Araguaína, convencional, dado real indisponível nesta sessão) resolveria isso com confiança.
 - A origem exata do trecho pós-1996 de `serie_subst.csv` permanece NÃO VERIFICÁVEL como "igual a uma fonte específica capturada hoje" — só verificável em princípio se o projeto já registrasse qual estágio da cascata (CHIRPS Final/Preliminar/ERA5) forneceu cada mês histórico, o que não existe (coluna `fonte` vazia para 530+ dos 550 meses).
 - O teste relativo revisado (quebra via Pettitt) não é significativo em nenhuma variante — a classificação SUSTENTADA (MODERADA) de H1 depende principalmente do teste absoluto; se alguém encontrar uma referência menos ruidosa que um CHIRPS capturado hoje (ex.: pluviômetro real, Etapa C pendente), isso pode mudar a classificação em qualquer direção.
+
+---
+
+## Registro desta rodada (ponto de produção fora do envelope real)
+
+- **Commit**: `d7ecfd6640a31cae69061f961b9d4a3569dd7f89`, branch `claude/chirps-repr-v2`.
+- **Varredura de privacidade**: `git log -p eddb872..HEAD -- data/pesquisa scripts/pesquisa docs/chirps-repr-relatorio.md docs/chirps-repr-teste-offline.md`, par lat/lon dentro do envelope real (`data/fazendas.geojson`) + buffer de 50km, bbox calculado em memória — **0 ocorrências**. Busca complementar por nome de município das fazendas no mesmo diff — **0 ocorrências**.
+- **Hashes protegidos, antes e depois do commit — idênticos**:
+  - `data/serie_subst.csv`: `22412b724841925ef07a75d763c5dc52b54ab8c3057f146ed04fb90ce3ef552d`
+  - `data/master_monthly.csv`: `631bf12589ed522ccedecde12602f53576786525704fe4a6a02e115080880528`
+  - `docs/index.html`: `17005f29596aa51e9abb7f68c36b7db435f20c2ad408c54552c9387ad4fed341`
+- Nenhum arquivo de produção, modelo, cenário, balanço hídrico, gatilho, workflow ou PR foi tocado nesta rodada.
