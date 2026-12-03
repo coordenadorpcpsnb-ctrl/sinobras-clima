@@ -464,7 +464,7 @@ Isso **reproduz exatamente** o viés out-nov-dez de superestimativa do CHIRPS j�
 
 ## Registro desta rodada (ponto de produção fora do envelope real)
 
-- **Commit**: `d7ecfd6640a31cae69061f961b9d4a3569dd7f89`, branch `claude/chirps-repr-v2`.
+- **Commits**: `d7ecfd6640a31cae69061f961b9d4a3569dd7f89` (diagnóstico principal) e `459e1ab` (ERA5-Land no centroide, retentativa), branch `claude/chirps-repr-v2`.
 - **Varredura de privacidade**: `git log -p eddb872..HEAD -- data/pesquisa scripts/pesquisa docs/chirps-repr-relatorio.md docs/chirps-repr-teste-offline.md`, par lat/lon dentro do envelope real (`data/fazendas.geojson`) + buffer de 50km, bbox calculado em memória — **0 ocorrências**. Busca complementar por nome de município das fazendas no mesmo diff — **0 ocorrências**.
 - **Hashes protegidos, antes e depois do commit — idênticos**:
   - `data/serie_subst.csv`: `22412b724841925ef07a75d763c5dc52b54ab8c3057f146ed04fb90ce3ef552d`
