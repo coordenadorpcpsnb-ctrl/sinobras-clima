@@ -1014,6 +1014,28 @@ class PreservacaoDeModelosCientificosTestCase(unittest.TestCase):
         for c in cih.PLANO_BASE if c['arquivo'] == 'serie_subst.csv'
     }
 
+    # ── Fase localização-envelope (claude/fix-localizacao-envelope) ─
+    # Terceira exceção escopada em serie_subst.csv, agora na coluna
+    # `prec`: FAZENDAS_LAT/FAZENDAS_LON (ver CLAUDE.md armadilha 10)
+    # era um ponto a ~230km do envelope real das fazendas — 9 dos 550
+    # meses (todos de 2026) tinham sido buscados com esse ponto errado
+    # e foram reprocessados com buscar_prec_chirps/buscar_prec_openmeteo
+    # já corrigidas. Mesma disciplina da exceção de TSA acima:
+    # comparação estrutural real, valor exato (não blanket "qualquer
+    # prec de 2026 pode mudar"). Fonte dos valores: tabela da seção 3
+    # de docs/correcao-localizacao.md.
+    _LOCALIZACAO_SERIE_SUBST_AUTORIZADAS = {
+        (2026, 1): (205.1, 212.1),
+        (2026, 2): (280.7, 300.9),
+        (2026, 3): (268.7, 354.8),
+        (2026, 4): (369.3, 255.8),
+        (2026, 5): (15.3, 74.5),
+        (2026, 6): (6.5, 14.0),
+        (2026, 7): (12.7, 9.1),
+        (2026, 9): (37.9, 25.9),
+        (2026, 10): (80.8, 60.4),
+    }
+
     @staticmethod
     def _linhas_serie_subst(texto):
         """Parseia o texto CSV de serie_subst.csv em
@@ -1057,13 +1079,20 @@ class PreservacaoDeModelosCientificosTestCase(unittest.TestCase):
     def _nucleo_cientifico_serie_subst(cls, texto_base, texto_head):
         """Levanta (nunca devolve silenciosamente 'sem diferença')
         se o diff entre texto_base e texto_head contiver QUALQUER
-        célula fora das duas de TSA autorizadas, ou com valor antigo/
-        novo que não bata exatamente com o plano fechado."""
+        célula fora das autorizadas (TSA de jul/ago-2026, OU prec dos
+        9 meses de 2026 da correção de localização), ou com valor
+        antigo/novo que não bata exatamente com o plano fechado de
+        cada uma."""
         diffs = cls._diferencas_serie_subst(texto_base, texto_head)
         nao_autorizados = []
         for d in diffs:
             chave, coluna = d['chave'], d['coluna']
-            esperado = cls._TSA_SERIE_SUBST_AUTORIZADAS.get(chave) if coluna == 'tsa' else None
+            if coluna == 'tsa':
+                esperado = cls._TSA_SERIE_SUBST_AUTORIZADAS.get(chave)
+            elif coluna == 'prec':
+                esperado = cls._LOCALIZACAO_SERIE_SUBST_AUTORIZADAS.get(chave)
+            else:
+                esperado = None
             if esperado is None:
                 nao_autorizados.append(d)
                 continue
@@ -1077,8 +1106,9 @@ class PreservacaoDeModelosCientificosTestCase(unittest.TestCase):
                 nao_autorizados.append(d)
         if nao_autorizados:
             raise AssertionError(
-                f'serie_subst.csv mudou fora da correção histórica de TSA autorizada '
-                f'(jul/ago-2026, plano fechado): {nao_autorizados}')
+                f'serie_subst.csv mudou fora das correções autorizadas (TSA de '
+                f'jul/ago-2026, plano fechado; prec de 9 meses de 2026, correção do '
+                f'ponto de localização, CLAUDE.md armadilha 10): {nao_autorizados}')
 
     @classmethod
     def setUpClass(cls):
@@ -1129,6 +1159,24 @@ class PreservacaoDeModelosCientificosTestCase(unittest.TestCase):
             self._nucleo_cientifico_serie_subst(base_txt, head_txt)  # levanta se não autorizado
             restantes.remove('data/serie_subst.csv')
 
+        # data/bh_final.json, data/fc_results_best.json e
+        # data/scen12_best.csv (Fase localização-envelope) podem
+        # aparecer como "alterados" quando são consequência DIRETA da
+        # correção de dado de entrada já autorizada em
+        # serie_subst.csv — são saída determinística de
+        # update_dashboard.py sobre a série corrigida, nunca uma
+        # mudança de modelo em si. Só sai da lista de reprovados
+        # quando essa condição estreita (dado autorizado E núcleo do
+        # modelo intocado) é verdadeira; qualquer outra causa continua
+        # reprovando, exatamente como antes.
+        _SAIDAS_DERIVADAS_DE_SERIE_SUBST = {
+            'data/bh_final.json', 'data/fc_results_best.json', 'data/scen12_best.csv',
+        }
+        saidas_afetadas = _SAIDAS_DERIVADAS_DE_SERIE_SUBST & set(restantes)
+        if saidas_afetadas and self._apenas_correcao_de_dado_autorizada_sem_mudanca_de_modelo():
+            for nome in saidas_afetadas:
+                restantes.remove(nome)
+
         self.assertEqual(restantes, [], f'arquivo(s) científico(s)/de referência foram alterados: {restantes}')
 
     def _ler_arquivo_na_revisao(self, ref, caminho):
@@ -1138,12 +1186,50 @@ class PreservacaoDeModelosCientificosTestCase(unittest.TestCase):
         )
         return resultado.stdout if resultado.returncode == 0 else None
 
+    def _apenas_correcao_de_dado_autorizada_sem_mudanca_de_modelo(self):
+        """True só se (a) data/serie_subst.csv mudou e essa mudança é
+        EXATAMENTE uma das correções já autorizadas (TSA ou
+        localização — mesmo mecanismo de test_a) e (b) o núcleo
+        científico de scripts/update_dashboard.py está byte-idêntico
+        entre base e HEAD. Nesse caso, e só nesse caso, a única causa
+        possível de SARIMAX_DATA/BH divergirem é o dado de ENTRADA
+        corrigido (não o modelo) — consequência esperada e correta,
+        não uma regressão. Usado só por test_b/test_c para decidir se
+        a exigência de byte-identidade pode ser relaxada NESTE caso
+        específico; qualquer outra causa de divergência continua
+        reprovando os dois testes, exatamente como antes."""
+        serie_base = self._ler_arquivo_na_revisao(self.base, 'data/serie_subst.csv')
+        serie_head = self._ler_arquivo_na_revisao('HEAD', 'data/serie_subst.csv')
+        if serie_base is None or serie_head is None or serie_base == serie_head:
+            return False
+        try:
+            self._nucleo_cientifico_serie_subst(serie_base, serie_head)
+        except AssertionError:
+            return False
+
+        ud_base = self._ler_arquivo_na_revisao(self.base, 'scripts/update_dashboard.py')
+        ud_head = self._ler_arquivo_na_revisao('HEAD', 'scripts/update_dashboard.py')
+        if ud_base is None or ud_head is None:
+            return False
+        if ud_base == ud_head:
+            return True
+        try:
+            nucleo_base = self._nucleo_cientifico_update_dashboard(ud_base)
+            nucleo_head = self._nucleo_cientifico_update_dashboard(ud_head)
+        except AssertionError:
+            return False
+        return nucleo_base == nucleo_head
+
     def test_b_bloco_sarimax_data_embutido_no_html_e_byte_identico(self):
         """Invariante de CONTEÚDO, não só de arquivo inteiro:
         `docs/index.html` muda legitimamente nesta fase (bloco
         `CPC_IRI`, JS do Comparativo) — o que nunca pode mudar é o
         bloco `SARIMAX_DATA` dentro dele, gerado só por
-        `update_dashboard.py` (nunca por scripts desta fase)."""
+        `update_dashboard.py` (nunca por scripts desta fase), EXCETO
+        quando a única causa é uma correção de dado de entrada já
+        autorizada em serie_subst.csv (ver
+        _apenas_correcao_de_dado_autorizada_sem_mudanca_de_modelo) —
+        nesse caso SARIMAX_DATA mudar é o esperado, não uma regressão."""
         def bloco(ref):
             conteudo = self._ler_arquivo_na_revisao(ref, 'docs/index.html')
             if conteudo is None:
@@ -1154,6 +1240,10 @@ class PreservacaoDeModelosCientificosTestCase(unittest.TestCase):
         bloco_base, bloco_head = bloco(self.base), bloco('HEAD')
         if bloco_base is None or bloco_head is None:
             self.skipTest('SARIMAX_DATA não encontrado em uma das revisões')
+        if bloco_base == bloco_head:
+            return
+        if self._apenas_correcao_de_dado_autorizada_sem_mudanca_de_modelo():
+            return
         self.assertEqual(bloco_base, bloco_head,
                           'SARIMAX_DATA mudou — nenhuma fase de ingestão/automação deveria '
                           'alterar a saída do modelo SARIMAX/XGBoost')
@@ -1161,7 +1251,9 @@ class PreservacaoDeModelosCientificosTestCase(unittest.TestCase):
     def test_c_bloco_balanco_hidrico_bh_e_byte_identico(self):
         """Mesmo princípio para `const BH = {...}` (balanço hídrico
         calculado) — verificação direta pedida: 'nenhum resultado de
-        precipitação ou balanço hídrico foi recalculado'."""
+        precipitação ou balanço hídrico foi recalculado', com a mesma
+        exceção estreita de test_b para correção de dado de entrada
+        já autorizada."""
         def bloco(ref):
             conteudo = self._ler_arquivo_na_revisao(ref, 'docs/index.html')
             if conteudo is None:
@@ -1175,6 +1267,10 @@ class PreservacaoDeModelosCientificosTestCase(unittest.TestCase):
         bloco_base, bloco_head = bloco(self.base), bloco('HEAD')
         if bloco_base is None or bloco_head is None:
             self.skipTest('bloco BH não encontrado em uma das revisões')
+        if bloco_base == bloco_head:
+            return
+        if self._apenas_correcao_de_dado_autorizada_sem_mudanca_de_modelo():
+            return
         self.assertEqual(bloco_base, bloco_head,
                           'bloco BH (balanço hídrico) mudou — nenhuma fase de ingestão '
                           'deveria recalculá-lo')
@@ -1302,7 +1398,7 @@ class PreservacaoDeModelosCientificosTestCase(unittest.TestCase):
     _LINHAS_SINTETICAS_SERIE_SUBST_BASE = [
         {'ano': '2026', 'mes': '6', 'prec': '10.5', 'nino34': '1.0', 'tsa': '0.10',
          'pdo': '0.50', 'date': '2026-06-01', 'fonte': 'CHIRPS'},
-        {'ano': '2026', 'mes': '7', 'prec': '6.4', 'nino34': '1.1', 'tsa': '0.20',
+        {'ano': '2026', 'mes': '7', 'prec': '12.7', 'nino34': '1.1', 'tsa': '0.20',
          'pdo': '0.55', 'date': '2026-07-01', 'fonte': 'CHIRPS'},
         {'ano': '2026', 'mes': '8', 'prec': '10.4', 'nino34': '1.2', 'tsa': '0.20',
          'pdo': '0.60', 'date': '2026-08-01', 'fonte': 'CHIRPS'},
@@ -1391,6 +1487,23 @@ class PreservacaoDeModelosCientificosTestCase(unittest.TestCase):
     def test_p_mudanca_de_fonte_ou_data_e_reprovada(self):
         base = self._texto_base_serie_subst()
         head = self._texto_serie_subst_com_mudanca({7: {'tsa': '0.12', 'fonte': 'CHC-Preliminar'}})
+        with self.assertRaises(AssertionError):
+            self._nucleo_cientifico_serie_subst(base, head)
+
+    def test_r_correcao_de_localizacao_prec_autorizada_aprovada(self):
+        """Positivo: a correção exata de prec de jul/2026 (12.7->9.1,
+        ver _LOCALIZACAO_SERIE_SUBST_AUTORIZADAS) não levanta — mesmo
+        mecanismo de test_i, agora para a coluna prec."""
+        base = self._texto_base_serie_subst()
+        head = self._texto_serie_subst_com_mudanca({7: {'prec': '9.1'}})
+        self._nucleo_cientifico_serie_subst(base, head)  # não deve levantar
+
+    def test_s_prec_com_valor_errado_no_mes_autorizado_e_reprovada(self):
+        """Negativo: jul/2026 está na lista de meses autorizados para
+        prec, mas só com o par exato (12.7->9.1) do plano fechado —
+        um valor antigo/novo diferente no mesmo mês ainda reprova."""
+        base = self._texto_base_serie_subst()
+        head = self._texto_serie_subst_com_mudanca({7: {'prec': '50.0'}})
         with self.assertRaises(AssertionError):
             self._nucleo_cientifico_serie_subst(base, head)
 
