@@ -161,6 +161,22 @@ não introduz nenhuma inconsistência nova** — todos os demais itens
 (estrutura de `D`, alinhamento de eixo, balanço hídrico, RONI/RONI_HIST,
 proveniência de TSA/PDO) passam igual nas duas versões.
 
+## 5.1 Duas falhas de teste pré-existentes, fora de escopo
+
+Regenerar `docs/index.html` hoje (03/12/2026) também expõe 2 falhas em
+`tests/test_enso_iri_set2026.py::CompatibilidadeComSarimaxDataTestCase`
+(`test_c_trimestre_parcial_e_identificado...`,
+`test_g_seasons_sao_contiguos...`) — hardcodam que o trimestre
+`OND/26` é o `PREVISAO_PARCIAL` da emissão, mas o horizonte móvel
+avançou (hoje é `NDJ/26`) desde a última curadoria manual de
+`CPC_IRI.seasons` (CLAUDE.md armadilha 3). **Confirmado não relacionado
+a esta correção**: reproduzido identicamente regenerando
+`update_dashboard.py` em `main`/`eddb872` sem nenhuma mudança desta
+branch — qualquer regeneração feita hoje, com ou sem a correção de
+localização, dispara a mesma falha. Fora do escopo desta correção
+(exigiria nova curadoria manual de `CPC_IRI`, não uma mudança de
+geometria de busca). Não alteradas aqui.
+
 ## 6. Por que só estes 9 meses
 
 `data/serie_subst.csv` tem 550 meses (1981–2026). Os primeiros ~540 vêm
