@@ -1,0 +1,173 @@
+{
+  "a": "A-ponto_producao",
+  "b": "C-centroide_envelope",
+  "por_mes": {
+    "jan": {
+      "n": 45,
+      "clim_a_mm": 265.77333333333337,
+      "clim_b_mm": 267.1444444444445,
+      "vies_mm": -1.3711111111111134,
+      "vies_pct_sobre_b": -0.5132470989477195,
+      "correlacao": 0.7977953900808967,
+      "n_meses_secos_a_lt_10mm": 0,
+      "n_meses_secos_b_lt_10mm": 0
+    },
+    "fev": {
+      "n": 45,
+      "clim_a_mm": 261.4866666666667,
+      "clim_b_mm": 285.96666666666664,
+      "vies_mm": -24.479999999999997,
+      "vies_pct_sobre_b": -8.560438279519756,
+      "correlacao": 0.7579140306747398,
+      "n_meses_secos_a_lt_10mm": 0,
+      "n_meses_secos_b_lt_10mm": 0
+    },
+    "mar": {
+      "n": 45,
+      "clim_a_mm": 278.3644444444445,
+      "clim_b_mm": 310.24222222222227,
+      "vies_mm": -31.877777777777776,
+      "vies_pct_sobre_b": -10.275125529156428,
+      "correlacao": 0.7078719362177547,
+      "n_meses_secos_a_lt_10mm": 0,
+      "n_meses_secos_b_lt_10mm": 0
+    },
+    "abr": {
+      "n": 45,
+      "clim_a_mm": 218.97555555555556,
+      "clim_b_mm": 228.07111111111118,
+      "vies_mm": -9.095555555555555,
+      "vies_pct_sobre_b": -3.988034920882374,
+      "correlacao": 0.8077320397561343,
+      "n_meses_secos_a_lt_10mm": 0,
+      "n_meses_secos_b_lt_10mm": 0
+    },
+    "mai": {
+      "n": 45,
+      "clim_a_mm": 64.82000000000001,
+      "clim_b_mm": 90.0888888888889,
+      "vies_mm": -25.268888888888892,
+      "vies_pct_sobre_b": -28.048840651208682,
+      "correlacao": 0.850445734788317,
+      "n_meses_secos_a_lt_10mm": 3,
+      "n_meses_secos_b_lt_10mm": 0
+    },
+    "jun": {
+      "n": 45,
+      "clim_a_mm": 13.788888888888891,
+      "clim_b_mm": 15.642222222222221,
+      "vies_mm": -1.8533333333333335,
+      "vies_pct_sobre_b": -11.848273902542976,
+      "correlacao": 0.4853842914540691,
+      "n_meses_secos_a_lt_10mm": 25,
+      "n_meses_secos_b_lt_10mm": 19
+    },
+    "jul": {
+      "n": 45,
+      "clim_a_mm": 2.2066666666666666,
+      "clim_b_mm": 4.453333333333333,
+      "vies_mm": -2.2466666666666666,
+      "vies_pct_sobre_b": -50.449101796407184,
+      "correlacao": 0.5559505814121828,
+      "n_meses_secos_a_lt_10mm": 42,
+      "n_meses_secos_b_lt_10mm": 36
+    },
+    "ago": {
+      "n": 45,
+      "clim_a_mm": 8.44,
+      "clim_b_mm": 10.113333333333335,
+      "vies_mm": -1.6733333333333336,
+      "vies_pct_sobre_b": -16.545814106789713,
+      "correlacao": 0.48725074141468155,
+      "n_meses_secos_a_lt_10mm": 30,
+      "n_meses_secos_b_lt_10mm": 27
+    },
+    "set": {
+      "n": 45,
+      "clim_a_mm": 44.297777777777775,
+      "clim_b_mm": 36.9911111111111,
+      "vies_mm": 7.306666666666667,
+      "vies_pct_sobre_b": 19.75249309143338,
+      "correlacao": 0.7600265967365917,
+      "n_meses_secos_a_lt_10mm": 4,
+      "n_meses_secos_b_lt_10mm": 4
+    },
+    "out": {
+      "n": 45,
+      "clim_a_mm": 133.5577777777778,
+      "clim_b_mm": 119.36444444444447,
+      "vies_mm": 14.193333333333332,
+      "vies_pct_sobre_b": 11.890754738057113,
+      "correlacao": 0.597378146738515,
+      "n_meses_secos_a_lt_10mm": 0,
+      "n_meses_secos_b_lt_10mm": 0
+    },
+    "nov": {
+      "n": 45,
+      "clim_a_mm": 195.78666666666666,
+      "clim_b_mm": 150.1133333333333,
+      "vies_mm": 45.673333333333325,
+      "vies_pct_sobre_b": 30.42590043078563,
+      "correlacao": 0.6058047029078601,
+      "n_meses_secos_a_lt_10mm": 0,
+      "n_meses_secos_b_lt_10mm": 0
+    },
+    "dez": {
+      "n": 45,
+      "clim_a_mm": 250.89999999999995,
+      "clim_b_mm": 183.74666666666667,
+      "vies_mm": 67.15333333333334,
+      "vies_pct_sobre_b": 36.546694724620856,
+      "correlacao": 0.7563334696276313,
+      "n_meses_secos_a_lt_10mm": 0,
+      "n_meses_secos_b_lt_10mm": 0
+    }
+  },
+  "anual": {
+    "n_anos": 45,
+    "clim_a_mm": 1738.397777777778,
+    "clim_b_mm": 1701.9377777777777,
+    "vies_mm": 36.459999999999994,
+    "vies_pct_sobre_b": 2.142263981448597
+  },
+  "percentis_set_out": {
+    "a": {
+      "p10": 107.62,
+      "p50": 178.6,
+      "p90": 245.08,
+      "n_anos": 45
+    },
+    "b": {
+      "p10": 88.14,
+      "p50": 146.1,
+      "p90": 238.8,
+      "n_anos": 45
+    }
+  },
+  "percentis_out_dez": {
+    "a": {
+      "p10": 454.67999999999995,
+      "p50": 557.4,
+      "p90": 751.6999999999999,
+      "n_anos": 45
+    },
+    "b": {
+      "p10": 320.46000000000004,
+      "p50": 436.20000000000005,
+      "p90": 597.24,
+      "n_anos": 45
+    }
+  },
+  "alerta_ponto_de_parada": {
+    "disparado": true,
+    "viés_anual_pct": 2.142263981448597,
+    "limiar_anual_pct": 10.0,
+    "meses_acima_do_limiar_mensal": [
+      "mai",
+      "jul",
+      "nov",
+      "dez"
+    ],
+    "limiar_mensal_pct": 20.0
+  }
+}

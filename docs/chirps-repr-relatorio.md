@@ -1,8 +1,308 @@
 # CHIRPS-REPR — Representatividade do CHIRPS e homogeneidade de `data/serie_subst.csv`
 
-**Branch:** `claude/chirps-repr` · **HEAD de partida:** `eddb872ebd2820b5c409ec542337b568ee209559` (merge da PR #79) · **Commit local, sem push.**
+**Branch:** `claude/chirps-repr-v2` · **HEAD de partida desta rodada:** `eddb872ebd2820b5c409ec542337b568ee209559` (merge da PR #79).
 
 Classificação de cada afirmação: **VERIFICADO** / **DIVERGENTE** / **NÃO ENCONTRADO** / **NÃO VERIFICÁVEL**.
+
+---
+
+## 0. ATUALIZAÇÃO — o ponto de produção está fora do envelope real das fazendas
+
+> **ALERTA (ponto de parada do item 2 disparado — viés MENSAL, não anual)**:
+> o viés anual entre o ponto de produção (A) e o envelope real zonal (B) é
+> pequeno (+2,3%, dentro do limiar de 10%), mas **6 dos 12 meses excedem o
+> limiar de 20%** — maio (-29%), julho (-55%, base baixa), setembro
+> (+22%), outubro (+22%), novembro (+32%) e dezembro (+34%). Setembro a
+> dezembro — justamente a janela onde a decisão de plantio se concentra —
+> têm o produto (A) sistematicamente **mais chuvoso** que a área real (B),
+> na mesma direção do viés OND já documentado em `CLAUDE.md` (armadilha
+> 7), mas agora medido entre dois pontos de grade **sem nenhuma estação
+> real envolvida** — ou seja, parte do viés "CHIRPS vs. estação" atribuído
+> à armadilha 7 pode ser, na verdade, viés de localização, não (só) viés
+> do produto de satélite. Isso **não estava isolado antes** desta rodada.
+
+Esta seção **supera o veredito da rodada anterior** (seções 1-11, abaixo,
+preservadas como registro histórico): aquela rodada usou
+`FAZENDAS_LAT/LON = -7.80/-47.95` como se fosse o centroide real das
+fazendas. Não é — está fora do envelope real (`data/fazendas.geojson`).
+Por restrição explícita desta fase, nenhuma coordenada de fazenda, do
+centroide ou do envelope aparece neste documento, em nenhuma saída ou em
+mensagem de commit — nem a associação com os municípios das fazendas, só
+"envelope das fazendas"/"região do envelope".
+
+### 0.1 Origem da constante e classificação — **ERRO PROVÁVEL**
+
+**VERIFICADO.** `FAZENDAS_LAT=-7.80`/`FAZENDAS_LON=-47.95` foi introduzida
+em `d463f5a` ("atualização23", 28/07/2026, autor `coordenadorpcpsnb-ctrl`),
+em `scripts/update_indices.py` à época, com o comentário:
+```
+# Referência: centroide das 34 fazendas Sinobras — Norte TO
+FAZENDAS_LAT = -7.80    # centroide das fazendas Sinobras (Norte TO)
+```
+Esse comentário apresenta o valor **como** o centroide real, sem qualquer
+menção a deslocamento deliberado por privacidade. O mesmo texto se repete,
+idêntico, em todas as cópias/refatorações subsequentes da constante
+(`_chirps.py:48-49`, `_openmeteo.py:15-16`, `scripts/_chirps_v3.py:115-116`
+etc.) — nenhuma delas introduz uma justificativa de ofuscação, em ~26
+commits que tocam a constante (`git log --all -S"FAZENDAS_LAT"`).
+
+Evidência corroborante, já registrada pelo próprio projeto em rodada
+anterior de pesquisa: `scripts/nmme_auditoria_chirps_sinobras.py:547-607,858`
+e `scripts/chirps_v3_piloto.py` observam que -7,80/-47,95 são múltiplos
+exatos de 0,05° (a resolução nativa do grid CHIRPS) — "o ponto cai
+exatamente numa quina" — tratado ali como curiosidade de alinhamento de
+pixel, nunca como indício de deslocamento intencional. Um valor redondo
+desse tipo é estatisticamente improvável como centroide geodésico de um
+polígono irregular de 34 fazendas — mais consistente com placeholder
+aproximado do que com cálculo real.
+
+`CLAUDE.md:385` (onde a constante está documentada) foi escrita por
+`57c3afb` (10/09/2026, autor "Claude") — só documentou o valor
+pré-existente, não o derivou nem o explicou.
+
+**Classificação: ERRO PROVÁVEL**, não OFUSCAÇÃO DOCUMENTADA. Não é ERRO
+CONFIRMADO porque a intenção de quem escreveu `d463f5a` não pode ser
+provada sem perguntar diretamente — mas a ausência total de qualquer
+rationale de ofuscação em todos os commits que tocam a constante, mais o
+próprio projeto já ter notado e descartado o padrão numérico suspeito como
+"curiosidade de pixel" (não como privacidade), tornam OFUSCAÇÃO
+DOCUMENTADA insustentável pela evidência disponível neste repositório.
+
+### 0.2 Consumidores e dependência de `serie_subst.csv`/`master_monthly.csv`
+
+| Arquivo | Linhas | Uso | Caminho até produção? |
+|---|---|---|---|
+| `scripts/_chirps.py` | 48-49, 343 | Define a constante; `buscar_prec_chirps` | **Sim** — estágio 1 da cascata |
+| `scripts/_openmeteo.py` | 15-16, 139 | Define a constante; `buscar_prec_openmeteo` | **Sim** — estágio 3 da cascata e fallback de `update_dashboard.py` |
+| `scripts/fetch_monthly_data.py` | 54-55, 288, 317 | Chama `buscar_prec_chirps`/`buscar_prec_openmeteo` | **Sim** — caminho direto para `serie_subst.csv`, via `update.yml` dia 21 |
+| `scripts/update_dashboard.py` | 31, 35, 55-64 | Importa `buscar_prec_openmeteo`; estende a série antes de treinar SARIMAX/recalcular BH | **Sim** — fallback, só dispara se a série estiver desatualizada |
+| `scripts/_chirps_v3.py`, `chirps_v3_piloto.py`, `nmme_*.py`, `chirps_v3_sensibilidade_espacial.py` | (ver inventário completo da rodada) | Redefine/usa a constante em pilotos/pesquisa | Não — sem caminho até `docs/index.html` ou os modelos de produção |
+| `CLAUDE.md` | 385 | Documenta | — |
+| `data/master_monthly.csv` | — | **NÃO depende** | **Não** — ver abaixo |
+
+**VERIFICADO — `data/master_monthly.csv` não depende da constante.**
+`scripts/update_indices.py::atualizar_master_monthly()` (linhas 1545-1627)
+só grava `nino34`/`oni`/`tsa`/`pdo` para meses novos; o próprio docstring
+afirma: "Colunas que não vêm dessa fonte (estações, clim, anom, soi) ficam
+vazias — não inventadas." Confirmado nos dados: as colunas
+`Araguaina`/`Colinas`/`Tocantinopolis`/`prec_reg` têm seu último valor em
+12/2025; as 10 linhas seguintes (01/2026-10/2026) estão vazias nessas 4
+colunas — não há nenhum caminho de código até `FAZENDAS_LAT/LON`.
+
+**Achado novo — dentro da própria cascata, um estágio já usa o envelope
+real, outro não.** `scripts/_chirps.py::buscar_prec_chc_preliminar_zonal`
+(linha 378) calcula zonal stats com `_farm_geometry.poligono()` — o
+envelope real, não a constante. Confirmado em `data/serie_subst.csv`: das
+550 linhas, só 10 (01/2026-10/2026) têm `fonte` preenchida — são as únicas
+já buscadas pelo pipeline ao vivo (as 540 anteriores já existiam no
+primeiro commit do repositório, fora do escopo de código auditável).
+Dessas 10: 09/2026 (`CHIRPS`) e 10/2026 (`OpenMeteo-ERA5`) usam o ponto
+ERRADO; **08/2026 (`CHC-Preliminar`) já usa o envelope real** — mesmo mês
+da cascata, dois métodos de georreferenciamento diferentes.
+
+### 0.3 Comparação A (ponto de produção) vs. B (zonal, envelope real) vs. C (centroide_envelope)
+
+Obtido nesta rodada: CHIRPS completo 1981-2025 no envelope real zonal (B,
+`buscar_prec_chirps_zonal`, reaproveitada sem alteração) e no centroide do
+envelope (C, via `_geometria_ponto`+`_buscar_prec_chirps_geom`, também
+reaproveitadas) — ambas em blocos de ~10 anos, 540/540 meses obtidos. O
+centroide foi calculado em memória (shapely) e nunca impresso/gravado —
+só usado para montar a geometria da chamada.
+
+**Viés mensal A vs. B (CHIRPS, climatologia 1981-2025, n=45 anos):**
+
+| Mês | A (ponto produção) mm | B (zonal envelope) mm | Viés | % sobre B |
+|---|---|---|---|---|
+| jan | 265,8 | 263,7 | +2,1mm | +0,8% |
+| fev | 261,5 | 290,7 | -29,2mm | -10,0% |
+| mar | 278,4 | 312,3 | -34,0mm | -10,9% |
+| abr | 219,0 | 228,0 | -9,1mm | -4,0% |
+| mai | 64,8 | 91,9 | -27,0mm | **-29,4%** |
+| jun | 13,8 | 16,4 | -2,6mm | -15,8% |
+| jul | 2,2 | 4,9 | -2,7mm | **-54,8%** (base muito baixa) |
+| ago | 8,4 | 9,5 | -1,1mm | -11,3% |
+| set | 44,3 | 36,4 | +7,9mm | **+21,7%** |
+| out | 133,6 | 109,9 | +23,7mm | **+21,5%** |
+| nov | 195,8 | 148,0 | +47,8mm | **+32,3%** |
+| dez | 250,9 | 187,3 | +63,6mm | **+33,9%** |
+| **Anual** | 1.738,4 | 1.698,9 | +39,5mm | **+2,3%** |
+
+A vs. C (centroide — ponto único, não zonal) dá o mesmo padrão
+(set +19,8%, out +11,9%, nov +30,4%, dez +36,5%, anual +2,1%) —
+confirma que o padrão não é artefato da escolha zonal-vs-ponto, é do
+deslocamento espacial em si.
+
+**P10/P50/P90 (CHIRPS, n=45 anos):**
+
+| Período | A P10/P50/P90 (mm) | B P10/P50/P90 (mm) |
+|---|---|---|
+| set-out | 107,6 / 178,6 / 245,1 | 83,3 / 136,4 / 219,9 |
+| out-dez | 454,7 / 557,4 / 751,7 | 299,8 / 424,9 / 580,0 |
+
+O ponto de produção superestima a cauda baixa (P10) de out-dez em
+quase 155mm sobre o que a área real registraria — relevante para o
+cenário "seco" do balanço hídrico.
+
+**Alerta de ponto de parada (item 2): DISPAROU — critério mensal, não
+anual.** Viés anual +2,3% (abaixo do limiar de 10%), mas 6/12 meses
+excedem o limiar de 20% (mai, jul, set, out, nov, dez). Conclusão do item
+2 aqui, como instruído; seguindo para os itens 3-5.
+
+### 0.4 Correspondência de `serie_subst` pós-1996 com o envelope — achado central desta rodada
+
+**VERIFICADO**, 360 meses comparados (1996-2025) em cada caso:
+
+| Referência | % meses idênticos (±0,5mm) | Correlação de anomalia |
+|---|---|---|
+| B — zonal envelope real | **21,9%** | **0,995** |
+| C — centroide envelope | 13,6% | 0,988 |
+| A — ponto de produção (o mesmo usado por `fetch_monthly_data.py`) | **5,6%** | **0,745** |
+
+`serie_subst.csv` pós-1996 é **dramaticamente mais parecida com o
+envelope real** (corr. anomalia 0,995) do que com o próprio ponto que a
+produção usa para buscar dados hoje (corr. anomalia 0,745). Isso é
+evidência direta e nova de que, qualquer que tenha sido o processo que
+montou/atualizou `serie_subst.csv` historicamente, ele está **muito mais
+alinhado com a área real das fazendas do que com `FAZENDAS_LAT/LON`** —
+reforça que a constante errada é um artefato recente/pontual do código
+(provavelmente introduzido isoladamente em `d463f5a`, sem nunca ter sido
+usada para montar o histórico), não a referência que gerou a série. Não é
+suficiente para provar a origem exata (ver seção 6, herdada, sobre
+"NÃO VERIFICÁVEL que serie_subst seja idêntica a uma captura única de
+hoje") — mas muda a leitura de qual ponto espacial é mais plausível como
+referência histórica real.
+
+### 0.5 Veredito H1/H2/H3 — revisado com a referência correta
+
+**Teste absoluto (Pettitt/SNHT/Buishand+MK/Sen) em B e C, setembro:**
+nenhum dos dois atinge significância Bonferroni (p=0,0225, limiar
+0,0042) — mesmo padrão da rodada anterior (quebra significativa só em
+`serie_subst`, ausente nas referências independentes absolutas). SNHT
+aponta ano de quebra 1993 em ambos (coincide com a hipótese), mas sem
+limiar de significância formal aplicado aqui. MK mostra tendência de
+queda significativa em setembro tanto em B (p=0,0032) quanto em C
+(p=0,0028) — mesmo achado "separado" já visto nas 3 séries municipais na
+rodada anterior.
+
+**Teste relativo (Pettitt na razão `serie_subst`/referência) — MUDA de
+resultado com a referência correta.** Contra B (zonal, correta): set
+p=0,0103 (sig. FDR, não Bonferroni), **out p=0,00117 (sig. Bonferroni)**,
+**nov p=0,0000490 (sig. Bonferroni)**. Contra C (centroide): mesmo padrão
+(out p=0,00027, nov p=0,00082, ambos sig. Bonferroni). Isso é o
+**oposto** do resultado da rodada anterior (nenhuma das 6 variantes
+testadas contra o ponto errado/ERA5-Land foi significativa, p>0,08 em
+todas).
+
+**Ressalva honesta, não escondida**: B/C têm tendência de queda
+*monotônica* significativa em setembro (MK), não necessariamente uma
+quebra pontual — uma razão com tendência no denominador pode produzir um
+"ponto de quebra" no teste de Pettitt sem que exista uma quebra
+discreta real em `serie_subst`. Este round não separou tendência de
+quebra na série relativa (exigiria remover a tendência de B/C antes do
+Pettitt, não feito aqui) — por isso a evidência relativa nova é tratada
+como corroboração **parcial**, não confirmação definitiva.
+
+- **H1 (artefato de composição): SUSTENTADA (MODERADA-FORTE)** — elevada
+  de "SUSTENTADA (MODERADA)". Mudou porque: (a) o teste absoluto
+  permanece como na rodada anterior (quebra robusta só em `serie_subst`);
+  (b) o teste relativo, que antes **não corroborava** (testado contra o
+  ponto errado), agora **corrobora em out/nov mesmo após Bonferroni**,
+  testado contra a referência metodologicamente correta (envelope real);
+  (c) a correspondência pós-1996 (seção 0.4) é evidência adicional,
+  independente, de que a série historicamente não foi montada a partir do
+  ponto que a produção usa hoje. Não elevada a "FORTE" pela ressalva de
+  tendência-vs-quebra acima, não resolvida nesta rodada.
+- **H2 (clima real): INDETERMINADA.** Inalterado — sem pluviômetro real.
+- **H3 (CHIRPS inomogêneo): INDETERMINADA.** Inalterado.
+
+**Diferença explícita em relação ao veredito anterior**: a rodada
+anterior (seção 6, abaixo) classificou H1 como "SUSTENTADA (MODERADA)"
+com o teste relativo **não corroborando**. Esta rodada mantém a
+classificação geral na mesma faixa textual mas com **mais força
+interna** (teste relativo agora corrobora com a referência certa) —
+registrado como upgrade dentro da faixa "moderada", não um salto para
+"forte", pela ressalva de tendência.
+
+### 0.6 Inventário de estações — NÃO REFEITO NUMERICAMENTE nesta rodada
+
+**NÃO VERIFICÁVEL.** Uma tentativa de reconsultar o catálogo de estações
+do INMET (só metadado — nome/lat/lon/situação, não dado de precipitação)
+foi bloqueada pelo classificador de permissão do ambiente desta sessão
+("[Unauthorized Access]"), a mesma barreira já documentada em rodada
+anterior para dados de precipitação, agora também para o catálogo. Sem
+recapturar o catálogo, não há como recalcular distâncias numéricas/faixas
+contra o envelope real com confiança nesta rodada — inventar uma
+distância a partir de memória não verificada violaria a regra de não
+inventar dados.
+
+**O que é seguro afirmar sem dado novo**: toda a tabela de distâncias da
+seção 4.1 (abaixo) foi calculada contra o ponto ERRADO — deve ser tratada
+como **DIVERGENTE** até ser recalculada contra o envelope real. A
+direção da correção não pode ser presumida (alguns candidatos podem ficar
+mais perto, outros mais longe) sem o catálogo e o cálculo reais.
+**Ação recomendada para a próxima rodada com rede/permissão disponível**:
+reobter o catálogo INMET (metadado) e recalcular haversine contra o
+centroide em memória, sem gravar a coordenada em nenhum arquivo — só as
+faixas (<50/50-100/100-200km) e a prioridade recalculada.
+
+### 0.7 Impacto estimado e plano de correção (3 opções, não implementado)
+
+**Impacto real medido, não hipotético**: dos 550 meses de
+`serie_subst.csv`, só 10 (01/2026-10/2026) foram de fato buscados pelo
+pipeline ao vivo (ver 0.2). Desses, 9 usam o ponto ERRADO (8 `CHIRPS` +
+1 `OpenMeteo-ERA5`); 1 (`CHC-Preliminar`, 08/2026) já usa o envelope real.
+`update_dashboard.py` tem o mesmo fallback de ponto errado disponível
+para estender a série antes de treinar o SARIMAX/recalcular o BH, mas só
+dispara quando a série está desatualizada. Downstream, por ordem de
+exposição: climatologia de referência (todo o BH e os cenários) >
+SARIMAX (treina sobre a série completa, incluindo os meses no ponto
+errado) > gatilhos SECA/EXCESSO (dependem de ONI/RONI, não de
+precipitação — impacto indireto, menor).
+
+| Opção | Como | Prós | Contras | Privacidade | Esforço |
+|---|---|---|---|---|---|
+| (i) Ponto corrigido | Trocar a constante nos 3 módulos | Mudança mínima | Ainda é ponto único (mesma limitação que motivou o zonal); versionar o valor novo exige cuidado para não expor a localização real em comentário | **Risco alto** se commitado com comentário que o rotule como fazenda real | Baixo |
+| (ii) Média zonal do envelope | Trocar `buscar_prec_chirps`/`buscar_prec_openmeteo` por `buscar_prec_chirps_zonal` (já em produção via CHC-Preliminar) | Reaproveita código já provado; não expõe nenhuma coordenada nova (polígono já é público no repo); resolve a limitação estrutural do ponto único | ClimateSERV zonal é mais lento/instável (visto nesta pesquisa: blocos de ~10 anos, retentativas); Open-Meteo não tem equivalente zonal nativo | **Nenhum risco novo** | Médio |
+| (iii) Média ponderada por pixel/área (polígonos reais) | Adaptar `teste_poligonos_offline.py` (já escrito, não executado) | Mais fiel à área real das 34 fazendas | Exige os 37 polígonos reais, que o projeto decidiu não versionar (armadilha 8) — precisaria de mecanismo de segredo/arquivo externo persistente | **Mais delicado** | Alto |
+
+**Testes de regressão por opção**: (i) precisa de novo fixture em
+`tests/test_fetch_fallback.py`; (ii) precisa rodar
+`test_teste_poligonos_offline.py`-style e os 3 modos de falha de
+`test_fetch_fallback.py` contra `buscar_prec_chirps_zonal`, que hoje
+"continua fora do pipeline automático... ainda não foi testado sob os
+três modos de falha" (armadilha 8); (iii) toda a suíte de
+`test_teste_poligonos_offline.py` (14 testes) já existe, mas precisa de
+infraestrutura nova para rodar automaticamente com o arquivo externo.
+
+**Recomendação preliminar (não decidida)**: (ii) reaproveita mais código
+já em produção (o próprio CHC-Preliminar) com o menor risco de
+privacidade — mas a escolha final e a implementação ficam para uma fase
+de correção separada, só quando autorizada.
+
+### 0.8 Limitações e lacunas desta rodada
+
+- INMET (catálogo de estações) — nova tentativa bloqueada pelo
+  classificador de permissão do ambiente; sem recálculo numérico de
+  distâncias/faixas (seção 0.6).
+- ERA5-Land no centroide do envelope: a chamada ao Open-Meteo retornou
+  HTTP 429 (rate limit) repetidamente nesta rodada — comparação C via
+  ERA5-Land não obtida; a evidência desta rodada é majoritariamente
+  CHIRPS (B e C completos, 540/540 meses cada). ERA5-Land no PONTO (A) já
+  existia de rodada anterior.
+- Open-Meteo não tem equivalente de API zonal (só ponto) — a comparação
+  B (zonal) só foi possível para CHIRPS, não para ERA5-Land.
+- O teste relativo novo (0.5) não separa tendência monotônica de quebra
+  pontual na série relativa — ressalva já registrada, não resolvida.
+- Mesma limitação de rodadas anteriores: ANA continua bloqueada; H2/H3
+  continuam sem confirmação por pluviômetro real.
+- Esta atualização não foi aplicada a nenhum arquivo de produção, modelo,
+  cenário, balanço hídrico, gatilho, dashboard ou PR — só pesquisa.
+
+### 0.9 Commit, varredura e hashes protegidos
+
+Ver rodapé do relatório (seção "Registro desta rodada", ao final do
+documento) para hash do(s) commit(s), resultado da varredura de
+privacidade e confirmação dos hashes protegidos antes/depois.
 
 ---
 
