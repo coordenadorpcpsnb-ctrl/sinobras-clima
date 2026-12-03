@@ -204,35 +204,39 @@ arquivo do repositório deve permitir identificar fazenda individual.
 mais `grupos_geograficos()`/`cluster_id`, só `poligono()` e
 `anel_simplificado()`.
 
-`_chirps.py` tem duas formas de buscar CHIRPS: `buscar_prec_chirps`
-(ponto único, é o que `fetch_monthly_data.py` usa de verdade) e
-`buscar_prec_chirps_zonal` (o envelope acima). Com uma geometria única,
-**uma chamada ao ClimateSERV cobre tudo** — antes, com os 37 polígonos
-em 7 grupos geograficamente desconectados, eram 7 chamadas por mês (a
-API só aceita um anel simples por chamada), com a fragilidade de
-"sucesso parcial por grupo". Essa fragilidade não existe mais.
+`_chirps.py` tinha duas formas de buscar CHIRPS: `buscar_prec_chirps`
+(ponto único) e `buscar_prec_chirps_zonal` (o envelope acima). Desde a
+correção da armadilha 10, as duas fazem a mesma busca espacial —
+`buscar_prec_chirps` (a que `fetch_monthly_data.py` usa de verdade)
+passou a usar o envelope também; `buscar_prec_chirps_zonal` ficou como
+alias de rótulo de fonte, não duplica a geometria. Com uma geometria
+única, **uma chamada ao ClimateSERV cobre tudo** — antes, com os 37
+polígonos em 7 grupos geograficamente desconectados, eram 7 chamadas
+por mês (a API só aceita um anel simples por chamada), com a
+fragilidade de "sucesso parcial por grupo". Essa fragilidade não
+existe mais.
 
-Testado ao vivo com o envelope novo:
-- jan/2024: zonal 301,9mm vs. ponto único 297,6mm — diferença de 1,4%
-  (era 301,6mm com os 7 grupos do polígono real — a generalização não
-  mudou o resultado zonal de forma perceptível).
+Testado ao vivo com o envelope novo (jan/2024): 301,9mm — idêntico por
+`buscar_prec_chirps` e `buscar_prec_chirps_zonal` desde a correção (era
+301,6mm com os 7 grupos do polígono real — a generalização para o
+envelope único não mudou o resultado de forma perceptível). Antes da
+correção, o ponto antigo (FAZENDAS_LAT/LON, ver armadilha 10) dava
+297,6mm nesse mês específico — só 1,4% de diferença NESTE mês, mas
+isso foi coincidência de janeiro ser um mês de chuva mais uniforme na
+região; set-dez tinha viés de +22% a +34% no mesmo ponto (ver armadilha
+10 para a análise completa, não generalizar a partir de só este mês).
+
 - ago/2026 (via `buscar_prec_chc_preliminar_zonal`, zonal local por
-  rasterstats): 7,5mm vs. 6,5mm no ponto único — 15% de diferença, mas
-  só 1mm em valor absoluto (mês seco, denominador pequeno infla a
-  razão; era o mesmo 7,5mm com a união dos 37 polígonos reais).
+  rasterstats, já usava o envelope mesmo antes da correção): 7,5mm vs.
+  6,5mm no ponto antigo — 15% de diferença, mas só 1mm em valor
+  absoluto (mês seco, denominador pequeno infla a razão; era o mesmo
+  7,5mm com a união dos 37 polígonos reais).
 
-Diferença pequena em mm → **mantido ponto único no dia a dia**
-(`buscar_prec_chirps` no pipeline automático, `fetch_monthly_data.py`).
-O envelope/zonal fica reservado para os casos em que a defesa
-metodológica importa (ex.: relatório executivo) ou reprocessamento de
-histórico.
-
-`buscar_prec_chirps_zonal` **continua fora do pipeline automático** —
-mesmo com uma chamada só agora, isso ainda não foi testado sob os três
-modos de falha da suíte (`tests/test_fetch_fallback.py`); só
-`buscar_prec_chirps` (ponto único) tem essa cobertura hoje. Promover o
-zonal a primário é uma decisão separada, ainda não tomada — passar a
-suíte de falha por ele antes de considerar essa promoção.
+`buscar_prec_chirps_zonal` hoje delega para `buscar_prec_chirps` — a
+cobertura de `tests/test_fetch_fallback.py` (que mocka
+`_chirps.api.request_data`, não a geometria específica) vale para as
+duas. `tests/test_localizacao_envelope.py` cobre especificamente a
+geometria enviada.
 
 A geometria simplificada usada nas chamadas (Douglas-Peucker adaptativo,
 `_farm_geometry.anel_simplificado()`) tem um detalhe não óbvio:

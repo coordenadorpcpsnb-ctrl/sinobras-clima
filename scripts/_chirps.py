@@ -45,6 +45,15 @@ import climateserv.api as api
 CHC_PRELIM_URL = ('https://data.chc.ucsb.edu/products/CHIRPS-2.0/prelim/'
                    'global_monthly/tifs/chirps-v2.0.{ano}.{mes:02d}.tif')
 
+# OBSOLETO desde claude/fix-localizacao-envelope (ver
+# docs/correcao-localizacao.md e CLAUDE.md, armadilha 10): este ponto
+# foi gravado em d463f5a (28/07/2026) como "centroide das 34 fazendas",
+# mas está a ~230km do envelope real (data/fazendas.geojson) — ERRO
+# PROVÁVEL, sem nenhuma justificativa de privacidade no histórico do
+# commit. Mantido só porque _chirps_v3.py e os scripts de auditoria
+# nmme_*/chirps_v3_* (fora do pipeline automático) ainda o importam
+# para comparação histórica — buscar_prec_chirps() não usa mais estas
+# constantes, usa o envelope via _farm_geometry.anel_simplificado().
 FAZENDAS_LAT = -7.80
 FAZENDAS_LON = -47.95
 
@@ -329,35 +338,16 @@ def _buscar_prec_chirps_geom(ini, fim, geom, ano_ini, mes_ini, ano_fim, mes_fim,
 def buscar_prec_chirps(ano_ini, mes_ini, ano_fim, mes_fim):
     """
     Precipitação mensal via CHIRPS (dataset 0 do ClimateSERV) para o
-    intervalo inteiro, numa única chamada, usando uma caixa pequena ao
-    redor do ponto centroide das fazendas (não o envelope das fazendas —
-    para isso, ver buscar_prec_chirps_zonal). Pedidos muito longos (~45
-    anos) falham no lado do servidor — para históricos grandes, quebre
-    em blocos de poucos anos (ver backfill_chirps_historico.py).
+    intervalo inteiro, numa única chamada, usando o polígono do
+    envelope real das fazendas (data/fazendas.geojson) — CORRIGIDO em
+    claude/fix-localizacao-envelope (ver docs/correcao-localizacao.md
+    e CLAUDE.md armadilha 10). Até então usava uma caixa pequena ao
+    redor de FAZENDAS_LAT/FAZENDAS_LON, um ponto a ~230km do envelope
+    real. Pedidos muito longos (~45 anos) falham no lado do servidor —
+    para históricos grandes, quebre em blocos de poucos anos (ver
+    backfill_chirps_historico.py).
 
-    Retorna DataFrame [ano, mes, prec, fonte].
-    """
-    ultimo_dia = monthrange(ano_fim, mes_fim)[1]
-    ini = f'{mes_ini:02d}/01/{ano_ini}'
-    fim = f'{mes_fim:02d}/{ultimo_dia:02d}/{ano_fim}'
-    geom = _geometria_ponto(FAZENDAS_LAT, FAZENDAS_LON)
-    return _buscar_prec_chirps_geom(ini, fim, geom, ano_ini, mes_ini, ano_fim, mes_fim, rotulo='ponto único')
-
-
-def buscar_prec_chirps_zonal(ano_ini, mes_ini, ano_fim, mes_fim):
-    """
-    Precipitação mensal via CHIRPS, com o polígono do envelope das
-    fazendas (data/fazendas.geojson, Fazendas_v2.kmz — sem identificação
-    individual) em vez do ponto único — ver CLAUDE.md, armadilha 8, e
-    _farm_geometry.py.
-
-    Uma geometria única, uma chamada ao ClimateSERV (antes eram 7,
-    quando o geojson tinha as 37 fazendas em 7 grupos desconectados —
-    a fragilidade de "sucesso parcial por grupo" não existe mais).
-
-    Retorna DataFrame [ano, mes, prec, fonte='CHIRPS-zonal'] — vazio se
-    a chamada falhar (rede, timeout, resposta malformada); nunca grava
-    zero.
+    Retorna DataFrame [ano, mes, prec, fonte='CHIRPS'].
     """
     from _farm_geometry import anel_simplificado
 
@@ -367,10 +357,32 @@ def buscar_prec_chirps_zonal(ano_ini, mes_ini, ano_fim, mes_fim):
 
     anel, erro_pct = anel_simplificado()
     if erro_pct:
-        print(f"  ℹ CHIRPS zonal: anel simplificado, erro de área {erro_pct:.2f}%")
+        print(f"  ℹ CHIRPS: anel simplificado, erro de área {erro_pct:.2f}%")
 
-    resultado = _buscar_prec_chirps_geom(ini, fim, anel, ano_ini, mes_ini, ano_fim, mes_fim, rotulo='envelope fazendas')
+    return _buscar_prec_chirps_geom(ini, fim, anel, ano_ini, mes_ini, ano_fim, mes_fim, rotulo='envelope fazendas')
+
+
+def buscar_prec_chirps_zonal(ano_ini, mes_ini, ano_fim, mes_fim):
+    """
+    Precipitação mensal via CHIRPS, com o polígono do envelope das
+    fazendas (data/fazendas.geojson, Fazendas_v2.kmz — sem identificação
+    individual) — ver CLAUDE.md, armadilha 8, e _farm_geometry.py.
+
+    Desde claude/fix-localizacao-envelope, buscar_prec_chirps() (acima)
+    passou a usar exatamente a mesma geometria — as duas funções fazem
+    hoje a mesma busca espacial. Mantida como entrada separada só por
+    compatibilidade com quem já a chama diretamente esperando o rótulo
+    de fonte 'CHIRPS-zonal' (chirps_v3_piloto.py,
+    nmme_auditoria_chirps_sinobras.py) — delega para buscar_prec_chirps
+    em vez de duplicar a lógica de geometria/chamada.
+
+    Retorna DataFrame [ano, mes, prec, fonte='CHIRPS-zonal'] — vazio se
+    a chamada falhar (rede, timeout, resposta malformada); nunca grava
+    zero.
+    """
+    resultado = buscar_prec_chirps(ano_ini, mes_ini, ano_fim, mes_fim)
     if not resultado.empty:
+        resultado = resultado.copy()
         resultado['fonte'] = 'CHIRPS-zonal'
     return resultado
 
