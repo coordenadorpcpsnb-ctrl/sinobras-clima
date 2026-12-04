@@ -204,35 +204,39 @@ arquivo do repositório deve permitir identificar fazenda individual.
 mais `grupos_geograficos()`/`cluster_id`, só `poligono()` e
 `anel_simplificado()`.
 
-`_chirps.py` tem duas formas de buscar CHIRPS: `buscar_prec_chirps`
-(ponto único, é o que `fetch_monthly_data.py` usa de verdade) e
-`buscar_prec_chirps_zonal` (o envelope acima). Com uma geometria única,
-**uma chamada ao ClimateSERV cobre tudo** — antes, com os 37 polígonos
-em 7 grupos geograficamente desconectados, eram 7 chamadas por mês (a
-API só aceita um anel simples por chamada), com a fragilidade de
-"sucesso parcial por grupo". Essa fragilidade não existe mais.
+`_chirps.py` tinha duas formas de buscar CHIRPS: `buscar_prec_chirps`
+(ponto único) e `buscar_prec_chirps_zonal` (o envelope acima). Desde a
+correção da armadilha 10, as duas fazem a mesma busca espacial —
+`buscar_prec_chirps` (a que `fetch_monthly_data.py` usa de verdade)
+passou a usar o envelope também; `buscar_prec_chirps_zonal` ficou como
+alias de rótulo de fonte, não duplica a geometria. Com uma geometria
+única, **uma chamada ao ClimateSERV cobre tudo** — antes, com os 37
+polígonos em 7 grupos geograficamente desconectados, eram 7 chamadas
+por mês (a API só aceita um anel simples por chamada), com a
+fragilidade de "sucesso parcial por grupo". Essa fragilidade não
+existe mais.
 
-Testado ao vivo com o envelope novo:
-- jan/2024: zonal 301,9mm vs. ponto único 297,6mm — diferença de 1,4%
-  (era 301,6mm com os 7 grupos do polígono real — a generalização não
-  mudou o resultado zonal de forma perceptível).
+Testado ao vivo com o envelope novo (jan/2024): 301,9mm — idêntico por
+`buscar_prec_chirps` e `buscar_prec_chirps_zonal` desde a correção (era
+301,6mm com os 7 grupos do polígono real — a generalização para o
+envelope único não mudou o resultado de forma perceptível). Antes da
+correção, o ponto antigo (FAZENDAS_LAT/LON, ver armadilha 10) dava
+297,6mm nesse mês específico — só 1,4% de diferença NESTE mês, mas
+isso foi coincidência de janeiro ser um mês de chuva mais uniforme na
+região; set-dez tinha viés de +22% a +34% no mesmo ponto (ver armadilha
+10 para a análise completa, não generalizar a partir de só este mês).
+
 - ago/2026 (via `buscar_prec_chc_preliminar_zonal`, zonal local por
-  rasterstats): 7,5mm vs. 6,5mm no ponto único — 15% de diferença, mas
-  só 1mm em valor absoluto (mês seco, denominador pequeno infla a
-  razão; era o mesmo 7,5mm com a união dos 37 polígonos reais).
+  rasterstats, já usava o envelope mesmo antes da correção): 7,5mm vs.
+  6,5mm no ponto antigo — 15% de diferença, mas só 1mm em valor
+  absoluto (mês seco, denominador pequeno infla a razão; era o mesmo
+  7,5mm com a união dos 37 polígonos reais).
 
-Diferença pequena em mm → **mantido ponto único no dia a dia**
-(`buscar_prec_chirps` no pipeline automático, `fetch_monthly_data.py`).
-O envelope/zonal fica reservado para os casos em que a defesa
-metodológica importa (ex.: relatório executivo) ou reprocessamento de
-histórico.
-
-`buscar_prec_chirps_zonal` **continua fora do pipeline automático** —
-mesmo com uma chamada só agora, isso ainda não foi testado sob os três
-modos de falha da suíte (`tests/test_fetch_fallback.py`); só
-`buscar_prec_chirps` (ponto único) tem essa cobertura hoje. Promover o
-zonal a primário é uma decisão separada, ainda não tomada — passar a
-suíte de falha por ele antes de considerar essa promoção.
+`buscar_prec_chirps_zonal` hoje delega para `buscar_prec_chirps` — a
+cobertura de `tests/test_fetch_fallback.py` (que mocka
+`_chirps.api.request_data`, não a geometria específica) vale para as
+duas. `tests/test_localizacao_envelope.py` cobre especificamente a
+geometria enviada.
 
 A geometria simplificada usada nas chamadas (Douglas-Peucker adaptativo,
 `_farm_geometry.anel_simplificado()`) tem um detalhe não óbvio:
@@ -369,6 +373,47 @@ conteúdo idêntico ao já commitado). Se alguém remover esse passo sem
 saber do motivo, os workflows agendados voltam a correr risco de
 desativação silenciosa em períodos de dado parado.
 
+### 10. `FAZENDAS_LAT/LON` era o ponto errado — ~230km do envelope real, corrigido em `claude/fix-localizacao-envelope`
+
+`FAZENDAS_LAT, FAZENDAS_LON = -7.80, -47.95` foi gravado no commit
+`d463f5a` (28/07/2026) com o comentário "centroide das 34 fazendas
+Sinobras — Norte TO". **Não é o centroide** — está a ~230km do envelope
+real (`data/fazendas.geojson`). Sem nenhuma justificativa de privacidade
+no histórico do commit nem nos commits posteriores que tocaram essa
+constante. Classificado **ERRO PROVÁVEL** (diagnóstico completo na
+branch de pesquisa `claude/chirps-repr-v2`, não mesclada em `main`).
+
+Até a correção, `buscar_prec_chirps()` (`_chirps.py`) e
+`buscar_prec_openmeteo()` (`_openmeteo.py`) — as funções que
+`fetch_monthly_data.py` chama de verdade no pipeline automático — usavam
+esse ponto. `buscar_prec_chc_preliminar_zonal` (o passo intermediário da
+cascata) já usava o envelope real desde antes — só os dois outros passos
+(CHIRPS Final e Open-Meteo, primeiro e último da cascata) tinham o erro.
+
+**Correção** (`claude/fix-localizacao-envelope`, ver
+`docs/correcao-localizacao.md` para a tabela completa):
+`buscar_prec_chirps()` passou a usar o mesmo anel de
+`_farm_geometry.anel_simplificado()` que `buscar_prec_chirps_zonal()` já
+usava (as duas funções fazem hoje a mesma busca espacial —
+`buscar_prec_chirps_zonal` só troca o rótulo de fonte).
+`buscar_prec_openmeteo()` passou a usar uma grade de pontos dentro do
+envelope (Open-Meteo não tem endpoint zonal/polígono), pedida numa única
+chamada batch, aceitando um mês só se TODOS os pontos da grade tiverem
+cobertura diária completa. Nenhuma coordenada nova foi gravada em
+código — a geometria sempre vem de `data/fazendas.geojson`.
+
+9 dos 550 meses de `data/serie_subst.csv` (todos de 2026, jan-jul + set +
+out — ago/2026 já era zonal via CHC-Preliminar) tinham sido buscados no
+ponto errado e foram reprocessados com as funções corrigidas. Impacto
+medido: SARIMAX RMSE melhora de 55,2mm para 48,3mm no holdout; déficit/
+excesso dos 7 cenários varia 1-5mm; **nenhuma mudança de estado nos
+gatilhos** Plano Seca/Excesso (dependem só de `D.now.oni`, que não vem de
+precipitação); `RONI`/`RONI_HIST`/`CPC_IRI` confirmados byte-idênticos.
+
+`tests/test_localizacao_envelope.py` impede regressão para o ponto
+antigo (inspeção estática do código + geometria realmente enviada à
+rede).
+
 ## Convenções
 
 - Português brasileiro em tudo: código, comentários, commits, saída.
@@ -382,9 +427,17 @@ desativação silenciosa em períodos de dado parado.
 ```python
 CLIM_JAN_DEZ = [267.3,282.3,308.4,220.4,83.1,15.6,6.4,10.4,41.7,119.7,159.2,199.9]
 ETP_JAN_DEZ  = [116,110,115,118,125,112,107,120,138,145,138,122]  # 1.466 mm/ano
-FAZENDAS_LAT, FAZENDAS_LON = -7.80, -47.95
 HOLDOUT = 36   # meses de holdout para escolher entre SARIMAX e XGBoost
 ```
+
+`FAZENDAS_LAT, FAZENDAS_LON = -7.80, -47.95` existia aqui como "centroide
+das fazendas" — **não é o centroide**, é um ponto a ~230km do envelope
+real (ver armadilha 10). Removida desta lista porque nenhuma função de
+produção usa mais essas constantes para decidir onde buscar; a geometria
+usada hoje vem de `data/fazendas.geojson` via `_farm_geometry`, não de um
+par lat/lon fixo. As constantes em si ainda existem em `_chirps.py`/
+`_openmeteo.py` (compatibilidade com scripts de auditoria fora do
+pipeline automático).
 
 ## Ao propor mudanças
 
