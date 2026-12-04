@@ -439,6 +439,26 @@ par lat/lon fixo. As constantes em si ainda existem em `_chirps.py`/
 `_openmeteo.py` (compatibilidade com scripts de auditoria fora do
 pipeline automático).
 
+## Política de privacidade de dados geográficos
+
+**Permitido no repositório (público)**:
+- Nomes de municípios.
+- Coordenadas públicas de municípios e de estações (INMET, ANA).
+- O envelope regional de `data/fazendas.geojson` e seu centroide.
+- Séries agregadas da região (precipitação, índices, balanço hídrico).
+
+**Proibido**:
+- Polígonos individuais das fazendas.
+- Nomes das fazendas.
+- Séries de dados por fazenda.
+- Credenciais, tokens e chaves de API — só via GitHub Secrets.
+
+Arquivos com os polígonos reais ficam fora do repositório e são
+acessados apenas pela variável de ambiente `SINOBRAS_FAZENDAS_PATH` (ver
+`docs/chirps-repr-teste-offline.md`).
+
+Decisão registrada em 03/12/2026 pelo responsável do projeto.
+
 ## Ao propor mudanças
 
 1. Rode `verificar_dashboard.py` antes e depois.

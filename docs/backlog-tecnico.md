@@ -89,3 +89,9 @@ Itens relacionados ainda não decididos/resolvidos por essa correção:
 - A representatividade do próprio CHIRPS/ERA5-Land contra estações
   reais (ANA/INMET) continua não verificada — bloqueada por acesso de
   rede, ver histórico da fase CHIRPS-REPR.
+
+## 7. Política de privacidade formalizada — 04/12/2026
+
+Política de privacidade formalizada; referências pré-existentes a
+municípios e coordenadas públicas aceitas. Ver `CLAUDE.md`, seção
+"Política de privacidade de dados geográficos".
