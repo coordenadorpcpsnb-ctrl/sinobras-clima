@@ -53,6 +53,88 @@ class DistanciaTestCase(unittest.TestCase):
         self.assertNotIn('LONGE', codigos)
 
 
+class DistanciaBordaEnvelopeTestCase(unittest.TestCase):
+    """So com pontos SINTETICOS (longe de qualquer fazenda/estacao
+    real) e com o poligono REAL de data/fazendas.geojson (ja publico,
+    sem identificacao de fazenda) — nunca imprime/grava o ponto de
+    referencia do envelope, so a distancia resultante."""
+
+    def test_a_ponto_bem_longe_cai_em_mais_de_200km(self):
+        # (10.0, 10.0) e um ponto arbitrario no meio do Atlantico/Africa,
+        # sem relacao com nenhuma fazenda ou estacao real — so para
+        # testar o caso "bem fora" do envelope
+        d = ie.distancia_borda_envelope_km(10.0, 10.0)
+        self.assertGreater(d, 200)
+        self.assertEqual(ie.faixa_distancia_envelope(d), '>200km')
+
+    def test_b_faixa_dentro_quando_flag_dentro_e_true(self):
+        self.assertEqual(ie.faixa_distancia_envelope(0.0, dentro=True), 'dentro')
+        self.assertEqual(ie.faixa_distancia_envelope(123.4, dentro=True), 'dentro')
+
+    def test_c_faixas_por_limite_numerico(self):
+        self.assertEqual(ie.faixa_distancia_envelope(49.9), '<50km')
+        self.assertEqual(ie.faixa_distancia_envelope(50.0), '50-100km')
+        self.assertEqual(ie.faixa_distancia_envelope(150.0), '100-200km')
+        self.assertEqual(ie.faixa_distancia_envelope(200.1), '>200km')
+
+    def test_d_distancia_nunca_negativa(self):
+        # qualquer ponto sintetico distante — so garante que a funcao
+        # nunca devolve negativo (erro de sinal na reprojecao UTM)
+        d = ie.distancia_borda_envelope_km(-20.0, -60.0)
+        self.assertGreaterEqual(d, 0.0)
+
+
+class PeriodoCobreQuebraTestCase(unittest.TestCase):
+    def test_a_cobertura_completa_1985_2005(self):
+        self.assertEqual(ie.periodo_cobre_quebra('1980-01-01', '2010-01-01'), 'completa')
+
+    def test_b_ainda_operante_fim_none_conta_como_completa_se_inicio_cobre(self):
+        self.assertEqual(ie.periodo_cobre_quebra('1980-01-01', None), 'completa')
+
+    def test_c_cobertura_parcial_comeca_depois_do_inicio_da_quebra(self):
+        self.assertEqual(ie.periodo_cobre_quebra('1995-01-01', '2010-01-01'), 'parcial')
+
+    def test_d_cobertura_parcial_termina_antes_do_fim_da_quebra(self):
+        self.assertEqual(ie.periodo_cobre_quebra('1980-01-01', '1990-01-01'), 'parcial')
+
+    def test_e_sem_sobreposicao_nenhuma(self):
+        self.assertEqual(ie.periodo_cobre_quebra('2010-01-01', '2020-01-01'), 'nenhuma')
+
+    def test_f_inicio_ausente_ou_ilegivel_e_nenhuma_nunca_presume(self):
+        self.assertEqual(ie.periodo_cobre_quebra(None, '2010-01-01'), 'nenhuma')
+        self.assertEqual(ie.periodo_cobre_quebra('data-invalida', '2010-01-01'), 'nenhuma')
+
+
+class ClassificarPrioridadeTestCase(unittest.TestCase):
+    def test_a_alta_convencional_cobertura_completa_e_perto(self):
+        est = {'tipo': 'Convencional', 'inicio_operacao': '1980-01-01', 'fim_operacao': None}
+        self.assertEqual(ie.classificar_prioridade(est, dist_km=150.0), 'ALTA')
+
+    def test_b_alta_tambem_quando_dentro_do_envelope(self):
+        est = {'tipo': 'Convencional', 'inicio_operacao': '1970-01-01', 'fim_operacao': '2020-01-01'}
+        self.assertEqual(ie.classificar_prioridade(est, dist_km=0.0, dentro=True), 'ALTA')
+
+    def test_c_convencional_mas_longe_demais_nao_e_alta(self):
+        est = {'tipo': 'Convencional', 'inicio_operacao': '1980-01-01', 'fim_operacao': None}
+        self.assertEqual(ie.classificar_prioridade(est, dist_km=250.0), 'BAIXA')
+
+    def test_d_media_cobertura_parcial_convencional(self):
+        est = {'tipo': 'Convencional', 'inicio_operacao': '1995-01-01', 'fim_operacao': None}
+        self.assertEqual(ie.classificar_prioridade(est, dist_km=150.0), 'MEDIA')
+
+    def test_e_media_automatica_perto_mesmo_sem_cobrir_a_quebra(self):
+        est = {'tipo': 'Automatica', 'inicio_operacao': '2015-01-01', 'fim_operacao': None}
+        self.assertEqual(ie.classificar_prioridade(est, dist_km=80.0), 'MEDIA')
+
+    def test_f_baixa_automatica_longe(self):
+        est = {'tipo': 'Automatica', 'inicio_operacao': '2015-01-01', 'fim_operacao': None}
+        self.assertEqual(ie.classificar_prioridade(est, dist_km=150.0), 'BAIXA')
+
+    def test_g_baixa_sem_cobertura_nenhuma_e_convencional(self):
+        est = {'tipo': 'Convencional', 'inicio_operacao': '2010-01-01', 'fim_operacao': None}
+        self.assertEqual(ie.classificar_prioridade(est, dist_km=50.0), 'BAIXA')
+
+
 class ParseSerieMensalTestCase(unittest.TestCase):
     def test_a_mes_completo_soma_corretamente(self):
         # janeiro tem 31 dias — mock com todos presentes
