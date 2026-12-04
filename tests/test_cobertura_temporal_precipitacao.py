@@ -83,12 +83,23 @@ def _fake_urlopen(payload_dict):
 # ══════════════════════════════════════════════════════════════════
 
 class OpenMeteoCoberturaCompletaTestCase(unittest.TestCase):
+    """Desde claude/fix-localizacao-envelope, buscar_prec_openmeteo()
+    pede uma grade de N pontos dentro do envelope real (não mais um
+    único ponto) numa única chamada batch, e a API devolve uma LISTA
+    de N respostas (uma por ponto), nunca um dict único. `_rodar`
+    replica o mesmo payload sintético para todos os N pontos da grade
+    real — suficiente para exercitar a validação temporal (o foco
+    destes testes), já que todos os pontos têm exatamente os mesmos
+    dados: o merge exige todos os pontos com o mês completo, e a
+    média de N valores idênticos é o próprio valor, preservando o
+    comportamento esperado por estes testes."""
 
     def _rodar(self, payload, ano_ini, mes_ini, ano_fim=None, mes_fim=None):
         ano_fim = ano_fim or ano_ini
         mes_fim = mes_fim or mes_ini
+        n = len(_openmeteo._grade_pontos_envelope())
         with patch.object(_openmeteo.urllib.request, 'urlopen',
-                           return_value=_fake_urlopen(payload)):
+                           return_value=_fake_urlopen([payload] * n)):
             return _openmeteo.buscar_prec_openmeteo(ano_ini, mes_ini, ano_fim, mes_fim)
 
     def test_mes_completo_com_chuva_positiva(self):
@@ -264,11 +275,12 @@ class FallbackIntegracaoPontaAPontaTestCase(unittest.TestCase):
         (mockado só no transporte HTTP) cobre o mês completo."""
         dias_chirps = _dias_chirps(2024, 6, 5.0, dias_presentes=range(1, 30))  # falta dia 30
         payload_om = _openmeteo_payload(2024, 6, 3.0)   # completo, 30 dias
+        n = len(_openmeteo._grade_pontos_envelope())
         with patch.object(_chirps.api, 'request_data',
                            return_value={'data': dias_chirps}), \
              patch.object(fmd, 'buscar_prec_chc_preliminar_zonal', lambda ano, mes: None), \
              patch.object(_openmeteo.urllib.request, 'urlopen',
-                           return_value=_fake_urlopen(payload_om)):
+                           return_value=_fake_urlopen([payload_om] * n)):
             resultado = fmd.main()
         self.assertEqual(resultado, 0)
         serie = pd.read_csv(self.serie_path)
@@ -283,11 +295,12 @@ class FallbackIntegracaoPontaAPontaTestCase(unittest.TestCase):
         bloquear a publicação (ver verificar_dashboard.py)."""
         dias_chirps = _dias_chirps(2024, 6, 5.0, dias_presentes=range(1, 30))
         payload_om_incompleto = _openmeteo_payload(2024, 6, 3.0, dias_presentes=range(1, 30))
+        n = len(_openmeteo._grade_pontos_envelope())
         with patch.object(_chirps.api, 'request_data',
                            return_value={'data': dias_chirps}), \
              patch.object(fmd, 'buscar_prec_chc_preliminar_zonal', lambda ano, mes: None), \
              patch.object(_openmeteo.urllib.request, 'urlopen',
-                           return_value=_fake_urlopen(payload_om_incompleto)):
+                           return_value=_fake_urlopen([payload_om_incompleto] * n)):
             resultado = fmd.main()
         self.assertEqual(resultado, 0, "main() nunca deve propagar exceção, mesmo "
                                          "com todas as fontes temporalmente incompletas")
