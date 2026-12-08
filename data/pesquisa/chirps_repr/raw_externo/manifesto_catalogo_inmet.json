@@ -1,0 +1,27 @@
+{
+  "catalogo_inmet_M.json": {
+    "localizacao": "data/pesquisa/chirps_repr/raw_externo/catalogo_inmet_M.json",
+    "fonte": "Catalogo de estacoes convencionais do INMET (apitempo.inmet.gov.br/estacoes/M), obtido manualmente pelo responsavel do projeto pelo navegador (consulta automatizada bloqueada nesta sessao)",
+    "url_origem": "https://apitempo.inmet.gov.br/estacoes/M",
+    "data_informada_no_commit": "2026-12-08",
+    "commit": "d7d7ee9",
+    "autor_commit": "coordenadorpcpsnb-ctrl <coordenadorpcpsnb@gmail.com>",
+    "sha256": "3d50c49616866767c81394d4be340e76571f299b45b15fad5b146750db80af08",
+    "n_estacoes_total": 85,
+    "tipos_confirmados": ["Convencional"],
+    "n_por_uf_top10": {"MG": 13, "PA": 8, "BA": 7, "RJ": 6, "GO": 6, "RS": 6, "TO": 5, "PB": 5, "AM": 5, "RN": 4}
+  },
+  "catalogo_inmet_T.json": {
+    "localizacao": "data/pesquisa/chirps_repr/raw_externo/catalogo_inmet_T.json",
+    "fonte": "Catalogo de estacoes automaticas do INMET (apitempo.inmet.gov.br/estacoes/T), obtido manualmente pelo responsavel do projeto pelo navegador (consulta automatizada bloqueada nesta sessao)",
+    "url_origem": "https://apitempo.inmet.gov.br/estacoes/T",
+    "data_informada_no_commit": "2026-12-08",
+    "commit": "d7d7ee9",
+    "autor_commit": "coordenadorpcpsnb-ctrl <coordenadorpcpsnb@gmail.com>",
+    "sha256": "b405aa707132a5d6893828b4d59286dd58e6189786032755eb2d6c9be39d1957",
+    "n_estacoes_total": 665,
+    "tipos_confirmados": ["Automatica"],
+    "n_por_uf_top10": {"RS": 98, "MG": 68, "MS": 62, "MT": 61, "BA": 42, "SP": 40, "PA": 32, "GO": 26, "RJ": 25, "PR": 25}
+  },
+  "nota_validacao": "carregar_catalogo() (scripts/pesquisa/chirps_repr/inmet_estacoes.py) rodado sobre os dois arquivos sem erro. TP_ESTACAO de cada arquivo confirmado homogeneo (M=100% Convencional, T=100% Automatica) antes de qualquer filtragem por UF."
+}

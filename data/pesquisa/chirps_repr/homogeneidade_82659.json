@@ -1,0 +1,65 @@
+{
+  "limitacao": "Nenhuma estacao vizinha com cobertura comparavel esta disponivel nesta rodada (as 4 automaticas do inventario comecam em 2007-2009) -- a homogeneidade de 82659 NAO pode ser verificada por dupla-massa/comparacao com posto vizinho. Testada aqui so internamente (serie anual/ago-nov propria) e contra satelite no mesmo ponto (ver \"vs_satelite_mesmo_ponto\").",
+  "serie_anual": {
+    "n_anos": 34,
+    "periodo": "1985-2025",
+    "pettitt": {
+      "K": 94,
+      "idx": 9,
+      "p": 0.5394614182515349
+    },
+    "snht": {
+      "T": 14.434627347528076,
+      "idx": 0
+    },
+    "buishand": {
+      "Q": 5.556170376467697,
+      "R": 6.61254573432586,
+      "idx": 9
+    },
+    "ano_quebra_apontado": 2000
+  },
+  "acumulado_ago_nov_anual": {
+    "n_anos": 41,
+    "periodo": "1985-2026",
+    "pettitt": {
+      "K": 102,
+      "idx": 29,
+      "p": 0.8261157296333181
+    },
+    "ano_quebra_apontado": 2014
+  },
+  "vs_satelite_mesmo_ponto": {
+    "ERA5Land_mesmo_ponto": "INDISPONIVEL nesta rodada (Open-Meteo rate-limited / conexao instavel apos multiplas tentativas com backoff) -- nao contornado",
+    "CHIRPS_mesmo_ponto": {
+      "n_meses_sobrepostos": 486,
+      "periodo_sobreposto": "1984-2025",
+      "pettitt_diferenca_por_mes_agonov": {
+        "8": {
+          "n": 41,
+          "K": 95,
+          "p": 0.9288311983300386,
+          "ano_quebra_apontado": 2014
+        },
+        "9": {
+          "n": 42,
+          "K": 108,
+          "p": 0.7949376123718405,
+          "ano_quebra_apontado": 1997
+        },
+        "10": {
+          "n": 42,
+          "K": 126,
+          "p": 0.5696878083039795,
+          "ano_quebra_apontado": 2017
+        },
+        "11": {
+          "n": 41,
+          "K": 82,
+          "p": 1.0,
+          "ano_quebra_apontado": 2016
+        }
+      }
+    }
+  }
+}

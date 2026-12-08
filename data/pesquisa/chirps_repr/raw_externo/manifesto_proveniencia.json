@@ -1,0 +1,56 @@
+{
+  "era5land_openmeteo_1981_2025.csv": {
+    "fonte": "ERA5-Land (reanalise, ECMWF/Copernicus) redistribuido via Open-Meteo Archive API - NAO e acesso direto ao Copernicus CDS (bloqueado nesta sessao)",
+    "endpoint_base": "https://archive-api.open-meteo.com/v1/archive",
+    "parametros": "daily=precipitation_sum, timezone=America/Sao_Paulo, start_date=1981-01-01, end_date=2025-12-31",
+    "ponto_consultado": "mesmo centroide ja publico em CLAUDE.md e scripts/_chirps.py/_openmeteo.py (constantes FAZENDAS_LAT/FAZENDAS_LON) - nao repetido aqui por instrucao de nao versionar coordenada de fazenda em arquivo novo desta fase",
+    "metodo_espacial": "ponto unico, mesmo recorte usado em producao",
+    "funcao_producao_reaproveitada": "scripts/_openmeteo.py::buscar_prec_openmeteo (sem modificacao)",
+    "data_acesso_utc": "2026-12-02T18:04:50.769534+00:00",
+    "sha256": "f01f42e338952b94f37e6a0cdf9ad34bdfcbfd50ac91fce35aad6f440f7fead9",
+    "n_meses": 540,
+    "cobertura": "1981-01 a 2025-12"
+  },
+  "chirps_1981_2025.csv (reaproveitado, ja existia no repositorio)": {
+    "fonte": "CHIRPS (UCSB) via ClimateSERV - mesma funcao de producao",
+    "gerado_por": "scripts/backfill_chirps_historico.py (execucao unica anterior, nao desta fase)",
+    "funcao_producao_reaproveitada": "scripts/_chirps.py::buscar_prec_chirps (sem modificacao, nao reexecutada nesta fase)",
+    "metodo_espacial": "ponto unico, mesmo centroide de producao (constantes FAZENDAS_LAT/FAZENDAS_LON)",
+    "versao_chirps": "CHIRPS-2.0 classico via ClimateSERV (nao e CHIRPS v3.0 - ver data/chirps_v3_historico/ para a versao v3 parcial 1981-2011 ja existente)",
+    "sha256_atual": "b73432c769dea8774c11331938356afc945ec8d7583ed81d905de24ac551129a",
+    "cobertura": "1981-01 a 2025-12 (540 meses)",
+    "reaproveitado_sem_nova_requisicao_de_rede_nesta_fase": true
+  },
+  "chirps_municipio_araguaina.csv": {
+    "fonte": "CHIRPS (UCSB) via ClimateSERV, ponto do municipio de araguaina (dado publico, nao e coordenada de fazenda) -- mesma funcao nucleo de producao (_chirps.py::_buscar_prec_chirps_geom)",
+    "coordenadas_publicas_municipio": "-7.10388888,-48.20111111",
+    "data_acesso_utc": "2026-12-02T19:26:25.378253+00:00",
+    "sha256": "4f0b7384922dbc8e3c4a56d883db4d3348ef52c01372f88364ecf28aa464834f",
+    "n_meses": 540,
+    "cobertura": "1981-01 a 2025-12"
+  },
+  "chirps_municipio_colinas.csv": {
+    "fonte": "CHIRPS (UCSB) via ClimateSERV, ponto do municipio de colinas (dado publico, nao e coordenada de fazenda) -- mesma funcao nucleo de producao (_chirps.py::_buscar_prec_chirps_geom)",
+    "coordenadas_publicas_municipio": "-8.09277777,-48.4786111",
+    "data_acesso_utc": "2026-12-02T19:30:33.363910+00:00",
+    "sha256": "90a52ca121111e9cb3006c371b5cd36d44e90d26330c44c2d461f490611cd921",
+    "n_meses": 540,
+    "cobertura": "1981-01 a 2025-12"
+  },
+  "chirps_municipio_tocantinopolis_sede.csv": {
+    "fonte": "CHIRPS (UCSB) via ClimateSERV, ponto publico de tocantinopolis sede (coordenada de municipio, fornecida pelo responsavel do projeto; fonte: geografos.com.br, IBGE 1721208; nao e coordenada de fazenda) -- mesma funcao nucleo de producao (_chirps.py::_buscar_prec_chirps_geom)",
+    "coordenadas_publicas_municipio": "-6.3294,-47.4164",
+    "data_acesso_utc": "2026-12-08T13:02:16.006393+00:00",
+    "sha256": "1cae4204e5f72aa1a3f62efe90b45997c057955f740240bdb5ae09b7e1d250ca",
+    "n_meses": 540,
+    "cobertura": "1981-01 a 2025-12"
+  },
+  "chirps_municipio_tocantinopolis_centroide.csv": {
+    "fonte": "CHIRPS (UCSB) via ClimateSERV, ponto publico de tocantinopolis centroide (coordenada de municipio, fornecida pelo responsavel do projeto; fonte: geografos.com.br, IBGE 1721208; nao e coordenada de fazenda) -- mesma funcao nucleo de producao (_chirps.py::_buscar_prec_chirps_geom)",
+    "coordenadas_publicas_municipio": "-6.2625,-47.5577",
+    "data_acesso_utc": "2026-12-08T13:04:57.397479+00:00",
+    "sha256": "7c6a8698ca9bc855964e455384fe2c94c57b45f9d3a2e338f820102d2287ae54",
+    "n_meses": 540,
+    "cobertura": "1981-01 a 2025-12"
+  }
+}

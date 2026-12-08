@@ -1,0 +1,356 @@
+{
+  "item1_proveniencia_municipal": {
+    "Araguaina": {
+      "n_meses_comparados": 540,
+      "correlacao_anomalia_pre_1996": {
+        "n": 180,
+        "correlacao_anomalia": 0.9194854468815428
+      },
+      "correlacao_anomalia_pos_1996": {
+        "n": 360,
+        "correlacao_anomalia": 0.8056085374022598
+      },
+      "pct_meses_identicos_tol_0_5mm": 4.62962962962963,
+      "distribuicao_diferencas_mm": {
+        "min": -183.05,
+        "p25": -32.24250000000001,
+        "mediana": -6.984999999999999,
+        "p75": 2.4649999999999954,
+        "max": 67.60000000000002,
+        "media": -17.26057407407407,
+        "dp": 35.96733226426254
+      },
+      "freq_zero_exato_serie_municipal": {
+        "n": 540,
+        "n_zero_exato": 7,
+        "pct_zero_exato": 1.2962962962962963
+      },
+      "freq_zero_exato_chirps_municipio": {
+        "n": 540,
+        "n_zero_exato": 29,
+        "pct_zero_exato": 5.37037037037037
+      },
+      "classificacao": "INDETERMINADA (criterios nao convergem ou evidencia parcial -- ver detalhe numerico)"
+    },
+    "Colinas": {
+      "n_meses_comparados": 540,
+      "correlacao_anomalia_pre_1996": {
+        "n": 180,
+        "correlacao_anomalia": 0.9221035367249123
+      },
+      "correlacao_anomalia_pos_1996": {
+        "n": 360,
+        "correlacao_anomalia": 0.7221826602189526
+      },
+      "pct_meses_identicos_tol_0_5mm": 5.555555555555555,
+      "distribuicao_diferencas_mm": {
+        "min": -257.55,
+        "p25": -29.5625,
+        "mediana": -4.530000000000005,
+        "p75": 5.322500000000005,
+        "max": 117.25999999999999,
+        "media": -15.415907407407405,
+        "dp": 43.76375801392763
+      },
+      "freq_zero_exato_serie_municipal": {
+        "n": 540,
+        "n_zero_exato": 25,
+        "pct_zero_exato": 4.62962962962963
+      },
+      "freq_zero_exato_chirps_municipio": {
+        "n": 540,
+        "n_zero_exato": 33,
+        "pct_zero_exato": 6.111111111111111
+      },
+      "classificacao": "INDETERMINADA (criterios nao convergem ou evidencia parcial -- ver detalhe numerico)"
+    },
+    "Tocantinopolis": {
+      "ponto_sede_municipal": {
+        "n_meses_comparados": 540,
+        "correlacao_anomalia_pre_1996": {
+          "n": 180,
+          "correlacao_anomalia": 0.8431076308473979
+        },
+        "correlacao_anomalia_pos_1996": {
+          "n": 360,
+          "correlacao_anomalia": 0.6516329137965644
+        },
+        "pct_meses_identicos_tol_0_5mm": 2.5925925925925926,
+        "distribuicao_diferencas_mm": {
+          "min": -310.29999999999995,
+          "p25": -31.6275,
+          "mediana": -5.739999999999998,
+          "p75": 8.699999999999996,
+          "max": 119.94999999999999,
+          "media": -17.70740740740741,
+          "dp": 52.61471444565054
+        },
+        "freq_zero_exato_serie_municipal": {
+          "n": 540,
+          "n_zero_exato": 7,
+          "pct_zero_exato": 1.2962962962962963
+        },
+        "freq_zero_exato_chirps_municipio": {
+          "n": 540,
+          "n_zero_exato": 30,
+          "pct_zero_exato": 5.555555555555555
+        },
+        "classificacao": "INDETERMINADA (criterios nao convergem ou evidencia parcial -- ver detalhe numerico)"
+      },
+      "ponto_centroide_municipio": {
+        "n_meses_comparados": 540,
+        "correlacao_anomalia_pre_1996": {
+          "n": 180,
+          "correlacao_anomalia": 0.8520166270448567
+        },
+        "correlacao_anomalia_pos_1996": {
+          "n": 360,
+          "correlacao_anomalia": 0.6693975137618072
+        },
+        "pct_meses_identicos_tol_0_5mm": 2.5925925925925926,
+        "distribuicao_diferencas_mm": {
+          "min": -286.58000000000004,
+          "p25": -31.06,
+          "mediana": -5.56,
+          "p75": 7.225,
+          "max": 108.08000000000004,
+          "media": -16.76722222222222,
+          "dp": 50.64808374167548
+        },
+        "freq_zero_exato_serie_municipal": {
+          "n": 540,
+          "n_zero_exato": 7,
+          "pct_zero_exato": 1.2962962962962963
+        },
+        "freq_zero_exato_chirps_municipio": {
+          "n": 540,
+          "n_zero_exato": 27,
+          "pct_zero_exato": 5.0
+        },
+        "classificacao": "INDETERMINADA (criterios nao convergem ou evidencia parcial -- ver detalhe numerico)"
+      },
+      "contexto_vs_chirps_envelope_fazendas": {
+        "n_meses_comparados": 540,
+        "correlacao_anomalia_pre_1996": {
+          "n": 180,
+          "correlacao_anomalia": 0.9192797608812057
+        },
+        "correlacao_anomalia_pos_1996": {
+          "n": 360,
+          "correlacao_anomalia": 0.6476889379952845
+        },
+        "pct_meses_identicos_tol_0_5mm": 3.5185185185185186,
+        "nota": "so contexto -- nao entra no criterio de classificacao pluviometro-vs-grade"
+      },
+      "classificacao_depende_do_ponto_escolhido": false,
+      "classificacao": "INDETERMINADA (criterios nao convergem ou evidencia parcial -- ver detalhe numerico)"
+    }
+  },
+  "item2_origem_pos_1996": {
+    "CHIRPS_ponto_producao_v2_classico_climateserv": {
+      "n": 360,
+      "pct_meses_identicos_tol_0_5mm": 5.555555555555555,
+      "correlacao_bruta": 0.9168447474053123,
+      "vies_medio_mm_por_mes": {
+        "jan": 13.4,
+        "fev": 25.99,
+        "mar": 48.98,
+        "abr": 12.62,
+        "mai": 19.7,
+        "jun": 0.99,
+        "jul": 2.43,
+        "ago": 0.54,
+        "set": -6.45,
+        "out": -15.59,
+        "nov": -46.36,
+        "dez": -64.89
+      },
+      "vies_medio_global_mm": -0.7214166666666668
+    },
+    "CHIRPS_v3_mesmo_ponto": {
+      "n": 185,
+      "pct_meses_identicos_tol_0_5mm": 3.2432432432432434,
+      "correlacao_bruta": 0.9147429629560087,
+      "vies_medio_mm_por_mes": {
+        "jan": 17.91,
+        "fev": 61.1,
+        "mar": 71.56,
+        "abr": 44.43,
+        "mai": 0.11,
+        "jun": 8.37,
+        "jul": 0.59,
+        "ago": -1.25,
+        "set": -13.86,
+        "out": -11.06,
+        "nov": -46.01,
+        "dez": -9.82
+      },
+      "vies_medio_global_mm": 10.95162
+    },
+    "ERA5Land_openmeteo_mesmo_ponto": {
+      "n": 360,
+      "pct_meses_identicos_tol_0_5mm": 5.0,
+      "correlacao_bruta": 0.8893413912793825,
+      "vies_medio_mm_por_mes": {
+        "jan": 13.67,
+        "fev": 41.95,
+        "mar": 69.7,
+        "abr": 62.48,
+        "mai": 30.75,
+        "jun": 9.61,
+        "jul": 3.13,
+        "ago": 4.29,
+        "set": 10.77,
+        "out": 2.92,
+        "nov": -27.56,
+        "dez": -40.5
+      },
+      "vies_medio_global_mm": 15.100805555555553
+    },
+    "_conclusao": "NAO VERIFICAVEL -- nenhum candidato bate com frequencia suficiente"
+  },
+  "item3_teste_relativo": {
+    "CHIRPS": {
+      "ago": {
+        "diferenca": {
+          "n": 45,
+          "media": 1.974666666666667,
+          "p_valor_vs_zero": 0.10436866197790112
+        },
+        "razao": {
+          "n": 31,
+          "media": 1.4303538611908768,
+          "p_valor_vs_zero": 9.882310782020942e-06
+        },
+        "log_razao": {
+          "n": 31,
+          "media": 0.04303786302586842,
+          "p_valor_vs_zero": 0.7575043880384968
+        }
+      },
+      "set": {
+        "diferenca": {
+          "n": 45,
+          "media": -2.6451111111111114,
+          "p_valor_vs_zero": 0.2879020681173859
+        },
+        "razao": {
+          "n": 45,
+          "media": 0.9952291443068728,
+          "p_valor_vs_zero": 1.1210579330869599e-17
+        },
+        "log_razao": {
+          "n": 45,
+          "media": -0.156072041032416,
+          "p_valor_vs_zero": 0.10115037726122156
+        }
+      },
+      "out": {
+        "diferenca": {
+          "n": 45,
+          "media": -13.818000000000003,
+          "p_valor_vs_zero": 0.0126618729156437
+        },
+        "razao": {
+          "n": 45,
+          "media": 0.9209667197191861,
+          "p_valor_vs_zero": 5.37752728023426e-26
+        },
+        "log_razao": {
+          "n": 45,
+          "media": -0.12405356733939714,
+          "p_valor_vs_zero": 0.006852076708510533
+        }
+      },
+      "nov": {
+        "diferenca": {
+          "n": 45,
+          "media": -36.586222222222226,
+          "p_valor_vs_zero": 1.4392500672125897e-05
+        },
+        "razao": {
+          "n": 45,
+          "media": 0.8301310989362263,
+          "p_valor_vs_zero": 1.1246826651967592e-27
+        },
+        "log_razao": {
+          "n": 45,
+          "media": -0.2223856380215398,
+          "p_valor_vs_zero": 2.7199656477007904e-06
+        }
+      }
+    },
+    "CHIRPS_meses_descartados_denominador_proximo_de_zero": 46,
+    "ERA5Land": {
+      "ago": {
+        "diferenca": {
+          "n": 45,
+          "media": 6.236888888888888,
+          "p_valor_vs_zero": 9.53670554029158e-07
+        },
+        "razao": {
+          "n": 20,
+          "media": 2.9565688134355304,
+          "p_valor_vs_zero": 0.0003209942461764346
+        },
+        "log_razao": {
+          "n": 20,
+          "media": 0.6116575860288499,
+          "p_valor_vs_zero": 0.014645712581362285
+        }
+      },
+      "set": {
+        "diferenca": {
+          "n": 45,
+          "media": 13.226,
+          "p_valor_vs_zero": 7.013488364646923e-05
+        },
+        "razao": {
+          "n": 42,
+          "media": 2.537135500505895,
+          "p_valor_vs_zero": 1.0173001232576728e-05
+        },
+        "log_razao": {
+          "n": 42,
+          "media": 0.550844701719016,
+          "p_valor_vs_zero": 9.553083306585827e-05
+        }
+      },
+      "out": {
+        "diferenca": {
+          "n": 45,
+          "media": -2.351333333333335,
+          "p_valor_vs_zero": 0.8181634592766985
+        },
+        "razao": {
+          "n": 45,
+          "media": 1.2083188131749112,
+          "p_valor_vs_zero": 1.2551883074845787e-16
+        },
+        "log_razao": {
+          "n": 45,
+          "media": 0.07352687783087118,
+          "p_valor_vs_zero": 0.3137573128657726
+        }
+      },
+      "nov": {
+        "diferenca": {
+          "n": 45,
+          "media": -25.937333333333335,
+          "p_valor_vs_zero": 0.0015063854523504944
+        },
+        "razao": {
+          "n": 45,
+          "media": 0.8926378936159681,
+          "p_valor_vs_zero": 1.1537010775923155e-27
+        },
+        "log_razao": {
+          "n": 45,
+          "media": -0.1516203603643107,
+          "p_valor_vs_zero": 0.0010910645337442683
+        }
+      }
+    },
+    "ERA5Land_meses_descartados_denominador_proximo_de_zero": 80
+  }
+}

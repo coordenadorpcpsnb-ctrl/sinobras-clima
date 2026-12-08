@@ -1,0 +1,139 @@
+{
+  "proveniencia_municipal": {
+    "Araguaina": {
+      "coordenada_inmet_disponivel": true,
+      "correlacao_vs_chirps_ponto_producao": {
+        "n": 540,
+        "correlacao_com_chirps_producao": 0.9383188557692916,
+        "razao_mediana": 0.9201189564464572,
+        "n_identicos": 6
+      },
+      "classificacao": "DERIVADA DE GRADE (correlacao muito alta com CHIRPS regional, consistente com origem em produto de grade/reanalise, mas NAO prova identidade exata com nenhum produto especifico)",
+      "nota": ""
+    },
+    "Colinas": {
+      "coordenada_inmet_disponivel": true,
+      "correlacao_vs_chirps_ponto_producao": {
+        "n": 540,
+        "correlacao_com_chirps_producao": 0.9231081845363401,
+        "razao_mediana": 0.9918780706398076,
+        "n_identicos": 22
+      },
+      "classificacao": "DERIVADA DE GRADE (correlacao muito alta com CHIRPS regional, consistente com origem em produto de grade/reanalise, mas NAO prova identidade exata com nenhum produto especifico)",
+      "nota": "Colinas (A049) comeca em 2016-11; nao pode ser a fonte de master_monthly.csv, que tem Colinas desde 1981 -- a serie NAO vem dessa estacao automatica."
+    },
+    "Tocantinopolis": {
+      "coordenada_inmet_disponivel": false,
+      "correlacao_vs_chirps_ponto_producao": {
+        "n": 540,
+        "correlacao_com_chirps_producao": 0.8888085292357644,
+        "razao_mediana": 0.8165414504124863,
+        "n_identicos": 7
+      },
+      "classificacao": "DERIVADA DE GRADE (correlacao muito alta com CHIRPS regional, consistente com origem em produto de grade/reanalise, mas NAO prova identidade exata com nenhum produto especifico)",
+      "nota": "Nenhuma estacao INMET chamada \"Tocantinopolis\" foi encontrada nos catalogos obtidos nesta fase."
+    }
+  },
+  "impacto_etapa_f": {
+    "climatologia_mensal_mm": {
+      "jan": {
+        "serie_subst": 267.2786666666667,
+        "chirps_producao": 265.77333333333337,
+        "diferenca_mm": -1.5053333333333399,
+        "diferenca_pct": -0.5632074389276633
+      },
+      "fev": {
+        "serie_subst": 282.3093333333333,
+        "chirps_producao": 261.4866666666667,
+        "diferenca_mm": -20.822666666666635,
+        "diferenca_pct": -7.37583360096725
+      },
+      "mar": {
+        "serie_subst": 308.366,
+        "chirps_producao": 278.3644444444445,
+        "diferenca_mm": -30.001555555555512,
+        "diferenca_pct": -9.729203464569867
+      },
+      "abr": {
+        "serie_subst": 220.43488888888893,
+        "chirps_producao": 218.97555555555556,
+        "diferenca_mm": -1.459333333333376,
+        "diferenca_pct": -0.6620246643755919
+      },
+      "mai": {
+        "serie_subst": 83.05377777777778,
+        "chirps_producao": 64.82000000000001,
+        "diferenca_mm": -18.233777777777775,
+        "diferenca_pct": -21.954182296878592
+      },
+      "jun": {
+        "serie_subst": 15.551111111111112,
+        "chirps_producao": 13.788888888888891,
+        "diferenca_mm": -1.7622222222222206,
+        "diferenca_pct": -11.331809088310935
+      },
+      "jul": {
+        "serie_subst": 6.413333333333332,
+        "chirps_producao": 2.2066666666666666,
+        "diferenca_mm": -4.206666666666665,
+        "diferenca_pct": -65.59251559251558
+      },
+      "ago": {
+        "serie_subst": 10.414666666666665,
+        "chirps_producao": 8.44,
+        "diferenca_mm": -1.974666666666666,
+        "diferenca_pct": -18.96044040455767
+      },
+      "set": {
+        "serie_subst": 41.65266666666667,
+        "chirps_producao": 44.297777777777775,
+        "diferenca_mm": 2.645111111111106,
+        "diferenca_pct": 6.350400401201458
+      },
+      "out": {
+        "serie_subst": 119.7397777777778,
+        "chirps_producao": 133.5577777777778,
+        "diferenca_mm": 13.817999999999998,
+        "diferenca_pct": 11.540024757390558
+      },
+      "nov": {
+        "serie_subst": 159.20044444444443,
+        "chirps_producao": 195.78666666666666,
+        "diferenca_mm": 36.58622222222223,
+        "diferenca_pct": 22.981231208176425
+      },
+      "dez": {
+        "serie_subst": 199.90222222222224,
+        "chirps_producao": 250.89999999999995,
+        "diferenca_mm": 50.99777777777771,
+        "diferenca_pct": 25.511361109875903
+      }
+    },
+    "percentis_set_out": {
+      "set": {
+        "serie_subst": {
+          "p10": 9.072000000000001,
+          "p50": 33.09,
+          "p90": 84.726
+        },
+        "chirps_producao": {
+          "p10": 11.120000000000001,
+          "p50": 39.0,
+          "p90": 84.96000000000001
+        }
+      },
+      "out": {
+        "serie_subst": {
+          "p10": 65.362,
+          "p50": 111.82,
+          "p90": 181.04000000000002
+        },
+        "chirps_producao": {
+          "p10": 73.9,
+          "p50": 130.0,
+          "p90": 184.72
+        }
+      }
+    }
+  }
+}

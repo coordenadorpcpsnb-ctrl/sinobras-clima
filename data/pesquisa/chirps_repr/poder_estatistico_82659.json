@@ -1,0 +1,51 @@
+{
+  "metodo": "Serie relativa diferenca=posto_82659-serie_subst (mesma convencao de veredito_h1h2h3.py). Para cada magnitude (mm), insere uma quebra sintetica (subtrai a magnitude a partir de um ano aleatorio, com margem de 3 anos nas bordas) e roda Pettitt sem correcao de multiplicidade (poder de 1 teste). 800 repeticoes por magnitude, semente fixa 20261208 para reprodutibilidade. Grade de magnitudes testadas (mm): [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100].",
+  "set": {
+    "n_anos_serie_relativa": 43,
+    "curva_poder": {
+      "0": 0.0,
+      "5": 0.0,
+      "10": 0.0,
+      "15": 0.0,
+      "20": 0.0,
+      "25": 0.0,
+      "30": 0.5225,
+      "35": 0.5625,
+      "40": 0.62125,
+      "45": 0.6675,
+      "50": 0.6925,
+      "60": 0.73625,
+      "70": 0.77375,
+      "80": 0.78875,
+      "90": 0.775,
+      "100": 0.81
+    },
+    "magnitude_minima_detectavel_80pct_mm": 97.14285714285714,
+    "magnitude_real_observada_mm": 25.112404692082112,
+    "diagnostico_poder_vs_efeito": "A magnitude REAL observada (25.1mm) e MENOR que a magnitude minima detectavel a 80% de poder (97.1mm) -- o teste NAO teria poder suficiente para detectar de forma confiavel uma quebra do tamanho real observado. O resultado INDETERMINADO e mais consistente com FALTA DE PODER (amostra pequena, n=1 posto) do que com ausencia de efeito real."
+  },
+  "out": {
+    "n_anos_serie_relativa": 43,
+    "curva_poder": {
+      "0": 0.0,
+      "5": 0.0,
+      "10": 0.0,
+      "15": 0.0,
+      "20": 0.21375,
+      "25": 0.48125,
+      "30": 0.60625,
+      "35": 0.67125,
+      "40": 0.7225,
+      "45": 0.7475,
+      "50": 0.84625,
+      "60": 0.88375,
+      "70": 0.875,
+      "80": 0.86,
+      "90": 0.885,
+      "100": 0.87625
+    },
+    "magnitude_minima_detectavel_80pct_mm": 47.65822784810127,
+    "magnitude_real_observada_mm": 2.69782991202346,
+    "diagnostico_poder_vs_efeito": "A magnitude REAL observada (2.7mm) e MENOR que a magnitude minima detectavel a 80% de poder (47.7mm) -- o teste NAO teria poder suficiente para detectar de forma confiavel uma quebra do tamanho real observado. O resultado INDETERMINADO e mais consistente com FALTA DE PODER (amostra pequena, n=1 posto) do que com ausencia de efeito real."
+  }
+}

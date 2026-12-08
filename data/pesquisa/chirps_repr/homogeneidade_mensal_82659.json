@@ -1,0 +1,234 @@
+{
+  "nota_metodo": "Series absolutas mensais do posto 82659 (sem preenchimento de ausencia). Testes de homogeneidade (Pettitt/SNHT/Buishand) rodados so no posto -- SNHT/Buishand nao se aplicam a series relativas de outra fonte, que ja foram testadas via Pettitt na serie relativa em veredito_h1h2h3_dados_reais.json (rodada anterior).",
+  "multiplicidade_pettitt_4_meses": {
+    "ago": {
+      "p_bruto": 0.7814089458410983,
+      "significativo_bonferroni": false,
+      "p_fdr": 0.7814089458410983,
+      "significativo_fdr": false
+    },
+    "set": {
+      "p_bruto": 0.22567237463411383,
+      "significativo_bonferroni": false,
+      "p_fdr": 0.45134474926822765,
+      "significativo_fdr": false
+    },
+    "out": {
+      "p_bruto": 0.09291870928398156,
+      "significativo_bonferroni": false,
+      "p_fdr": 0.37167483713592625,
+      "significativo_fdr": false
+    },
+    "nov": {
+      "p_bruto": 0.483261336846825,
+      "significativo_bonferroni": false,
+      "p_fdr": 0.6443484491290999,
+      "significativo_fdr": false
+    }
+  },
+  "limiar_bonferroni_4_testes": 0.0125,
+  "homogeneidade_posto_82659_por_mes": {
+    "ago": {
+      "n": 42,
+      "primeiro_ano": 1985,
+      "ultimo_ano": 2026,
+      "pettitt": {
+        "K": 109,
+        "p": 0.7814089458410983,
+        "ano_quebra_apontado": 1994
+      },
+      "snht": {
+        "T": 3.910386183984354,
+        "ano_quebra_apontado": 1993
+      },
+      "buishand": {
+        "Q": 5.61186339852624,
+        "R": 5.611863398526243,
+        "ano_quebra_apontado": 2006
+      }
+    },
+    "set": {
+      "n": 43,
+      "primeiro_ano": 1984,
+      "ultimo_ano": 2026,
+      "pettitt": {
+        "K": 172,
+        "p": 0.22567237463411383,
+        "ano_quebra_apontado": 2003
+      },
+      "snht": {
+        "T": 5.868673581728697,
+        "ano_quebra_apontado": 2003
+      },
+      "buishand": {
+        "Q": 7.923456268977566,
+        "R": 8.195821893736802,
+        "ano_quebra_apontado": 2003
+      }
+    },
+    "out": {
+      "n": 43,
+      "primeiro_ano": 1984,
+      "ultimo_ano": 2026,
+      "pettitt": {
+        "K": 204,
+        "p": 0.09291870928398156,
+        "ano_quebra_apontado": 2014
+      },
+      "snht": {
+        "T": 11.69551120147134,
+        "ano_quebra_apontado": 1987
+      },
+      "buishand": {
+        "Q": 8.608370934204503,
+        "R": 8.608370934204487,
+        "ano_quebra_apontado": 2014
+      }
+    },
+    "nov": {
+      "n": 42,
+      "primeiro_ano": 1984,
+      "ultimo_ano": 2026,
+      "pettitt": {
+        "K": 134,
+        "p": 0.483261336846825,
+        "ano_quebra_apontado": 2010
+      },
+      "snht": {
+        "T": 3.9740486546563307,
+        "ano_quebra_apontado": 2010
+      },
+      "buishand": {
+        "Q": 6.190410604767232,
+        "R": 6.393723484879322,
+        "ano_quebra_apontado": 2010
+      }
+    }
+  },
+  "comparacao_media_dp_pre_pos_quebra_anos_comuns": {
+    "set": {
+      "n_anos_pre_1985_1995": 11,
+      "n_anos_pos_1996": 30,
+      "anos_pre": [
+        1985,
+        1986,
+        1987,
+        1988,
+        1989,
+        1990,
+        1991,
+        1992,
+        1993,
+        1994,
+        1995
+      ],
+      "anos_pos_amostra_ate_10": [
+        1996,
+        1997,
+        1998,
+        1999,
+        2000,
+        2001,
+        2002,
+        2003,
+        2004,
+        2005
+      ],
+      "n_anos_pos_total": 30,
+      "posto_82659": {
+        "media_pre": 54.900000000000006,
+        "dp_pre": 36.29545426082996,
+        "media_pos": 49.583333333333336,
+        "dp_pos": 43.79953615982814,
+        "diferenca_media_pos_menos_pre": -5.31666666666667,
+        "razao_media_pos_sobre_pre": 0.9031572556162719
+      },
+      "serie_subst": {
+        "media_pre": 60.67272727272728,
+        "dp_pre": 24.404511505420096,
+        "media_pos": 30.365666666666666,
+        "dp_pos": 22.36191076336067,
+        "diferenca_media_pos_menos_pre": -30.307060606060613,
+        "razao_media_pos_sobre_pre": 0.5004829687343921
+      },
+      "chirps_envelope": {
+        "media_pre": 40.73636363636364,
+        "dp_pre": 17.25626105083443,
+        "media_pos": 30.719999999999995,
+        "dp_pos": 22.279964712409374,
+        "diferenca_media_pos_menos_pre": -10.016363636363646,
+        "razao_media_pos_sobre_pre": 0.7541173845123854
+      }
+    },
+    "out": {
+      "n_anos_pre_1985_1995": 11,
+      "n_anos_pos_1996": 30,
+      "anos_pre": [
+        1985,
+        1986,
+        1987,
+        1988,
+        1989,
+        1990,
+        1991,
+        1992,
+        1993,
+        1994,
+        1995
+      ],
+      "anos_pos_amostra_ate_10": [
+        1996,
+        1997,
+        1998,
+        1999,
+        2000,
+        2001,
+        2002,
+        2003,
+        2004,
+        2005
+      ],
+      "n_anos_pos_total": 30,
+      "posto_82659": {
+        "media_pre": 154.6818181818182,
+        "dp_pre": 63.393072463508474,
+        "media_pos": 115.21333333333331,
+        "dp_pos": 47.45026240495252,
+        "diferenca_media_pos_menos_pre": -39.46848484848488,
+        "razao_media_pos_sobre_pre": 0.7448408267215201
+      },
+      "serie_subst": {
+        "media_pre": 143.88818181818183,
+        "dp_pre": 46.59485182253116,
+        "media_pos": 107.32766666666667,
+        "dp_pos": 46.27502779919308,
+        "diferenca_media_pos_menos_pre": -36.56051515151516,
+        "razao_media_pos_sobre_pre": 0.7459102291130949
+      },
+      "chirps_envelope": {
+        "media_pre": 123.15454545454546,
+        "dp_pre": 49.34027490066028,
+        "media_pos": 105.04333333333334,
+        "dp_pos": 45.09477134101969,
+        "diferenca_media_pos_menos_pre": -18.11121212121212,
+        "razao_media_pos_sobre_pre": 0.8529391501193376
+      }
+    }
+  },
+  "leitura_h1_vs_h2": {
+    "set": {
+      "queda_no_posto": true,
+      "queda_em_serie_subst": true,
+      "magnitude_pct_posto": -9.684274438372803,
+      "magnitude_pct_serie_subst": -49.95170312656079,
+      "leitura": "queda TAMBEM presente no posto -- favorece H2 (sinal climatico real), nao decide por si so (posto=87km, n de anos pequeno)"
+    },
+    "out": {
+      "queda_no_posto": true,
+      "queda_em_serie_subst": true,
+      "magnitude_pct_posto": -25.515917327847994,
+      "magnitude_pct_serie_subst": -25.408977088690506,
+      "leitura": "queda TAMBEM presente no posto -- favorece H2 (sinal climatico real), nao decide por si so (posto=87km, n de anos pequeno)"
+    }
+  }
+}
