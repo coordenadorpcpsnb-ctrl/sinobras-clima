@@ -656,3 +656,80 @@ Isso **reproduz exatamente** o viés out-nov-dez de superestimativa do CHIRPS j�
   - `data/master_monthly.csv`: `631bf12589ed522ccedecde12602f53576786525704fe4a6a02e115080880528`
   - `docs/index.html`: `17005f29596aa51e9abb7f68c36b7db435f20c2ad408c54552c9387ad4fed341`
 - Nenhum arquivo de produção, modelo, cenário, balanço hídrico, gatilho, workflow ou PR foi tocado nesta rodada.
+
+---
+
+## Conclusões e uso operacional (fechamento da fase CHIRPS-REPR)
+
+Esta seção fecha a investigação da quebra de setembro, depois de três
+rodadas sucessivas que trouxeram dados cada vez mais rigorosos: satélite
+contra satélite (rodadas anteriores), depois satélite contra o único
+posto convencional real disponível na região (`82659`, ARAGUAINA/TO,
+~87km da borda do envelope — ver `data/pesquisa/chirps_repr/raw_externo/`
+e `veredito_h1h2h3_dados_reais.json`), e por fim homogeneidade mensal e
+poder estatístico desse mesmo posto (`homogeneidade_mensal_82659.json`,
+`poder_estatistico_82659.json`).
+
+**O que é confiável:**
+
+- **CHIRPS no envelope real das fazendas** (`data/fazendas.geojson`,
+  zonal) continua a fonte primária correta para o pipeline de produção
+  — nenhum achado desta fase muda essa recomendação, que já estava em
+  produção desde a correção de localização (`claude/fix-localizacao-envelope`,
+  armadilha 10 do `CLAUDE.md`).
+- A concordância regional do CHIRPS contra estações reais é, em geral,
+  **boa**: das 5 estações com dado diário real comparado nesta fase,
+  `A044` (Araguatins, 9,6km do envelope — a mais próxima) teve a melhor
+  concordância (KGE=0,906, correlação=0,912, ver
+  `representatividade_chirps_estacoes.json`); mesmo a pior (`A224`,
+  Estreito, KGE=0,517) não indica problema estrutural, só maior ruído
+  local.
+- A homogeneidade mensal absoluta do posto `82659` **não aponta nenhuma
+  quebra significativa** em ago/set/out/nov no período completo
+  1984-2026 (Pettitt/SNHT/Buishand, Bonferroni e FDR — nenhum mês
+  sobrevive a correção; o mais próximo, out, tem p=0,09 sem correção e
+  aponta ano de quebra 2014, não 1994-96).
+
+**O que permanece incerto:**
+
+- A causa exata da quebra de setembro (e, em menor grau, outubro) em
+  `data/serie_subst.csv` em 1994-96 **continua INDETERMINADA** entre as
+  3 hipóteses (H1 artefato de composição, H2 sinal climático real, H3
+  inomogeneidade do próprio CHIRPS). Isso não mudou nesta rodada final.
+- A simulação de poder estatístico explica **por quê**: em setembro, a
+  magnitude real do "excesso" de queda em `serie_subst` (acima do que o
+  posto mostra) é de 25,1mm, mas o teste só teria 80% de poder para
+  detectar quebras a partir de ~97mm nesta amostra; em outubro, 2,7mm
+  observado contra ~48mm necessário. Ou seja: **a amostra (1 único
+  posto, a 87km) é pequena demais para decidir isso com confiança — não
+  é que não haja efeito, é que não há rede de postos suficiente para
+  medi-lo**. Essa é a conclusão central desta fase.
+- Setembro e outubro são, adicionalmente, os meses onde o posto e
+  `serie_subst` mais DIVERGEM em magnitude de queda (set: posto -9,7%
+  vs. `serie_subst` -50,0%; out: -25,5% vs. -25,4%, estas sim muito
+  parecidas) — outubro é mais consistente com H2 (sinal real) que
+  setembro, mas nenhum dos dois atinge significância estatística.
+
+**Recomendações (sem alterar produção nesta fase):**
+
+1. **Manter `data/serie_subst.csv` como está.** Nenhuma correção,
+   homogeneização ou substituição é justificada agora — o veredito é
+   INDETERMINADO, não SUSTENTADO, e qualquer correção sem causa
+   identificada arriscaria introduzir um viés novo no lugar de um
+   antigo.
+2. **Considerar comunicar setembro/outubro com faixa de incerteza**, em
+   vez de valor único, em material executivo que dependa fortemente
+   desses meses — a climatologia desse trimestre tem incerteza adicional
+   não resolvida por esta investigação.
+3. **Validação contínua futura**: se a Sinobras disponibilizar as 6
+   estações climáticas próprias mencionadas em rodadas anteriores, ou
+   se o INMET licenciar/liberar novos postos na região do Bico do
+   Papagaio, repetir este teste relativo — com mais de 1 posto, o poder
+   estatístico sobe e o veredito pode finalmente ser decidido. `A044`
+   (Araguatins) é o melhor candidato de comparação contínua disponível
+   hoje, dada a proximidade e o KGE.
+4. Esta fase de pesquisa (branch `claude/chirps-repr-v2`) fica preservada
+   na `main` via PR de documentação (ver changelog do repositório) —
+   nenhum arquivo de produção é afetado por essa preservação.
+
+Resumo executivo (1 página, linguagem não-técnica): `docs/chirps-repr-resumo-executivo.md`.
