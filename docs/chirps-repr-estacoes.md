@@ -23,8 +23,8 @@ rodada — ver item 1).
 ## 2. Catálogo de estações INMET — obtido manualmente, validado
 
 O responsável do projeto disponibilizou manualmente
-`scripts/pesquisa/chirps_repr/catalogo_inmet_M.json` (convencionais) e
-`catalogo_inmet_T.json` (automáticas), commitados diretamente
+`data/pesquisa/chirps_repr/raw_externo/catalogo_inmet_M.json` (convencionais) e
+`data/pesquisa/chirps_repr/raw_externo/catalogo_inmet_T.json` (automáticas), commitados diretamente
 (`d7d7ee9`, "catálogo INMET obtido manualmente em 08/12/2026",
 `apitempo.inmet.gov.br/estacoes/M` e `/estacoes/T`).
 
@@ -34,7 +34,7 @@ dois arquivos, sem erro):
 | arquivo | SHA-256 | n total | tipo confirmado (100% homogêneo) |
 |---|---|---|---|
 | `catalogo_inmet_M.json` | `3d50c496...` | 85 | Convencional |
-| `catalogo_inmet_T.json` | `b405aa70...` | 665 | Automatica |
+| `data/pesquisa/chirps_repr/raw_externo/catalogo_inmet_T.json` | `b405aa70...` | 665 | Automatica |
 
 Proveniência completa (URL, data, SHA-256, contagem por UF) registrada
 em `data/pesquisa/chirps_repr/raw_externo/manifesto_catalogo_inmet.json`.

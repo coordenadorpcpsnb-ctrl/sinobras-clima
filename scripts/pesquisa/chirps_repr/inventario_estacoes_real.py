@@ -2,8 +2,10 @@
 """
 inventario_estacoes_real.py — Fase CHIRPS-REPR.
 
-Roda o catálogo INMET real (scripts/pesquisa/chirps_repr/catalogo_inmet_{M,T}.json,
-obtido manualmente pelo responsável do projeto em 08/12/2026, commit d7d7ee9)
+Roda o catálogo INMET real (data/pesquisa/chirps_repr/raw_externo/catalogo_inmet_{M,T}.json,
+obtido manualmente pelo responsável do projeto em 08/12/2026, commit d7d7ee9;
+movido de scripts/pesquisa/chirps_repr/ para data/.../raw_externo/ no commit
+que introduziu esta nota, por organização — mesmo conteúdo/hash)
 contra as funções já prontas de inmet_estacoes.py (distância até a borda do
 envelope real das fazendas, cobertura temporal da quebra 1985-2005,
 classificação de prioridade) e filtra para TO/MA/PA.
@@ -16,6 +18,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+CATALOGO_DIR = ROOT / 'data' / 'pesquisa' / 'chirps_repr' / 'raw_externo'
 sys.path.insert(0, str(Path(__file__).parent))
 
 import inmet_estacoes as ie  # noqa: E402
@@ -24,8 +27,8 @@ UFS_INTERESSE = ('TO', 'MA', 'PA')
 
 
 def main():
-    m = json.load(open(Path(__file__).parent / 'catalogo_inmet_M.json', encoding='utf-8'))
-    t = json.load(open(Path(__file__).parent / 'catalogo_inmet_T.json', encoding='utf-8'))
+    m = json.load(open(CATALOGO_DIR / 'catalogo_inmet_M.json', encoding='utf-8'))
+    t = json.load(open(CATALOGO_DIR / 'catalogo_inmet_T.json', encoding='utf-8'))
     catalogo = ie.carregar_catalogo(m) + ie.carregar_catalogo(t)
 
     filtrado = [e for e in catalogo if e['uf'] in UFS_INTERESSE]

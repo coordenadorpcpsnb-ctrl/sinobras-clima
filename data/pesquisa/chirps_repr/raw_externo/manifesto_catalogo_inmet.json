@@ -1,6 +1,6 @@
 {
   "catalogo_inmet_M.json": {
-    "localizacao": "scripts/pesquisa/chirps_repr/catalogo_inmet_M.json",
+    "localizacao": "data/pesquisa/chirps_repr/raw_externo/catalogo_inmet_M.json",
     "fonte": "Catalogo de estacoes convencionais do INMET (apitempo.inmet.gov.br/estacoes/M), obtido manualmente pelo responsavel do projeto pelo navegador (consulta automatizada bloqueada nesta sessao)",
     "url_origem": "https://apitempo.inmet.gov.br/estacoes/M",
     "data_informada_no_commit": "2026-12-08",
@@ -12,7 +12,7 @@
     "n_por_uf_top10": {"MG": 13, "PA": 8, "BA": 7, "RJ": 6, "GO": 6, "RS": 6, "TO": 5, "PB": 5, "AM": 5, "RN": 4}
   },
   "catalogo_inmet_T.json": {
-    "localizacao": "scripts/pesquisa/chirps_repr/catalogo_inmet_T.json",
+    "localizacao": "data/pesquisa/chirps_repr/raw_externo/catalogo_inmet_T.json",
     "fonte": "Catalogo de estacoes automaticas do INMET (apitempo.inmet.gov.br/estacoes/T), obtido manualmente pelo responsavel do projeto pelo navegador (consulta automatizada bloqueada nesta sessao)",
     "url_origem": "https://apitempo.inmet.gov.br/estacoes/T",
     "data_informada_no_commit": "2026-12-08",

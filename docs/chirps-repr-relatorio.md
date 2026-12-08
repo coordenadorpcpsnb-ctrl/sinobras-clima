@@ -321,6 +321,191 @@ privacidade e confirmação dos hashes protegidos antes/depois.
 
 ---
 
+## 0bis. VEREDITO FINAL — com dados reais INMET/BDMEP (04–08/12/2026)
+
+**Esta seção substitui, para fins de decisão, o veredito H1 SUSTENTADA
+(MODERADA-FORTE) da seção 1/6 abaixo** — aquele veredito foi calculado
+só entre fontes de satélite (CHIRPS × ERA5-Land), sem nenhum pluviômetro
+real. Esta rodada finalmente teve acesso a 5 estações INMET reais
+(catálogo disponibilizado manualmente em `d7d7ee9`, dados diários do
+BDMEP disponibilizados em `b2d73c9`) e o resultado muda a conclusão.
+As seções 1-11 abaixo ficam preservadas como registro histórico do que
+foi concluído com a evidência disponível em cada momento — não foram
+apagadas, mas **não são mais a conclusão vigente**.
+
+### 0bis.1 Controle de qualidade (diário → mensal)
+
+5 estações: `82659` (ARAGUAINA/TO, convencional, 1984–2026), `A021`
+(ARAGUAINA/TO, automática, 2007+), `A044` (ARAGUATINS/TO, automática,
+2009+, **9,6km da borda do envelope — a mais próxima**), `A224`
+(ESTREITO/MA, automática, 2008+), `A225` (IMPERATRIZ/MA, automática,
+situação **Pane**, 2008+). Parser e QC em
+`scripts/pesquisa/chirps_repr/qc_inmet_real.py`: mês só é aceito se
+**todos** os dias do calendário tiverem valor válido (mesma disciplina
+de `_chirps.py`/`_openmeteo.py` de produção); `null` nunca vira zero;
+sequência ≥5 dias com o mesmo valor não-zero é tratada como sensor
+travado (excluída); valor ≥30mm seguido de ≥3 dias em 0/`null` com pelo
+menos 1 `null` bruto no meio é tratado como acumulado de falha
+(excluído) — limiares documentados no docstring do script, nunca
+aplicados silenciosamente.
+
+| estação | dias brutos | % ausente (bruto) | meses válidos | período válido |
+|---|---|---|---|---|
+| 82659 | — | 0,09% | 497 | 1984-09 a 2026-11 |
+| A021 | — | 25,34% | 121 | 2007-02 a 2026-11 |
+| A044 | — | 28,27% | 128 | 2009-04 a 2026-11 |
+| A224 | — | 31,66% | 129 | 2008-04 a 2026-11 |
+| A225 | — | 20,95% | 156 | 2008-04 a 2024-10 |
+
+(`data/pesquisa/chirps_repr/raw_externo/qc_resumo_inmet_real.json`;
+séries mensais em `inmet_<codigo>_mensal.csv` no mesmo diretório.)
+`82659` tem **246/252 meses válidos (97,6%) em 1985-2005** — cobertura
+excelente para testar a quebra. As 4 automáticas começam em 2007-2009,
+**não cobrem o período da quebra** — usadas só para representatividade
+recente do CHIRPS (0bis.3), nunca para o teste de quebra.
+
+### 0bis.2 Homogeneidade de `82659`
+
+**Limitação central, declarada e não contornada**: nenhuma estação
+vizinha tem cobertura comparável (as 4 automáticas começam 23-25 anos
+depois) — a homogeneidade de `82659` **não pode ser verificada por
+dupla-massa/comparação com posto vizinho** nesta rodada. Testada só
+internamente e contra satélite no mesmo ponto
+(`scripts/pesquisa/chirps_repr/homogeneidade_82659.py`,
+`data/pesquisa/chirps_repr/homogeneidade_82659.json`):
+
+- Série anual (34 anos completos, 1985-2025): Pettitt K=94, **p=0,54**
+  (não significativo).
+- Acumulado ago-nov anual (41 anos): Pettitt K=102, **p=0,83** (não
+  significativo).
+- Contra CHIRPS no **mesmo ponto** da própria estação (486 meses
+  sobrepostos, 1984-2025), Pettitt na diferença mês a mês ago-nov:
+  p entre 0,57 e 1,0 em todos os 4 meses — nenhuma quebra detectada.
+- Contra ERA5-Land no mesmo ponto: **indisponível nesta rodada**
+  (Open-Meteo com rate-limit/conexão instável persistente mesmo com
+  retry e backoff de até 60s — registrado como lacuna, não forçado).
+
+`82659` aparece internamente homogênea pelos testes aplicáveis, mas a
+ausência de um vizinho de cobertura comparável é uma limitação real,
+não resolvida.
+
+### 0bis.3 Veredito H1/H2/H3 — com `82659` (único posto com cobertura do período)
+
+Teste relativo (Pettitt sobre a diferença `posto - fonte`, mês a mês
+ago-nov, `scripts/pesquisa/chirps_repr/veredito_h1h2h3.py`,
+`data/pesquisa/chirps_repr/veredito_h1h2h3_dados_reais.json`), com
+Bonferroni/FDR sobre os 12 testes (3 fontes × 4 meses):
+
+| fonte vs. 82659 | ago (p) | set (p) | out (p) | nov (p) |
+|---|---|---|---|---|
+| `serie_subst` | 0,79 | 0,23 | 0,30 | 0,14 |
+| CHIRPS-envelope | 0,59 | 1,00 | 0,11 | 1,00 |
+| ERA5Land-envelope | 0,12 | 0,84 | 1,00 | 0,17 |
+
+**Nenhum dos 12 testes é significativo a p<0,05** (o menor é p=0,11) —
+nem antes nem depois de Bonferroni/FDR. Interessante: o ano apontado
+pelo teste `serie_subst` vs. `82659` em setembro é **1996**, bem
+próximo do ano historicamente suspeito — mas com p=0,23, não é
+estatisticamente significativo dado o ruído da comparação (87km de
+distância, 1 único posto).
+
+**Veredito**: nenhuma das 3 fontes mostra quebra relativa
+estatisticamente significativa contra o único pluviômetro real
+disponível. Lido pela regra pedida (quebra só em `serie_subst` → H1;
+em todas → H2; só em CHIRPS/ERA5 e ausente no posto → H3; resto →
+INDETERMINADO), o padrão observado é **nenhuma quebra significativa em
+nenhuma fonte** → **INDETERMINADO**, não H1.
+
+**Isso NÃO é a mesma coisa que "H1 rejeitada"**: ausência de
+significância com 1 único posto a 87km é evidência fraca, não prova de
+ausência de quebra. O veredito correto, honesto com o tamanho da
+amostra, é: **a suspeita de H1 (artefato de composição), sustentada
+nas rodadas anteriores só por comparação satélite-satélite, não se
+confirma contra o único pluviômetro real disponível — mas a amostra
+(n=1 posto) é pequena demais para a rejeitar com confiança também.
+Classificação final: INDETERMINADO**, revisando para baixo a
+classificação anterior de SUSTENTADA (MODERADA-FORTE).
+
+### 0bis.4 Representatividade do CHIRPS (Etapa E.1) — com dados reais
+
+CHIRPS no ponto de cada estação vs. a série mensal real (QC aplicado),
+`scripts/pesquisa/chirps_repr/representatividade_chirps.py`,
+`data/pesquisa/chirps_repr/representatividade_chirps_estacoes.json`:
+
+| estação | dist. envelope | n meses | correlação | RMSE | KGE | acerto seco/chuvoso |
+|---|---|---|---|---|---|---|
+| **A044** (Araguatins) | **9,6km** | 126 | 0,912 | 52,0mm | **0,906** | 92,1% |
+| 82659 (Araguaína) | 87,2km | 486 | 0,918 | 52,1mm | 0,891 | 91,4% |
+| A021 (Araguaína) | 87,2km | 119 | 0,911 | 54,8mm | 0,889 | 94,1% |
+| A225 (Imperatriz, Pane) | 67,8km | 156 | 0,842 | 72,8mm | 0,749 | 93,6% |
+| A224 (Estreito) | 69,6km | 128 | 0,772 | 79,4mm | 0,517 | 85,9% |
+
+**A044, a estação mais próxima do envelope real (9,6km), tem a melhor
+representatividade do CHIRPS entre as 5** (KGE=0,906) — um resultado
+tranquilizador para o uso do CHIRPS no envelope. `A224` (Estreito) é a
+pior (KGE=0,517), com viés forte e positivo em jan-mar (+83 a +109mm) —
+sinal de que o CHIRPS pode superestimar bastante em alguns pontos
+específicos fora do envelope, não generalizável para a região toda.
+
+Viés por mês de `82659` com CHIRPS no próprio ponto: positivo em
+jan-mai (+0,5 a +12,2mm), negativo em jun-dez (−2,5 a −14,9mm) — mais
+forte em out-dez, mesma direção (CHIRPS mais baixo que a estação) já
+registrada anteriormente neste relatório para outras comparações.
+
+**POD/FAR de dia de chuva e data de início da chuvosa (pedido para
+A044): não calculado nesta rodada.** A função núcleo de produção
+reaproveitada aqui (`_buscar_prec_chirps_geom`) só agrega e devolve
+totais mensais, por desenho — não preserva o registro diário bruto.
+Calcular POD/FAR exigiria uma chamada separada ao ClimateSERV
+preservando os dados diários, fora do que as funções de produção já
+existentes expõem. Registrado como lacuna explícita
+(`representatividade_chirps.py::pod_far_chuva`), não estimado nem
+contornado.
+
+### 0bis.5 Recomendação
+
+**Como H1 não foi confirmada nem rejeitada com confiança (INDETERMINADO,
+não SUSTENTADA)**, não se recomenda nenhum tratamento/homogeneização de
+`data/serie_subst.csv` nesta fase — seria uma correção para um problema
+que os dados disponíveis não confirmam existir. Se o usuário quiser
+reduzir essa incerteza no futuro, o caminho mais direto é: (a) obter
+mais estações convencionais de cobertura longa na região (não
+automáticas, que não cobrem o período da quebra), e/ou (b) obter dados
+de 1-2 postos ANA (pluviométricos, história mais longa que o INMET
+convencional em algumas regiões) quando o bloqueio de rede permitir.
+Nenhuma mudança de código/dados de produção é proposta aqui.
+
+**Resumo executivo (linguagem acessível)**: investigamos se uma
+mudança estranha nos dados de chuva históricos (por volta de 1994-96)
+era um problema real do clima, do satélite que usamos, ou simplesmente
+um erro de como os dados antigos foram montados. Com satélites, a
+pior hipótese (erro de montagem) parecia a mais provável. Mas quando
+comparamos com um posto de chuva real (87km da área das fazendas, o
+único com histórico longo que conseguimos acesso até agora), essa
+mudança não aparece de forma clara — o que quer dizer que ainda não
+temos certeza do que causou aquele comportamento estranho há 30 anos.
+A boa notícia prática: o satélite (CHIRPS) que o painel usa hoje
+concorda bem com o posto de chuva real MAIS PRÓXIMO da área das
+fazendas (9,6km), o que dá confiança de que os números atuais do
+painel são razoáveis — a incerteza é só sobre um trecho antigo e
+específico da série histórica (1994-96), que não afeta a previsão
+usada para decidir a época de plantio hoje.
+
+### 0bis.6 Verificações desta rodada
+
+Hashes de `data/serie_subst.csv`/`data/master_monthly.csv`/
+`docs/index.html` confirmados idênticos antes/depois (nada em produção
+tocado). Varredura de privacidade (itens proibidos da política
+vigente: polígono individual de fazenda, nome de fazenda, série por
+fazenda, credencial) sem ocorrências. Coordenadas das 5 estações e do
+município de Tocantinópolis usadas livremente — são dado público de
+estação/município, permitido pela política do CLAUDE.md. Catálogos
+INMET movidos de `scripts/pesquisa/chirps_repr/` para
+`data/pesquisa/chirps_repr/raw_externo/` por organização (mesmo
+conteúdo/hash, só o caminho).
+
+---
+
 ## 1. Resumo executivo
 
 A série histórica de chuva usada no sistema (`data/serie_subst.csv`) tem uma quebra estatística real em setembro, por volta de 1994 — isso já era sabido. A pergunta desta fase era: essa quebra é um **sinal climático real**, um **problema do próprio CHIRPS** (satélite), ou um **artefato de como a série foi montada** (emenda de fontes diferentes)? A resposta, com os dados disponíveis nesta rodada, aponta para **artefato de composição (H1)**: quando comparamos a mesma série com CHIRPS completo e com outra reanálise (ERA5-Land) no mesmo ponto, nenhuma das duas mostra quebra no mesmo ano — os sinais fracos que elas têm aparecem em anos diferentes e dispersos (2006, 1990, 2002, 1989), e desaparecem depois de corrigir para múltiplos testes. Isso é consistente com a quebra vir de uma **troca de fonte dentro da própria `serie_subst.csv`** por volta de 1996, não de um evento climático real nem de um defeito do satélite. Não foi possível confirmar isso com pluviômetros de verdade nesta rodada — a ANA continua bloqueada e o INMET só deu acesso ao catálogo de estações, não aos dados de chuva. **Achado novo e relevante para decisão**: as 3 séries "municipais" usadas para a parte antiga da série (1981-1995) são estatisticamente indistinguíveis de dados de satélite/grade (correlação >0,88 com CHIRPS), não de pluviômetro — reforça que rotular esse trecho como "MERRA-2" ou "estação" no README é uma afirmação não sustentada pelos dados do próprio repositório.

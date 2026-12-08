@@ -1,0 +1,742 @@
+{
+  "limitacao_central": "Apenas 82659 (convencional, ARAGUAINA/TO, ~87km da borda do envelope) cobre o periodo investigado da quebra (1985-2005); as 4 estacoes automaticas comecam em 2007-2009 e NAO permitem testar a quebra de 1994-96 diretamente. O teste de quebra ago-nov abaixo so e executado contra 82659 -- 1 unico posto, a 87km, nao uma rede. Qualquer veredito aqui e limitado por essa amostra de 1.",
+  "serie_subst": {
+    "82659": {
+      "n_meses_sobrepostos": 496,
+      "periodo_sobreposto": "1984-2026",
+      "cobre_periodo_da_quebra_1985_2005": true,
+      "pettitt_diferenca_por_mes_agonov": {
+        "ago": {
+          "n": 42,
+          "K": 108,
+          "p": 0.7949376123718405,
+          "ano_quebra_apontado": 2006,
+          "significativo_p05": false
+        },
+        "set": {
+          "n": 43,
+          "K": 172,
+          "p": 0.22567237463411383,
+          "ano_quebra_apontado": 1996,
+          "significativo_p05": false
+        },
+        "out": {
+          "n": 43,
+          "K": 160,
+          "p": 0.30274898592268173,
+          "ano_quebra_apontado": 2010,
+          "significativo_p05": false
+        },
+        "nov": {
+          "n": 41,
+          "K": 178,
+          "p": 0.1354073333240971,
+          "ano_quebra_apontado": 1998,
+          "significativo_p05": false
+        }
+      }
+    },
+    "A021": {
+      "n_meses_sobrepostos": 120,
+      "periodo_sobreposto": "2007-2026",
+      "cobre_periodo_da_quebra_1985_2005": false,
+      "pettitt_diferenca_por_mes_agonov": {
+        "ago": {
+          "n": 10,
+          "K": 9,
+          "p": 1.0,
+          "ano_quebra_apontado": 2022,
+          "significativo_p05": false
+        },
+        "set": {
+          "n": 10,
+          "K": 9,
+          "p": 1.0,
+          "ano_quebra_apontado": 2007,
+          "significativo_p05": false
+        },
+        "out": {
+          "n": 9,
+          "nota": "amostra insuficiente para Pettitt (<10)"
+        },
+        "nov": {
+          "n": 7,
+          "nota": "amostra insuficiente para Pettitt (<10)"
+        }
+      }
+    },
+    "A044": {
+      "n_meses_sobrepostos": 127,
+      "periodo_sobreposto": "2009-2026",
+      "cobre_periodo_da_quebra_1985_2005": false,
+      "pettitt_diferenca_por_mes_agonov": {
+        "ago": {
+          "n": 10,
+          "K": 10,
+          "p": 1.0,
+          "ano_quebra_apontado": 2024,
+          "significativo_p05": false
+        },
+        "set": {
+          "n": 12,
+          "K": 13,
+          "p": 1.0,
+          "ano_quebra_apontado": 2013,
+          "significativo_p05": false
+        },
+        "out": {
+          "n": 9,
+          "nota": "amostra insuficiente para Pettitt (<10)"
+        },
+        "nov": {
+          "n": 7,
+          "nota": "amostra insuficiente para Pettitt (<10)"
+        }
+      }
+    },
+    "A224": {
+      "n_meses_sobrepostos": 128,
+      "periodo_sobreposto": "2008-2026",
+      "cobre_periodo_da_quebra_1985_2005": false,
+      "pettitt_diferenca_por_mes_agonov": {
+        "ago": {
+          "n": 11,
+          "K": 16,
+          "p": 0.6944021224552595,
+          "ano_quebra_apontado": 2009,
+          "significativo_p05": false
+        },
+        "set": {
+          "n": 13,
+          "K": 16,
+          "p": 1.0,
+          "ano_quebra_apontado": 2009,
+          "significativo_p05": false
+        },
+        "out": {
+          "n": 11,
+          "K": 10,
+          "p": 1.0,
+          "ano_quebra_apontado": 2011,
+          "significativo_p05": false
+        },
+        "nov": {
+          "n": 14,
+          "K": 30,
+          "p": 0.31867372243306663,
+          "ano_quebra_apontado": 2017,
+          "significativo_p05": false
+        }
+      }
+    },
+    "A225": {
+      "n_meses_sobrepostos": 156,
+      "periodo_sobreposto": "2008-2024",
+      "cobre_periodo_da_quebra_1985_2005": false,
+      "pettitt_diferenca_por_mes_agonov": {
+        "ago": {
+          "n": 14,
+          "K": 19,
+          "p": 0.9573487696579551,
+          "ano_quebra_apontado": 2010,
+          "significativo_p05": false
+        },
+        "set": {
+          "n": 16,
+          "K": 19,
+          "p": 1.0,
+          "ano_quebra_apontado": 2017,
+          "significativo_p05": false
+        },
+        "out": {
+          "n": 13,
+          "K": 10,
+          "p": 1.0,
+          "ano_quebra_apontado": 2011,
+          "significativo_p05": false
+        },
+        "nov": {
+          "n": 13,
+          "K": 22,
+          "p": 0.5861140896856842,
+          "ano_quebra_apontado": 2020,
+          "significativo_p05": false
+        }
+      }
+    }
+  },
+  "CHIRPS_envelope": {
+    "82659": {
+      "n_meses_sobrepostos": 486,
+      "periodo_sobreposto": "1984-2025",
+      "cobre_periodo_da_quebra_1985_2005": true,
+      "pettitt_diferenca_por_mes_agonov": {
+        "ago": {
+          "n": 41,
+          "K": 120,
+          "p": 0.5882435677573551,
+          "ano_quebra_apontado": 2006,
+          "significativo_p05": false
+        },
+        "set": {
+          "n": 42,
+          "K": 92,
+          "p": 1.0,
+          "ano_quebra_apontado": 2003,
+          "significativo_p05": false
+        },
+        "out": {
+          "n": 42,
+          "K": 193,
+          "p": 0.10505185787510468,
+          "ano_quebra_apontado": 2010,
+          "significativo_p05": false
+        },
+        "nov": {
+          "n": 41,
+          "K": 78,
+          "p": 1.0,
+          "ano_quebra_apontado": 2016,
+          "significativo_p05": false
+        }
+      }
+    },
+    "A021": {
+      "n_meses_sobrepostos": 110,
+      "periodo_sobreposto": "2007-2025",
+      "cobre_periodo_da_quebra_1985_2005": false,
+      "pettitt_diferenca_por_mes_agonov": {
+        "ago": {
+          "n": 9,
+          "nota": "amostra insuficiente para Pettitt (<10)"
+        },
+        "set": {
+          "n": 9,
+          "nota": "amostra insuficiente para Pettitt (<10)"
+        },
+        "out": {
+          "n": 8,
+          "nota": "amostra insuficiente para Pettitt (<10)"
+        },
+        "nov": {
+          "n": 7,
+          "nota": "amostra insuficiente para Pettitt (<10)"
+        }
+      }
+    },
+    "A044": {
+      "n_meses_sobrepostos": 117,
+      "periodo_sobreposto": "2009-2025",
+      "cobre_periodo_da_quebra_1985_2005": false,
+      "pettitt_diferenca_por_mes_agonov": {
+        "ago": {
+          "n": 9,
+          "nota": "amostra insuficiente para Pettitt (<10)"
+        },
+        "set": {
+          "n": 11,
+          "K": 14,
+          "p": 0.8897896657432863,
+          "ano_quebra_apontado": 2011,
+          "significativo_p05": false
+        },
+        "out": {
+          "n": 8,
+          "nota": "amostra insuficiente para Pettitt (<10)"
+        },
+        "nov": {
+          "n": 7,
+          "nota": "amostra insuficiente para Pettitt (<10)"
+        }
+      }
+    },
+    "A224": {
+      "n_meses_sobrepostos": 127,
+      "periodo_sobreposto": "2008-2025",
+      "cobre_periodo_da_quebra_1985_2005": false,
+      "pettitt_diferenca_por_mes_agonov": {
+        "ago": {
+          "n": 11,
+          "K": 16,
+          "p": 0.6944021224552595,
+          "ano_quebra_apontado": 2009,
+          "significativo_p05": false
+        },
+        "set": {
+          "n": 13,
+          "K": 16,
+          "p": 1.0,
+          "ano_quebra_apontado": 2009,
+          "significativo_p05": false
+        },
+        "out": {
+          "n": 11,
+          "K": 10,
+          "p": 1.0,
+          "ano_quebra_apontado": 2011,
+          "significativo_p05": false
+        },
+        "nov": {
+          "n": 14,
+          "K": 30,
+          "p": 0.31867372243306663,
+          "ano_quebra_apontado": 2017,
+          "significativo_p05": false
+        }
+      }
+    },
+    "A225": {
+      "n_meses_sobrepostos": 156,
+      "periodo_sobreposto": "2008-2024",
+      "cobre_periodo_da_quebra_1985_2005": false,
+      "pettitt_diferenca_por_mes_agonov": {
+        "ago": {
+          "n": 14,
+          "K": 16,
+          "p": 1.0,
+          "ano_quebra_apontado": 2019,
+          "significativo_p05": false
+        },
+        "set": {
+          "n": 16,
+          "K": 20,
+          "p": 1.0,
+          "ano_quebra_apontado": 2017,
+          "significativo_p05": false
+        },
+        "out": {
+          "n": 13,
+          "K": 10,
+          "p": 1.0,
+          "ano_quebra_apontado": 2019,
+          "significativo_p05": false
+        },
+        "nov": {
+          "n": 13,
+          "K": 22,
+          "p": 0.5861140896856842,
+          "ano_quebra_apontado": 2020,
+          "significativo_p05": false
+        }
+      }
+    }
+  },
+  "ERA5Land_envelope": {
+    "82659": {
+      "n_meses_sobrepostos": 486,
+      "periodo_sobreposto": "1984-2025",
+      "cobre_periodo_da_quebra_1985_2005": true,
+      "pettitt_diferenca_por_mes_agonov": {
+        "ago": {
+          "n": 41,
+          "K": 182,
+          "p": 0.11981050657575107,
+          "ano_quebra_apontado": 2014,
+          "significativo_p05": false
+        },
+        "set": {
+          "n": 42,
+          "K": 105,
+          "p": 0.8361511818646923,
+          "ano_quebra_apontado": 2012,
+          "significativo_p05": false
+        },
+        "out": {
+          "n": 42,
+          "K": 79,
+          "p": 1.0,
+          "ano_quebra_apontado": 1986,
+          "significativo_p05": false
+        },
+        "nov": {
+          "n": 41,
+          "K": 170,
+          "p": 0.1715511346950529,
+          "ano_quebra_apontado": 2007,
+          "significativo_p05": false
+        }
+      }
+    },
+    "A021": {
+      "n_meses_sobrepostos": 110,
+      "periodo_sobreposto": "2007-2025",
+      "cobre_periodo_da_quebra_1985_2005": false,
+      "pettitt_diferenca_por_mes_agonov": {
+        "ago": {
+          "n": 9,
+          "nota": "amostra insuficiente para Pettitt (<10)"
+        },
+        "set": {
+          "n": 9,
+          "nota": "amostra insuficiente para Pettitt (<10)"
+        },
+        "out": {
+          "n": 8,
+          "nota": "amostra insuficiente para Pettitt (<10)"
+        },
+        "nov": {
+          "n": 7,
+          "nota": "amostra insuficiente para Pettitt (<10)"
+        }
+      }
+    },
+    "A044": {
+      "n_meses_sobrepostos": 117,
+      "periodo_sobreposto": "2009-2025",
+      "cobre_periodo_da_quebra_1985_2005": false,
+      "pettitt_diferenca_por_mes_agonov": {
+        "ago": {
+          "n": 9,
+          "nota": "amostra insuficiente para Pettitt (<10)"
+        },
+        "set": {
+          "n": 11,
+          "K": 16,
+          "p": 0.6944021224552595,
+          "ano_quebra_apontado": 2011,
+          "significativo_p05": false
+        },
+        "out": {
+          "n": 8,
+          "nota": "amostra insuficiente para Pettitt (<10)"
+        },
+        "nov": {
+          "n": 7,
+          "nota": "amostra insuficiente para Pettitt (<10)"
+        }
+      }
+    },
+    "A224": {
+      "n_meses_sobrepostos": 127,
+      "periodo_sobreposto": "2008-2025",
+      "cobre_periodo_da_quebra_1985_2005": false,
+      "pettitt_diferenca_por_mes_agonov": {
+        "ago": {
+          "n": 11,
+          "K": 30,
+          "p": 0.04851602690856454,
+          "ano_quebra_apontado": 2014,
+          "significativo_p05": true
+        },
+        "set": {
+          "n": 13,
+          "K": 32,
+          "p": 0.14902508269087095,
+          "ano_quebra_apontado": 2014,
+          "significativo_p05": false
+        },
+        "out": {
+          "n": 11,
+          "K": 10,
+          "p": 1.0,
+          "ano_quebra_apontado": 2011,
+          "significativo_p05": false
+        },
+        "nov": {
+          "n": 14,
+          "K": 30,
+          "p": 0.31867372243306663,
+          "ano_quebra_apontado": 2017,
+          "significativo_p05": false
+        }
+      }
+    },
+    "A225": {
+      "n_meses_sobrepostos": 156,
+      "periodo_sobreposto": "2008-2024",
+      "cobre_periodo_da_quebra_1985_2005": false,
+      "pettitt_diferenca_por_mes_agonov": {
+        "ago": {
+          "n": 14,
+          "K": 30,
+          "p": 0.31867372243306663,
+          "ano_quebra_apontado": 2017,
+          "significativo_p05": false
+        },
+        "set": {
+          "n": 16,
+          "K": 54,
+          "p": 0.035898010326809233,
+          "ano_quebra_apontado": 2015,
+          "significativo_p05": true
+        },
+        "out": {
+          "n": 13,
+          "K": 14,
+          "p": 1.0,
+          "ano_quebra_apontado": 2012,
+          "significativo_p05": false
+        },
+        "nov": {
+          "n": 13,
+          "K": 18,
+          "p": 0.8794199663286293,
+          "ano_quebra_apontado": 2013,
+          "significativo_p05": false
+        }
+      }
+    }
+  },
+  "_multiplicidade": {
+    "serie_subst_vs_82659_ago": {
+      "p_bruto": 0.7949376123718405,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "serie_subst_vs_82659_set": {
+      "p_bruto": 0.22567237463411383,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "serie_subst_vs_82659_out": {
+      "p_bruto": 0.30274898592268173,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "serie_subst_vs_82659_nov": {
+      "p_bruto": 0.1354073333240971,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "serie_subst_vs_A021_ago": {
+      "p_bruto": 1.0,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "serie_subst_vs_A021_set": {
+      "p_bruto": 1.0,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "serie_subst_vs_A044_ago": {
+      "p_bruto": 1.0,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "serie_subst_vs_A044_set": {
+      "p_bruto": 1.0,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "serie_subst_vs_A224_ago": {
+      "p_bruto": 0.6944021224552595,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "serie_subst_vs_A224_set": {
+      "p_bruto": 1.0,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "serie_subst_vs_A224_out": {
+      "p_bruto": 1.0,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "serie_subst_vs_A224_nov": {
+      "p_bruto": 0.31867372243306663,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "serie_subst_vs_A225_ago": {
+      "p_bruto": 0.9573487696579551,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "serie_subst_vs_A225_set": {
+      "p_bruto": 1.0,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "serie_subst_vs_A225_out": {
+      "p_bruto": 1.0,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "serie_subst_vs_A225_nov": {
+      "p_bruto": 0.5861140896856842,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "CHIRPS_envelope_vs_82659_ago": {
+      "p_bruto": 0.5882435677573551,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "CHIRPS_envelope_vs_82659_set": {
+      "p_bruto": 1.0,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "CHIRPS_envelope_vs_82659_out": {
+      "p_bruto": 0.10505185787510468,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "CHIRPS_envelope_vs_82659_nov": {
+      "p_bruto": 1.0,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "CHIRPS_envelope_vs_A044_set": {
+      "p_bruto": 0.8897896657432863,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "CHIRPS_envelope_vs_A224_ago": {
+      "p_bruto": 0.6944021224552595,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "CHIRPS_envelope_vs_A224_set": {
+      "p_bruto": 1.0,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "CHIRPS_envelope_vs_A224_out": {
+      "p_bruto": 1.0,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "CHIRPS_envelope_vs_A224_nov": {
+      "p_bruto": 0.31867372243306663,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "CHIRPS_envelope_vs_A225_ago": {
+      "p_bruto": 1.0,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "CHIRPS_envelope_vs_A225_set": {
+      "p_bruto": 1.0,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "CHIRPS_envelope_vs_A225_out": {
+      "p_bruto": 1.0,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "CHIRPS_envelope_vs_A225_nov": {
+      "p_bruto": 0.5861140896856842,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "ERA5Land_envelope_vs_82659_ago": {
+      "p_bruto": 0.11981050657575107,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "ERA5Land_envelope_vs_82659_set": {
+      "p_bruto": 0.8361511818646923,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "ERA5Land_envelope_vs_82659_out": {
+      "p_bruto": 1.0,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "ERA5Land_envelope_vs_82659_nov": {
+      "p_bruto": 0.1715511346950529,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "ERA5Land_envelope_vs_A044_set": {
+      "p_bruto": 0.6944021224552595,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "ERA5Land_envelope_vs_A224_ago": {
+      "p_bruto": 0.04851602690856454,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "ERA5Land_envelope_vs_A224_set": {
+      "p_bruto": 0.14902508269087095,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "ERA5Land_envelope_vs_A224_out": {
+      "p_bruto": 1.0,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "ERA5Land_envelope_vs_A224_nov": {
+      "p_bruto": 0.31867372243306663,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "ERA5Land_envelope_vs_A225_ago": {
+      "p_bruto": 0.31867372243306663,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "ERA5Land_envelope_vs_A225_set": {
+      "p_bruto": 0.035898010326809233,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "ERA5Land_envelope_vs_A225_out": {
+      "p_bruto": 1.0,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    },
+    "ERA5Land_envelope_vs_A225_nov": {
+      "p_bruto": 0.8794199663286293,
+      "significativo_bonferroni": false,
+      "p_fdr": 1.0,
+      "significativo_fdr": false
+    }
+  },
+  "_limiar_bonferroni": 0.0011904761904761906,
+  "veredito": {
+    "quebra_serie_subst_vs_82659_p05": false,
+    "quebra_chirps_envelope_vs_82659_p05": false,
+    "quebra_era5_envelope_vs_82659_p05": false,
+    "padrao_observado": "INDETERMINADO",
+    "classificacao_final": "INDETERMINADO -- o padrao observado nos testes nao bate limpo em nenhuma das 3 regras de leitura (H1/H2/H3); ver campos acima para o detalhe por fonte."
+  }
+}

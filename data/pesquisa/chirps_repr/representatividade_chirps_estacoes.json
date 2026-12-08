@@ -1,0 +1,125 @@
+{
+  "82659": {
+    "n_meses": 486,
+    "periodo": "1984-2025",
+    "vies_por_mes_mm": {
+      "1": 3.68,
+      "2": 7.65,
+      "3": 0.53,
+      "4": 6.66,
+      "5": 12.19,
+      "6": -6.88,
+      "7": -4.31,
+      "8": 1.75,
+      "9": -2.52,
+      "10": -14.91,
+      "11": -14.68,
+      "12": -10.87
+    },
+    "vies_medio_mm": -1.95,
+    "rmse_mm": 52.07,
+    "correlacao": 0.9177,
+    "kge": 0.8912,
+    "acerto_classificacao_seco_chuvoso_pct": 91.4,
+    "limiar_mes_chuvoso_mm": 100.0
+  },
+  "A021": {
+    "n_meses": 119,
+    "periodo": "2007-2026",
+    "vies_por_mes_mm": {
+      "1": 15.09,
+      "2": 20.46,
+      "3": 26.61,
+      "4": 41.57,
+      "5": 28.49,
+      "6": -10.69,
+      "7": -3.7,
+      "8": 6.12,
+      "9": -11.56,
+      "10": -13.33,
+      "11": -29.34,
+      "12": 8.07
+    },
+    "vies_medio_mm": 8.37,
+    "rmse_mm": 54.79,
+    "correlacao": 0.9111,
+    "kge": 0.889,
+    "acerto_classificacao_seco_chuvoso_pct": 94.1,
+    "limiar_mes_chuvoso_mm": 100.0
+  },
+  "A044": {
+    "n_meses": 126,
+    "periodo": "2009-2026",
+    "vies_por_mes_mm": {
+      "1": -10.64,
+      "2": 44.04,
+      "3": 1.71,
+      "4": 17.0,
+      "5": -9.35,
+      "6": -1.56,
+      "7": -6.09,
+      "8": 5.31,
+      "9": -6.08,
+      "10": -29.52,
+      "11": 5.27,
+      "12": 39.02
+    },
+    "vies_medio_mm": 3.87,
+    "rmse_mm": 51.98,
+    "correlacao": 0.9124,
+    "kge": 0.9062,
+    "acerto_classificacao_seco_chuvoso_pct": 92.1,
+    "limiar_mes_chuvoso_mm": 100.0,
+    "pod_far_dia_chuva": {
+      "nota": "POD/FAR de dia de chuva e inicio da estacao chuvosa precisariam de CHIRPS DIARIO no ponto da estacao -- a funcao nucleo de producao reaproveitada aqui (_buscar_prec_chirps_geom) so agrega e devolve TOTAIS MENSAIS (by design, para bater com o uso de producao). Calcular POD/FAR exigiria uma nova chamada ao ClimateSERV com os registros diarios brutos preservados (sem agregar) -- fora do escopo coberto pelas funcoes de produção já existentes nesta sessão. Registrado como lacuna explícita, não contornado nem estimado."
+    }
+  },
+  "A224": {
+    "n_meses": 128,
+    "periodo": "2008-2026",
+    "vies_por_mes_mm": {
+      "1": 83.19,
+      "2": 99.45,
+      "3": 108.86,
+      "4": 21.74,
+      "5": -7.43,
+      "6": -5.09,
+      "7": -0.59,
+      "8": 7.42,
+      "9": 9.29,
+      "10": 36.35,
+      "11": 64.76,
+      "12": 60.74
+    },
+    "vies_medio_mm": 33.52,
+    "rmse_mm": 79.41,
+    "correlacao": 0.7716,
+    "kge": 0.517,
+    "acerto_classificacao_seco_chuvoso_pct": 85.9,
+    "limiar_mes_chuvoso_mm": 100.0
+  },
+  "A225": {
+    "n_meses": 156,
+    "periodo": "2008-2024",
+    "vies_por_mes_mm": {
+      "1": -1.97,
+      "2": 1.12,
+      "3": -44.33,
+      "4": -28.35,
+      "5": -31.4,
+      "6": -6.85,
+      "7": -6.19,
+      "8": -3.3,
+      "9": 5.92,
+      "10": 1.98,
+      "11": 20.67,
+      "12": 4.68
+    },
+    "vies_medio_mm": -6.02,
+    "rmse_mm": 72.79,
+    "correlacao": 0.8421,
+    "kge": 0.7488,
+    "acerto_classificacao_seco_chuvoso_pct": 93.6,
+    "limiar_mes_chuvoso_mm": 100.0
+  }
+}
