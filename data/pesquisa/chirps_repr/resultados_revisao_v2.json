@@ -65,7 +65,85 @@
       "classificacao": "INDETERMINADA (criterios nao convergem ou evidencia parcial -- ver detalhe numerico)"
     },
     "Tocantinopolis": {
-      "classificacao": "NAO VERIFICAVEL (nenhuma coordenada publica de referencia disponivel para este municipio nesta sessao -- nenhuma estacao INMET chamada Tocantinopolis existe no catalogo obtido)"
+      "ponto_sede_municipal": {
+        "n_meses_comparados": 540,
+        "correlacao_anomalia_pre_1996": {
+          "n": 180,
+          "correlacao_anomalia": 0.8431076308473979
+        },
+        "correlacao_anomalia_pos_1996": {
+          "n": 360,
+          "correlacao_anomalia": 0.6516329137965644
+        },
+        "pct_meses_identicos_tol_0_5mm": 2.5925925925925926,
+        "distribuicao_diferencas_mm": {
+          "min": -310.29999999999995,
+          "p25": -31.6275,
+          "mediana": -5.739999999999998,
+          "p75": 8.699999999999996,
+          "max": 119.94999999999999,
+          "media": -17.70740740740741,
+          "dp": 52.61471444565054
+        },
+        "freq_zero_exato_serie_municipal": {
+          "n": 540,
+          "n_zero_exato": 7,
+          "pct_zero_exato": 1.2962962962962963
+        },
+        "freq_zero_exato_chirps_municipio": {
+          "n": 540,
+          "n_zero_exato": 30,
+          "pct_zero_exato": 5.555555555555555
+        },
+        "classificacao": "INDETERMINADA (criterios nao convergem ou evidencia parcial -- ver detalhe numerico)"
+      },
+      "ponto_centroide_municipio": {
+        "n_meses_comparados": 540,
+        "correlacao_anomalia_pre_1996": {
+          "n": 180,
+          "correlacao_anomalia": 0.8520166270448567
+        },
+        "correlacao_anomalia_pos_1996": {
+          "n": 360,
+          "correlacao_anomalia": 0.6693975137618072
+        },
+        "pct_meses_identicos_tol_0_5mm": 2.5925925925925926,
+        "distribuicao_diferencas_mm": {
+          "min": -286.58000000000004,
+          "p25": -31.06,
+          "mediana": -5.56,
+          "p75": 7.225,
+          "max": 108.08000000000004,
+          "media": -16.76722222222222,
+          "dp": 50.64808374167548
+        },
+        "freq_zero_exato_serie_municipal": {
+          "n": 540,
+          "n_zero_exato": 7,
+          "pct_zero_exato": 1.2962962962962963
+        },
+        "freq_zero_exato_chirps_municipio": {
+          "n": 540,
+          "n_zero_exato": 27,
+          "pct_zero_exato": 5.0
+        },
+        "classificacao": "INDETERMINADA (criterios nao convergem ou evidencia parcial -- ver detalhe numerico)"
+      },
+      "contexto_vs_chirps_envelope_fazendas": {
+        "n_meses_comparados": 540,
+        "correlacao_anomalia_pre_1996": {
+          "n": 180,
+          "correlacao_anomalia": 0.9192797608812057
+        },
+        "correlacao_anomalia_pos_1996": {
+          "n": 360,
+          "correlacao_anomalia": 0.6476889379952845
+        },
+        "pct_meses_identicos_tol_0_5mm": 3.5185185185185186,
+        "nota": "so contexto -- nao entra no criterio de classificacao pluviometro-vs-grade"
+      },
+      "classificacao_depende_do_ponto_escolhido": false,
+      "classificacao": "INDETERMINADA (criterios nao convergem ou evidencia parcial -- ver detalhe numerico)"
     }
   },
   "item2_origem_pos_1996": {

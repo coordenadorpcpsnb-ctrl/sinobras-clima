@@ -36,5 +36,21 @@
     "sha256": "90a52ca121111e9cb3006c371b5cd36d44e90d26330c44c2d461f490611cd921",
     "n_meses": 540,
     "cobertura": "1981-01 a 2025-12"
+  },
+  "chirps_municipio_tocantinopolis_sede.csv": {
+    "fonte": "CHIRPS (UCSB) via ClimateSERV, ponto publico de tocantinopolis sede (coordenada de municipio, fornecida pelo responsavel do projeto; fonte: geografos.com.br, IBGE 1721208; nao e coordenada de fazenda) -- mesma funcao nucleo de producao (_chirps.py::_buscar_prec_chirps_geom)",
+    "coordenadas_publicas_municipio": "-6.3294,-47.4164",
+    "data_acesso_utc": "2026-12-08T13:02:16.006393+00:00",
+    "sha256": "1cae4204e5f72aa1a3f62efe90b45997c057955f740240bdb5ae09b7e1d250ca",
+    "n_meses": 540,
+    "cobertura": "1981-01 a 2025-12"
+  },
+  "chirps_municipio_tocantinopolis_centroide.csv": {
+    "fonte": "CHIRPS (UCSB) via ClimateSERV, ponto publico de tocantinopolis centroide (coordenada de municipio, fornecida pelo responsavel do projeto; fonte: geografos.com.br, IBGE 1721208; nao e coordenada de fazenda) -- mesma funcao nucleo de producao (_chirps.py::_buscar_prec_chirps_geom)",
+    "coordenadas_publicas_municipio": "-6.2625,-47.5577",
+    "data_acesso_utc": "2026-12-08T13:04:57.397479+00:00",
+    "sha256": "7c6a8698ca9bc855964e455384fe2c94c57b45f9d3a2e338f820102d2287ae54",
+    "n_meses": 540,
+    "cobertura": "1981-01 a 2025-12"
   }
 }
