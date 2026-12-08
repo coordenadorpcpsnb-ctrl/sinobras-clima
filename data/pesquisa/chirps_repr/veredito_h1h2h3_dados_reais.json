@@ -738,5 +738,17 @@
     "quebra_era5_envelope_vs_82659_p05": false,
     "padrao_observado": "INDETERMINADO",
     "classificacao_final": "INDETERMINADO -- o padrao observado nos testes nao bate limpo em nenhuma das 3 regras de leitura (H1/H2/H3); ver campos acima para o detalhe por fonte."
+  },
+  "atualizacao_prompt_n2_homogeneidade_mensal_e_poder": {
+    "nota": "Fechamento (prompt N2): homogeneidade MENSAL absoluta de 82659 (ver data/pesquisa/chirps_repr/homogeneidade_mensal_82659.json) e simulacao de poder estatistico (ver data/pesquisa/chirps_repr/poder_estatistico_82659.json). NAO mudam a classificacao central (continua INDETERMINADO) -- explicam o PORQUE.",
+    "homogeneidade_mensal_absoluta_82659": "Pettitt/SNHT/Buishand na serie absoluta mensal completa (1984-2026) do posto NAO aponta quebra significativa em nenhum dos 4 meses (p bruto: ago=0.78, set=0.23, out=0.09, nov=0.48; nenhum sobrevive Bonferroni nem FDR). O mes mais proximo de significancia (out, p=0.09, sem correcao) aponta ano de quebra 2014, NAO 1994-96 -- nao e evidencia de uma quebra no periodo investigado.",
+    "comparacao_media_pre_pos_1996_anos_comuns": "Nos mesmos anos (intersecao posto/serie_subst/CHIRPS-envelope), a QUEDA pre->pos-1996 esta presente nas 3 series em set E out (nao so em serie_subst) -- isoladamente favoreceria H2. Mas a MAGNITUDE diverge: set, posto cai 9,7% vs. serie_subst cai 50,0%; out, posto cai 25,5% vs. serie_subst cai 25,4% (estas sim muito proximas). Ou seja: out e mais consistente com H2 (magnitudes parecidas); set tem um excesso de queda em serie_subst que o posto nao reproduz na mesma proporcao -- mas o teste de poder (abaixo) mostra que esse excesso (25,1mm na serie relativa) esta abaixo do que o teste conseguiria confirmar com confianca nesta amostra.",
+    "poder_estatistico": {
+      "metodo": "Simulacao (quebra sintetica, posicao aleatoria, 800 repeticoes/magnitude) na serie relativa posto-serie_subst.",
+      "set": "Magnitude real observada na serie relativa: 25,1mm. Magnitude minima detectavel a 80% de poder: 97,1mm. Teste SEM poder suficiente para esta magnitude.",
+      "out": "Magnitude real observada na serie relativa: 2,7mm. Magnitude minima detectavel a 80% de poder: 47,7mm. Teste SEM poder suficiente (mas aqui a magnitude real tambem e pequena -- out e o mes onde posto e serie_subst mais se parecem).",
+      "conclusao": "Em AMBOS os meses, a magnitude real fica abaixo do limiar de 80% de poder -- o INDETERMINADO dos 12 testes do veredito e explicado principalmente por FALTA DE PODER (amostra n=1 posto, nao uma rede), nao por ausencia de um efeito real a se detectar. Isso nao permite concluir H1 nem H2 com confianca -- so explica por que o teste nao conseguiria decidir entre eles mesmo que um deles fosse verdadeiro."
+    },
+    "classificacao_final_mantida": "INDETERMINADO (sem mudanca -- os itens 1-2 explicam a causa do indeterminado, nao fornecem evidencia suficiente para decidir H1 vs H2 vs H3)"
   }
 }
