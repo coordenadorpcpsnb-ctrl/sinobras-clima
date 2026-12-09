@@ -15,7 +15,7 @@ Atualizado automaticamente todo **dia 21 do mês às 12:00 BRT** via GitHub Acti
 │   └── workflows/
 │       └── update.yml          # Agendamento automático (dia 21, 12h BRT)
 ├── data/
-│   ├── serie_subst.csv         # Série histórica (estação Sinobras, com CHIRPS→Open-Meteo preenchendo meses recentes ainda sem publicação — ver CLAUDE.md armadilhas 6-7)
+│   ├── serie_subst.csv         # Série histórica (baseline não confirmado como pluviômetro real — ver CLAUDE.md armadilha 7 —, com CHIRPS→Open-Meteo preenchendo meses recentes ainda sem publicação — ver CLAUDE.md armadilhas 6-7)
 │   ├── master_monthly.csv      # Índices oceânicos NOAA/CPC/PSL (Niño 3.4, TSA, PDO)
 │   ├── meta_best.json          # Parâmetros do modelo SARIMAX selecionado
 │   ├── fc_results_best.json    # Cenários de precipitação (7 + IRI_mean)
@@ -101,7 +101,7 @@ diretamente no HTML. Para atualizar:
 ## Modelo
 
 **SARIMAX(N34+TSA+PDO)** — Selecionado entre 10 candidatos  
-- Série: estação Sinobras (histórico real), com CHIRPS (ClimateSERV) → Open-Meteo ERA5-Land preenchendo meses recentes ainda sem publicação da estação — ver CLAUDE.md armadilhas 6-7  
+- Série: baseline "estação Sinobras" (proveniência não confirmada como pluviômetro real — ver CLAUDE.md armadilha 7), com CHIRPS (ClimateSERV) → Open-Meteo ERA5-Land preenchendo meses recentes ainda sem publicação — ver CLAUDE.md armadilhas 6-7  
 - Preditores: Niño 3.4, TSA, PDO (lags 2–3 meses)  
 - R² holdout 2018–2025: 0,78  
 - RMSE: 62 mm/mês
