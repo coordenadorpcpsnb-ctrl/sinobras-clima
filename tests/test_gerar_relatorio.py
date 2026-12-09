@@ -17,9 +17,11 @@ Roda com:
     python -m unittest tests.test_gerar_relatorio -v
 """
 
+import os
 import re
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -253,12 +255,18 @@ class ComDadosReaisTestCase(unittest.TestCase):
         self.assertIsNotNone(doc)
 
     def test_c_main_roda_de_ponta_a_ponta(self):
-        resultado = subprocess.run(
-            [sys.executable, str(ROOT / 'scripts' / 'gerar_relatorio.py')],
-            cwd=ROOT, capture_output=True, text=True,
-        )
-        self.assertEqual(resultado.returncode, 0, resultado.stdout + resultado.stderr)
-        self.assertIn('gerado', resultado.stdout)
+        # Isolado em tmp_dir (GERAR_RELATORIO_SAIDA) — nunca sobrescreve o
+        # docs/relatorio-executivo.docx real (ver backlog-tecnico.md item 1).
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            saida_isolada = Path(tmp_dir) / 'relatorio-executivo.docx'
+            env = dict(os.environ, GERAR_RELATORIO_SAIDA=str(saida_isolada))
+            resultado = subprocess.run(
+                [sys.executable, str(ROOT / 'scripts' / 'gerar_relatorio.py')],
+                cwd=ROOT, capture_output=True, text=True, env=env,
+            )
+            self.assertEqual(resultado.returncode, 0, resultado.stdout + resultado.stderr)
+            self.assertIn('gerado', resultado.stdout)
+            self.assertTrue(saida_isolada.exists(), 'deveria ter gravado no caminho isolado')
 
     def test_d_maximos_cpc_iri_sao_identificados_com_suas_emissoes(self):
         """Verificação explícita pedida na 3ª rodada de revisão
