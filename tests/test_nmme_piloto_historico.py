@@ -26,7 +26,11 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import xarray as xr
+try:
+    import xarray as xr
+except ModuleNotFoundError:
+    xr = None
+_XARRAY_DISPONIVEL = xr is not None
 
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT / 'scripts'))
@@ -784,6 +788,18 @@ class ZeroSkillESemDashboardTestCase(unittest.TestCase):
         src = inspect.getsource(pilo)
         self.assertNotIn('update_dashboard', src)
         self.assertNotIn('verificar_dashboard', src)
+
+
+
+# xarray e dependencia pesada, declarada separadamente em
+# requirements-c3s.txt (Job C da CI) -- nao faz parte de requirements.txt
+# (Jobs A/B). Pular graciosamente em vez de falhar na importacao quando
+# nao estiver instalado (ver docs/backlog-tecnico.md).
+if not _XARRAY_DISPONIVEL:
+    for _nome, _obj in list(globals().items()):
+        if isinstance(_obj, type) and issubclass(_obj, unittest.TestCase):
+            globals()[_nome] = unittest.skip(
+                'xarray nao instalado nesta suite (ver requirements-c3s.txt)')(_obj)
 
 
 if __name__ == '__main__':

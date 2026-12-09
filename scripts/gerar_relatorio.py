@@ -13,7 +13,7 @@ Lê os dados produzidos pela execução do dia e monta o .docx:
 Saída: docs/relatorio-executivo.docx
 """
 
-import re, json, sys
+import os, re, json, sys
 from pathlib import Path
 from datetime import date
 
@@ -29,7 +29,11 @@ ROOT   = Path(__file__).parent.parent
 DATA   = ROOT / 'data'
 DOCS   = ROOT / 'docs'
 LOGO   = ROOT / 'assets' / 'logo-sinobras.png'
-SAIDA  = DOCS / 'relatorio-executivo.docx'
+# GERAR_RELATORIO_SAIDA: só para isolar testes de ponta a ponta (ver
+# tests/test_gerar_relatorio.py) do arquivo real gerado em produção —
+# nunca definida fora de teste, então o caminho de produção não muda.
+SAIDA  = Path(os.environ['GERAR_RELATORIO_SAIDA']) if os.environ.get('GERAR_RELATORIO_SAIDA') \
+    else DOCS / 'relatorio-executivo.docx'
 
 VERDE   = RGBColor(0x1F, 0x4D, 0x2E)
 VERDE_C = RGBColor(0x3E, 0x7D, 0x52)
@@ -860,7 +864,11 @@ def main():
     SAIDA.parent.mkdir(parents=True, exist_ok=True)
     doc.save(SAIDA)
     kb = SAIDA.stat().st_size / 1024
-    print(f"\n  ✅ {SAIDA.relative_to(ROOT)} gerado ({kb:.0f} KB)")
+    try:
+        caminho_exibido = SAIDA.relative_to(ROOT)
+    except ValueError:
+        caminho_exibido = SAIDA  # SAIDA fora de ROOT (ex.: isolado em teste)
+    print(f"\n  ✅ {caminho_exibido} gerado ({kb:.0f} KB)")
     print(f"{'='*55}\n")
     return 0
 
