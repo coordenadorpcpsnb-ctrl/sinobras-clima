@@ -732,4 +732,48 @@ poder estatístico desse mesmo posto (`homogeneidade_mensal_82659.json`,
    na `main` via PR de documentação (ver changelog do repositório) —
    nenhum arquivo de produção é afetado por essa preservação.
 
+## Adendo — composição documentada do baseline (achado posterior, fase SAÚDE-TÉCNICA-Q)
+
+A composição real de `data/serie_subst.csv` está documentada em
+`docs/nmme-fase2c2-piloto-cobertura-observacional.md` e
+`docs/nmme-fase2c2-auditoria-chirps-sinobras.md` (fase NMME/C3S,
+anterior e independente desta fase CHIRPS-REPR): o trecho ≤1995 é
+reanálise **MERRA-2**; o trecho 1996+ é **média zonal de CHIRPS por
+polígono de cada fazenda**, informada diretamente pelo responsável
+pelos dados — não confirmada como leitura de pluviômetro. A Etapa A
+desta fase classificou essa composição como **NÃO VERIFICÁVEL** por ter
+buscado só código e histórico git do próprio repositório, sem acesso a
+essa documentação da fase NMME/C3S.
+
+Isso reinterpreta, sem contradizer, o achado central da Seção acima: a
+correlação de anomalia de 0,995 entre `serie_subst` (pós-1996) e o
+CHIRPS do envelope confirma a **correspondência espacial** da série com
+a área real das fazendas — não é uma validação independente do CHIRPS,
+já que as duas séries comparadas têm a mesma origem de satélite. A
+única validação independente de fato, em toda esta fase, foi contra as
+estações INMET reais (`A044` Araguatins, KGE 0,906 — a melhor das 5;
+demais estações com KGE entre 0,517 e 0,891). O teste da quebra de
+setembro/outubro usou só o posto `82659` (o único com cobertura
+1985-2005), com poder estatístico insuficiente para a magnitude
+observada — ver Seção anterior.
+
+A composição agora documentada (média zonal por polígono, não ponto
+único) **aumenta a plausibilidade física da hipótese H1** (um artefato
+de composição é mais fácil de explicar se a série é ela própria uma
+agregação espacial com metodologia não totalmente documentada,
+reprocessada ao longo de décadas) — mas **o veredito estatístico
+permanece INDETERMINADO**: plausibilidade física maior não é evidência
+estatística nova, e esta fase não reabre o teste de quebra à luz desse
+achado.
+
+A baixa coincidência numérica exata entre `serie_subst` e o CHIRPS de
+ponto único/zonal do envelope (≤5,6% dos meses idênticos, ver Seções
+anteriores) é compatível com essa composição por polígonos individuais
+(uma agregação por 34 polígonos específicos não precisa coincidir
+numericamente com um ponto único ou com o envelope agregado de forma
+diferente) — a confirmação definitiva dessa hipótese específica só é
+possível com o teste offline contra os polígonos reais, já preparado e
+documentado em `docs/chirps-repr-teste-offline.md`, nunca executado
+nesta fase.
+
 Resumo executivo (1 página, linguagem não-técnica): `docs/chirps-repr-resumo-executivo.md`.
