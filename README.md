@@ -1,7 +1,7 @@
 # Dashboard Clima Operacional — Sinobras Florestal
 
 Dashboard de previsão climática para as 34 fazendas de eucalipto no Norte do Tocantins.  
-Atualizado automaticamente toda **3ª quinta-feira do mês às 12:00 BRT** via GitHub Actions.
+Atualizado automaticamente todo **dia 21 do mês às 12:00 BRT** via GitHub Actions.
 
 ## Acesso
 
@@ -13,10 +13,10 @@ Atualizado automaticamente toda **3ª quinta-feira do mês às 12:00 BRT** via G
 ```
 ├── .github/
 │   └── workflows/
-│       └── update.yml          # Agendamento automático (3ª quinta, 12h BRT)
+│       └── update.yml          # Agendamento automático (dia 21, 12h BRT)
 ├── data/
-│   ├── serie_subst.csv         # Série histórica (MERRA-2 1981-1995 + Sinobras 1996-hoje)
-│   ├── master_monthly.csv      # Índices oceânicos MERRA-2 (Niño 3.4, TSA, PDO)
+│   ├── serie_subst.csv         # Série histórica (estação Sinobras, com CHIRPS→Open-Meteo preenchendo meses recentes ainda sem publicação — ver CLAUDE.md armadilhas 6-7)
+│   ├── master_monthly.csv      # Índices oceânicos NOAA/CPC/PSL (Niño 3.4, TSA, PDO)
 │   ├── meta_best.json          # Parâmetros do modelo SARIMAX selecionado
 │   ├── fc_results_best.json    # Cenários de precipitação (7 + IRI_mean)
 │   ├── scen12_best.csv         # Sumário dos cenários (DEF, EXC, probabilidades)
@@ -92,7 +92,7 @@ diretamente no HTML. Para atualizar:
 
 | Item | Valor |
 |------|-------|
-| Frequência | Toda 3ª quinta-feira do mês |
+| Frequência | Todo dia 21 do mês |
 | Horário | 12:00 BRT (15:00 UTC) |
 | Duração estimada | ~4 minutos |
 | Minutos Actions consumidos | ~4/mês (~48/ano, bem dentro dos 2.000 gratuitos) |
@@ -101,7 +101,7 @@ diretamente no HTML. Para atualizar:
 ## Modelo
 
 **SARIMAX(N34+TSA+PDO)** — Selecionado entre 10 candidatos  
-- Série: MERRA-2 (1981–1995) + Sinobras 34 FAZs (1996–hoje)  
+- Série: estação Sinobras (histórico real), com CHIRPS (ClimateSERV) → Open-Meteo ERA5-Land preenchendo meses recentes ainda sem publicação da estação — ver CLAUDE.md armadilhas 6-7  
 - Preditores: Niño 3.4, TSA, PDO (lags 2–3 meses)  
 - R² holdout 2018–2025: 0,78  
 - RMSE: 62 mm/mês
