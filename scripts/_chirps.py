@@ -42,7 +42,18 @@ import climateserv.api as api
 # buscar_prec_chc_preliminar_zonal). Importados só quando essa função
 # é chamada, não no topo do módulo — rasterio/rasterstats não são
 # necessários no caminho comum (ClimateSERV), só nesse fallback.
-CHC_PRELIM_URL = ('https://data.chc.ucsb.edu/products/CHIRPS-2.0/prelim/'
+#
+# CORRIGIDO 11/12/2026 (hotfix claude/hotfix-chc-prelim): o caminho era
+# ".../products/CHIRPS-2.0/prelim/..." — confirmado ao vivo que dá
+# HTTP 404 para qualquer mês hoje, inclusive ago/2026, que foi obtido
+# com sucesso por essa mesma função em 11/09/2026 (serie_subst.csv,
+# commit 7f7021e, fonte='CHC-Preliminar'). Sem redirect 301/302 da URL
+# antiga — a explicação mais provável (não confirmada por falta de
+# acesso ao histórico do servidor) é que a UCSB reorganizou o diretório
+# entre 11/09/2026 e hoje; não é um erro que sempre existiu no código.
+# Caminho correto, testado ao vivo (HTTP 200) para jan/ago/nov de 2026:
+# ".../products/CHIRPS/v2.0/prelim/...".
+CHC_PRELIM_URL = ('https://data.chc.ucsb.edu/products/CHIRPS/v2.0/prelim/'
                    'global_monthly/tifs/chirps-v2.0.{ano}.{mes:02d}.tif')
 
 # OBSOLETO desde claude/fix-localizacao-envelope (ver
