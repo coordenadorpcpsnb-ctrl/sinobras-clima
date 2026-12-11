@@ -422,24 +422,109 @@ class AtualizacaoSemanalEReegeneracaoMensalTestCase(unittest.TestCase):
         # depois de uma atualização semanal, cada posição i de cpc.en
         # ainda corresponde ao trimestre seasons[i] — checa isso
         # decodificando e comparando com o valor de entrada.
+        #
+        # `emissao` precisa ser SEMPRE mais nova que a já gravada em
+        # docs/index.html (`cpc_probabilidades_emissao`), senão a
+        # guarda anti-regressão de atualizar_cpc_probabilidades_no_html
+        # (CLAUDE.md armadilha 4 — nunca regredir uma emissão) rejeita a
+        # chamada e `en[...]` nunca é preenchido — achado real (PR #85,
+        # curadoria de dez/2026): usar seasons[2] (seasons[2] é um
+        # trimestre próximo do horizonte atual) e derivar `emissao` do
+        # seu mês central ficava, com o calendário andando, mais ANTIGO
+        # que a emissão real já curada. seasons[-1] é, por construção
+        # (CLAUDE.md armadilha 3 — seasons é gerado dinamicamente a
+        # partir do horizonte, sempre ~12 meses adiante de "hoje"), o
+        # trimestre mais distante no futuro da lista — sua emissão
+        # derivada fica sempre bem adiante de qualquer curadoria real
+        # (que nunca cura uma emissão no futuro). A asserção abaixo
+        # transforma a suposição em falha explícita, não em falso
+        # negativo silencioso, se isso um dia deixar de valer.
         ini = self.html_original.find('const CPC_IRI = {')
         fim = self.html_original.find('\n};', ini) + 3
         bloco_orig = self.html_original[ini:fim]
         seasons = [v.strip().strip("'\"") for v in
                    re.search(r'\n\s*seasons:\s*\[([^\]]+)\]', bloco_orig).group(1).split(',')]
-        alvo = seasons[2]
+        alvo = seasons[-1]
         meses_tri = vd._decode_trimestre(alvo)
         ano_cen, mes_cen = meses_tri[1]
         emissao = f'{["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"][mes_cen-1]}/{ano_cen}'
+
+        m_emissao_atual = re.search(r"cpc_probabilidades_emissao:\s*'([^']*)'", bloco_orig)
+        emissao_atual = m_emissao_atual.group(1) if m_emissao_atual else None
+        tup_novo = ui._mes_ano_pt_para_tupla(emissao)
+        tup_atual = ui._mes_ano_pt_para_tupla(emissao_atual) if emissao_atual else None
+        self.assertIsNotNone(tup_novo, f'emissão derivada de {alvo!r} não reconhecida: {emissao!r}')
+        if tup_atual is not None:
+            self.assertGreaterEqual(
+                tup_novo, tup_atual,
+                f'pré-condição do teste quebrou: emissão derivada de seasons[-1] '
+                f'({emissao}) não é mais nova que a já gravada em docs/index.html '
+                f'({emissao_atual}) — a guarda anti-regressão rejeitaria a chamada '
+                f'abaixo e o teste daria falso negativo silencioso; reveja seasons[-1] '
+                f'ou a janela do horizonte.')
+
         probabilidades = {alvo: {'en': 42.0, 'neu': 33.0, 'ln': 25.0}}
         html_novo, mudou = ui.atualizar_cpc_probabilidades_no_html(
             self.html_original, probabilidades, emissao=emissao)
+        self.assertTrue(mudou, 'atualizar_cpc_probabilidades_no_html deveria ter aplicado '
+                                'a tabela (emissão mais nova, trimestre consistente)')
         ini2 = html_novo.find('const CPC_IRI = {')
         fim2 = html_novo.find('\n};', ini2) + 3
         bloco_novo = html_novo[ini2:fim2]
         m_cpc = re.search(r'\n\s*cpc:\{([^}]*)\}', bloco_novo)
         en = vd._ler_array_cpc_iri('en', m_cpc.group(1))
-        self.assertEqual(en[2], 42.0)
+        self.assertEqual(en[len(seasons) - 1], 42.0)
+
+    def test_23b_tabela_mais_antiga_que_a_gravada_continua_ignorada(self):
+        # Cenário complementar ao test_23, com um fixture TOTALMENTE
+        # isolado (nunca o docs/index.html real) — confirma que a
+        # guarda anti-regressão (CLAUDE.md armadilha 4: "nunca regredir
+        # uma emissão") continua rejeitando uma tabela mais antiga que
+        # a já gravada, sem depender de nenhuma data real do repositório.
+        html_fixture = (
+            "const CPC_IRI = {\n"
+            "  seasons:['OND/26','NDJ/26','DJF/27'],\n"
+            "  cpc:{ en:[null,null,null], neu:[null,null,null], ln:[null,null,null] },\n"
+            "  iri:{ en:[null,null,null], neu:[null,null,null], ln:[null,null,null] },\n"
+            "  _meta: {\n"
+            "    cpc_probabilidades_emissao: 'nov/2026',\n"
+            "  },\n"
+            "};\n"
+        )
+        # 'out/2026' é mais ANTIGO que a emissão já gravada no fixture
+        # ('nov/2026') — a chamada deve ser ignorada (mudou=False) e o
+        # cpc.en permanece null, igual ao fixture original.
+        html_novo, mudou = ui.atualizar_cpc_probabilidades_no_html(
+            html_fixture, {'OND/26': {'en': 99.0, 'neu': 1.0, 'ln': 0.0}}, emissao='out/2026')
+        self.assertFalse(mudou, 'tabela com emissão mais antiga que a já gravada deveria '
+                                 'ser ignorada pela guarda anti-regressão')
+        self.assertEqual(html_novo, html_fixture)
+
+    def test_23c_tabela_mais_nova_que_a_gravada_e_aplicada(self):
+        # Mesmo fixture do test_23b, mas com emissão mais NOVA —
+        # confirma que o caminho "aplica normalmente" continua
+        # funcionando (não só o caminho de rejeição).
+        html_fixture = (
+            "const CPC_IRI = {\n"
+            "  seasons:['OND/26','NDJ/26','DJF/27'],\n"
+            "  cpc:{ en:[null,null,null], neu:[null,null,null], ln:[null,null,null] },\n"
+            "  iri:{ en:[null,null,null], neu:[null,null,null], ln:[null,null,null] },\n"
+            "  _meta: {\n"
+            "    cpc_probabilidades_emissao: 'nov/2026',\n"
+            "  },\n"
+            "};\n"
+        )
+        # Alvo 'NDJ/26' (mês central dez/2026), não 'OND/26' (mês
+        # central nov/2026): com emissão mais nova que 'nov/2026', só
+        # trimestres de mês central a partir de dez/2026 ficam
+        # alcançáveis por _emissao_e_trimestres_consistentes (ela só
+        # caminha PARA A FRENTE a partir do mês da emissão).
+        html_novo, mudou = ui.atualizar_cpc_probabilidades_no_html(
+            html_fixture, {'NDJ/26': {'en': 99.0, 'neu': 1.0, 'ln': 0.0}}, emissao='dez/2026')
+        self.assertTrue(mudou, 'tabela com emissão mais nova que a já gravada deveria ser aplicada')
+        m_cpc = re.search(r'\n\s*cpc:\{([^}]*)\}', html_novo)
+        en = vd._ler_array_cpc_iri('en', m_cpc.group(1))
+        self.assertEqual(en[1], 99.0)
 
 
 class IntegridadeOitoCenariosTestCase(unittest.TestCase):
