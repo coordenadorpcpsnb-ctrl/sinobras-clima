@@ -2740,14 +2740,14 @@ const CPC_IRI = {
   //       auditoria — NÃO implementada nesta fase).
   // ────────────────────────────────────────────────────────────────────
   _meta: {
-    cpc_probabilidades_ultima_alteracao: '16/11/2026',
-    cpc_discussion_coleta: '16/11/2026',
+    cpc_probabilidades_ultima_alteracao: '11/12/2026',
+    cpc_discussion_coleta: '11/12/2026',
     cpc_alert_status: 'El Niño Advisory',
-    cpc_probabilidades_emissao: 'nov/2026',
-    cpc_probabilidades_atualizado_em: '08/12/2026',
-    cpc_emissao: '12/nov/2026',
+    cpc_probabilidades_emissao: 'dez/2026',
+    cpc_probabilidades_atualizado_em: '11/12/2026',
+    cpc_emissao: '10/dez/2026',
     cpc_status:    'El Niño Advisory — forte-a-muito-forte provável até JFM/27 (>83%)',
-    cpc_proxima: '10/dez/2026',
+    cpc_proxima: '14/jan/2027',
     iri_emissao:   '21/09/2026',
     iri_pagina:    'September 2026 Quick Look',
     iri_fonte_url: 'https://iri.columbia.edu/our-expertise/climate/forecasts/enso/current/',
@@ -2761,15 +2761,15 @@ const CPC_IRI = {
     oni_mensal:    '+1,51°C (MJJ/2026, fonte IRI defasada — ver iri_trajetoria_status)',
     nino34_semana: '+3,10°C (semana 23/set/2026, CPC wksst9120.for)',
     roni_trimestral: '+2,15°C (SON/2026, oficial NOAA/CPC, ERSSTv6)',
-    divergencia: 'cpc[] é da tabela estruturada de probabilidades (nov/2026); iri[] é da extração externa da emissão de set/2026 (ver iri_extracao) — ASO/26: sem probabilidades confirmadas nos dados registrados neste dashboard para ambas as fontes',
+    divergencia: 'cpc[] é da tabela estruturada de probabilidades (dez/2026); iri[] é da extração externa da emissão de set/2026 (ver iri_extracao) — ASO/26: sem probabilidades confirmadas nos dados registrados neste dashboard para ambas as fontes',
     dash_proxima: '21/dez/2026',
-    atualizado_em: '08/12/2026',
+    atualizado_em: '11/12/2026',
   },
   seasons: ['ASO/26','SON/26','OND/26','NDJ/26','DJF/27','JFM/27','FMA/27','MAM/27','AMJ/27'],
   // CPC — tabela oficial de probabilidades por trimestre, verificada
   // 15/10/2026 (ver scripts/update_indices.py, parse_cpc_probabilidades);
   // ASO/26 e AMJ/27 sem valor (fora do alcance da tabela publicada)
-  cpc:{ en:[null,null,100.0,100.0,100.0,100.0,98.0,80.0,38.0], neu:[null,null,0.0,0.0,0.0,0.0,2.0,20.0,61.0], ln:[null,null,0.0,0.0,0.0,0.0,0.0,0.0,1.0] },
+  cpc:{ en:[null,null,null,100.0,100.0,100.0,99.0,85.0,41.0], neu:[null,null,null,0.0,0.0,0.0,1.0,15.0,58.0], ln:[null,null,null,0.0,0.0,0.0,0.0,0.0,1.0] },
   // IRI — Quick Look de set/2026 (publicado 21/09/2026), extração externa
   // (ver _meta.iri_extracao/iri_status) — ASO/26 null (não confirmado);
   // MAM/27 e AMJ/27 com neu/ln null (divisão exata não documentada)
