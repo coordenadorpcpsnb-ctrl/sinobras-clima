@@ -14,3 +14,6 @@ serie_subst.csv,2026,10,pdo,-2.85,desconhecido,,master_monthly.csv (sem proveni√
 master_monthly.csv,2026,11,nino34,3.2,observado,2026-11,update_indices.py (fetch ao vivo),observacao_direta,2026-12-03T14:03:24.579756
 master_monthly.csv,2026,11,tsa,0.57,persistido,2026-09,update_indices.py (fetch ao vivo),persistencia_ultimo_real,2026-12-03T14:03:24.579756
 master_monthly.csv,2026,11,pdo,-2.85,estimado,2025-06;2025-07;2025-08,update_indices.py (fetch ao vivo),media_3_meses,2026-12-03T14:03:24.579756
+serie_subst.csv,2026,11,nino34,3.2,observado,2026-11,update_indices.py (fetch ao vivo),observacao_direta,2026-12-21T22:22:44.033746+00:00
+serie_subst.csv,2026,11,tsa,0.57,persistido,2026-09,update_indices.py (fetch ao vivo),persistencia_ultimo_real,2026-12-21T22:22:44.034246+00:00
+serie_subst.csv,2026,11,pdo,-2.85,estimado,2025-06;2025-07;2025-08,update_indices.py (fetch ao vivo),media_3_meses,2026-12-21T22:22:44.034637+00:00
