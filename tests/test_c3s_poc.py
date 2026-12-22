@@ -20,7 +20,11 @@ from unittest import mock
 
 import numpy as np
 import pandas as pd
-import xarray as xr
+try:
+    import xarray as xr
+except ModuleNotFoundError:
+    xr = None
+_XARRAY_DISPONIVEL = xr is not None
 import yaml
 
 ROOT = Path(__file__).parent.parent
@@ -611,6 +615,18 @@ class WorkflowManualTestCase(unittest.TestCase):
         ano_default = int(inputs['init_year']['default'])
         self.assertTrue(1993 <= ano_default <= 2016,
                          "init_year default deve cair dentro do período de hindcast do SEAS5")
+
+
+
+# xarray e dependencia pesada, declarada separadamente em
+# requirements-c3s.txt (Job C da CI) -- nao faz parte de requirements.txt
+# (Jobs A/B). Pular graciosamente em vez de falhar na importacao quando
+# nao estiver instalado (ver docs/backlog-tecnico.md).
+if not _XARRAY_DISPONIVEL:
+    for _nome, _obj in list(globals().items()):
+        if isinstance(_obj, type) and issubclass(_obj, unittest.TestCase):
+            globals()[_nome] = unittest.skip(
+                'xarray nao instalado nesta suite (ver requirements-c3s.txt)')(_obj)
 
 
 if __name__ == '__main__':

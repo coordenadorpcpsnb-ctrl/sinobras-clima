@@ -135,7 +135,22 @@ esse mês manualmente, igual à persistência do PDO.
 fontes, nesta ordem: **CHIRPS** (UCSB, via ClimateSERV) primeiro,
 **Open-Meteo ERA5-Land** só se o CHIRPS não tiver o mês ainda
 (`_chirps.py`/`_openmeteo.py`). Comparando os 540 meses de 1981-2025 em
-que a série tem estação Sinobras, contra as duas fontes:
+que a série tem o baseline não preenchido pela cascata (chamado aqui de
+"estação Sinobras" por convenção herdada — ver ressalva abaixo), contra
+as duas fontes:
+
+**Ressalva de proveniência (achada na fase NMME/C3S, não pela fase
+CHIRPS-REPR — ver `scripts/nmme_piloto_historico.py::PROCEDENCIA_ESTACAO_SINOBRAS`
+e `docs/nmme-fase2c2-piloto-cobertura-observacional.md`):** o baseline
+de `data/serie_subst.csv`/`data/master_monthly.csv` NÃO é confirmado
+como leitura de pluviômetro real. Para 1996-presente, o responsável
+pelos dados informou que é uma **estimativa CHIRPS zonal por fazenda**
+(não a mesma coisa que o CHIRPS de ponto único usado em produção, nem
+confirmada como pluviômetro); para ≤1995, é **reanálise MERRA-2**, fonte
+também não comprovada. "Estação Sinobras" neste documento é a
+nomenclatura herdada do resto do projeto, não uma afirmação verificada
+de que existe um pluviômetro físico por trás desses números — ver os
+dois arquivos citados para o estado completo da investigação.
 
 | mês | ERA5 razão média | ERA5 mediana | CHIRPS razão média | CHIRPS mediana |
 |---|---|---|---|---|

@@ -20,8 +20,10 @@ Roda com:
 
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT / 'scripts'))
@@ -202,9 +204,29 @@ class DiagnosticoHabilidadeTestCase(unittest.TestCase):
 
 class ExecucaoCompletaTestCase(unittest.TestCase):
 
+    def _rodar_isolado(self):
+        """Roda executar_diagnostico_2c3e() gravando em tmp_dir, nunca em
+        data/cfsv2_diagnostico_2c3e/ real (ver backlog-tecnico.md item 1).
+        Só os 3 caminhos de ESCRITA são isolados — CAMINHO_2C3C_METRICAS e
+        as demais fontes (SÓ LEITURA) continuam apontando para o real."""
+        tmp_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp_dir.cleanup)
+        tmp_path = Path(tmp_dir.name)
+        patches = [
+            patch.object(diag, 'DIRETORIO_SAIDA', tmp_path),
+            patch.object(diag, 'CAMINHO_INVENTARIO', tmp_path / 'inventario_metodos.json'),
+            patch.object(diag, 'CAMINHO_COMPARABILIDADE', tmp_path / 'comparabilidade_amostras.csv'),
+            patch.object(diag, 'CAMINHO_DIAGNOSTICO', tmp_path / 'diagnostico_habilidade.json'),
+        ]
+        for p in patches:
+            p.start()
+            self.addCleanup(p.stop)
+        return tmp_path
+
     def test_a_executar_diagnostico_sem_stop_on_failure_e_grava_artefatos(self):
         if not diag.CAMINHO_2C3C_METRICAS.exists():
             self.skipTest("dados reais 2C.3C/2C.3D não disponíveis nesta árvore de trabalho")
+        self._rodar_isolado()
         resultado = diag.executar_diagnostico_2c3e()
         self.assertFalse(resultado['STOP_ON_FAILURE'])
         self.assertTrue(diag.CAMINHO_INVENTARIO.exists())
@@ -217,6 +239,7 @@ class ExecucaoCompletaTestCase(unittest.TestCase):
     def test_b_nenhum_arquivo_protegido_e_alterado_por_este_modulo(self):
         if not diag.CAMINHO_2C3C_METRICAS.exists():
             self.skipTest("dados reais 2C.3C/2C.3D não disponíveis nesta árvore de trabalho")
+        self._rodar_isolado()
         caminhos_protegidos = [
             diag.CAMINHO_2C3C_METRICAS, diag.CAMINHO_2C3C_BASE,
             diag.CAMINHO_ADITIVA_METRICAS, diag.CAMINHO_ADITIVA_CSV,

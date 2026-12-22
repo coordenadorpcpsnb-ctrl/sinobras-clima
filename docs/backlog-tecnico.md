@@ -29,22 +29,23 @@ Não é um critério novo nem incorreto, mas é duplicação.
 **Ação sugerida:** centralizar o cálculo numa única função/constante
 reaproveitada pelas duas builds, em vez de repetir a expressão.
 
-## 3. Status de `data/model_ranking.json`
+## 3. Status de `data/model_ranking.json` — LEGADO
 
-**ÓRFÃO.** Não é lido por nenhum script (`grep -rn "model_ranking.json"
-scripts/ tests/ docs/` não retorna nenhuma ocorrência). Foi introduzido
-por um commit isolado (`974f952`, "Update", 13/08/2026) direto na main,
-sem relação com a migração RONI nem com a branch de benchmark exploratório.
+**LEGADO (decisão tomada em 09/12/2026 — mantido, não removido).** Não é
+lido por nenhum script (`grep -rn "model_ranking.json" scripts/ tests/
+docs/` não retorna nenhuma ocorrência). Foi introduzido por um commit
+isolado (`974f952`, "Update", 13/08/2026) direto na main, sem relação
+com a migração RONI nem com a branch de benchmark exploratório.
 
 O ranking de produção real é `EMBEDDED_BUNDLE.meta_best.model_ranking`
 (extraído de `docs/index.html`, gerado por `scripts/update_dashboard.py`),
 com apenas 2 modelos comparados: `SARIMAX(N34+TSA+PDO)` (selecionado) vs.
 `XGBoost(ENSO+Saz+Lags)`.
 
-**Decisão a tomar (fora desta PR):** manter `data/model_ranking.json` por
-valor histórico, marcado explicitamente como legado/não utilizado, ou
-removê-lo. Não deve ser citado em material executivo como se fosse o
-ranking de produção.
+O arquivo é mantido por valor histórico, explicitamente marcado como
+legado/não utilizado em produção. **Nunca citar `data/model_ranking.json`
+em material executivo como se fosse o ranking de produção** — usar
+sempre `EMBEDDED_BUNDLE.meta_best.model_ranking`.
 
 ## 4. Mapa dos três artefatos de ranking/benchmark
 
@@ -86,12 +87,44 @@ Itens relacionados ainda não decididos/resolvidos por essa correção:
 - `scripts/_chirps_v3.py`, `nmme_*.py` e `chirps_v3_*.py` (fora do
   pipeline automático) continuam referenciando `FAZENDAS_LAT/LON` para
   comparação histórica — não são produção, não foram alterados.
-- A representatividade do próprio CHIRPS/ERA5-Land contra estações
-  reais (ANA/INMET) continua não verificada — bloqueada por acesso de
-  rede, ver histórico da fase CHIRPS-REPR.
+- ~~A representatividade do CHIRPS/ERA5-Land contra estações reais
+  continua não verificada~~ — **atualizado em 09/12/2026**: foi
+  verificada com dados reais do BDMEP (5 estações INMET, catálogo e
+  CSVs diários fornecidos manualmente), ver `docs/chirps-repr-relatorio.md`
+  e item 8 abaixo.
 
 ## 7. Política de privacidade formalizada — 04/12/2026
 
 Política de privacidade formalizada; referências pré-existentes a
 municípios e coordenadas públicas aceitas. Ver `CLAUDE.md`, seção
 "Política de privacidade de dados geográficos".
+
+## 8. Incerteza da climatologia de setembro — não tratar como resolvida
+
+A fase CHIRPS-REPR (ver `docs/chirps-repr-relatorio.md`, seção
+"Conclusões e uso operacional") concluiu o veredito H1/H2/H3 da quebra
+de setembro/1994-96 em `data/serie_subst.csv` como **INDETERMINADO** —
+não por ausência de efeito, mas por falta de poder estatístico (amostra
+de 1 único posto INMET real, a 87km do envelope; simulação de poder
+mostrou que a magnitude real observada fica bem abaixo do mínimo
+detectável a 80% de poder, tanto em setembro quanto em outubro).
+
+**Nenhuma correção de `serie_subst.csv` foi feita nem é recomendada
+agora.** Recomendação em vigor: comunicar setembro/outubro com faixa de
+incerteza, não valor único, em qualquer material executivo que dependa
+fortemente desses meses. Validação contínua futura com `A044`
+(Araguatins, melhor KGE das 5 estações testadas) se mais postos vierem
+a existir.
+
+## 9. `FAZENDAS_LAT`/`FAZENDAS_LON` seguem importadas por scripts de auditoria — esperado
+
+`scripts/_chirps_v3.py`, `nmme_*.py` e `chirps_v3_*.py` (fora do
+pipeline automático) continuam importando `FAZENDAS_LAT`/`FAZENDAS_LON`
+de `scripts/_chirps.py`/`scripts/_openmeteo.py` para comparação
+histórica com execuções anteriores desses scripts de auditoria. Isso é
+**esperado, não um bug a corrigir** — nenhum desses scripts participa do
+pipeline de produção (`fetch_monthly_data.py`/`update_dashboard.py`),
+que já usa exclusivamente o envelope real (`data/fazendas.geojson`)
+desde a correção da armadilha 10. As constantes em si permanecem nos
+dois módulos, comentadas como obsoletas (ver `CLAUDE.md` armadilha 10),
+só por essa razão de compatibilidade com os scripts de auditoria.

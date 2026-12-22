@@ -11,17 +11,17 @@
 # diferença sutil de comportamento fora do que os testes cobrem. Rodar
 # num ambiente virtual separado (`python -m venv .venv-c3s`) é a forma
 # mais segura de evitar esse acoplamento numa fase futura.
-cdsapi>=0.7
-xarray>=2026.1
-cfgrib>=0.9
-eccodes>=2.48
+cdsapi==0.7.7
+xarray==2026.9.0
+cfgrib==0.9.15.1
+eccodes==2.50.1
 
 # Fase 2C.1 (NMME) — xarray abre NetCDF via este backend (netCDF4), em
 # vez de cfgrib/eccodes (GRIB, só C3S). Já estava presente no ambiente
 # desta sessão como dependência transitiva; declarado aqui explicitamente
 # porque nmme_poc.py depende dele e o workflow instala este arquivo num
 # runner limpo.
-netCDF4>=1.6
+netCDF4==1.7.5.1.post1
 
 # Fase 2C.1b (revisão pós-execução #1) — a execução real #1 (run
 # 35872475562) falhou ao abrir o NetCDF do CFSv2 com
@@ -34,7 +34,7 @@ netCDF4>=1.6
 # garante que ele funcione para calendários não-gregorianos; o fallback
 # decode_times=False (nmme_poc.abrir_dataset_com_fallback_temporal)
 # continua existindo como segunda linha de defesa, não como substituto.
-cftime>=1.6.3
+cftime==1.6.6.1
 
 # Usado só por tests/test_c3s_poc.py para validar a estrutura do YAML
 # do workflow (on.workflow_dispatch.inputs, ausência de cron) — não é
@@ -51,4 +51,4 @@ cftime>=1.6.3
 # workflows operacionais (update.yml, indices_semanal.yml, publicar.yml,
 # lembretes) instala este arquivo nem precisa — eles nunca chamam
 # scripts/c3s_poc.py ou scripts/nmme_poc.py.
-PyYAML>=6
+PyYAML==6.0.4
